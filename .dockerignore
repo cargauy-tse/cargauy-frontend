@@ -1,0 +1,16 @@
+.git/
+.gitignore
+README.md
+*.md
+.idea/
+.vscode/
+
+**/node_modules/
+**/.next/
+**/out/
+**/coverage/
+**/.env
+**/.env.*
+**/.vercel
+
+CLAUDE.md
