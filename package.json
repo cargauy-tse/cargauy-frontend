@@ -1,0 +1,13 @@
+{
+  "name": "cargauy-frontend",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:front": "npm run dev -w frontoffice",
+    "dev:back": "npm run dev -w backoffice",
+    "build": "npm run build --workspaces",
+    "lint": "npm run lint --workspaces"
+  }
+}
