@@ -4,10 +4,13 @@ import type { Metadata } from "next";
 import { Open_Sans, Sora } from "next/font/google";
 import {
   ColorSchemeScript,
+  Container,
   MantineProvider,
   mantineHtmlProps,
 } from "@mantine/core";
 import { theme } from "../theme";
+import { Header } from "../components/layout/Header";
+import { Footer } from "../components/layout/Footer";
 
 const openSans = Open_Sans({
   subsets: ["latin"],
@@ -35,7 +38,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ColorSchemeScript />
       </head>
       <body>
-        <MantineProvider theme={theme}>{children}</MantineProvider>
+        <MantineProvider theme={theme}>
+          <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+            <Header />
+            <main id="main-content" style={{ flex: 1 }}>
+              <Container py="xl" size="xl">
+                {children}
+              </Container>
+            </main>
+            <Footer />
+          </div>
+        </MantineProvider>
       </body>
     </html>
   );

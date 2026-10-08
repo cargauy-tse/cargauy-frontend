@@ -1,9 +1,10 @@
-import { Container, Title } from "@mantine/core";
+import { Title } from "@mantine/core";
+import { I18nText } from "../components/I18nText";
 
 export default function Home() {
   return (
-    <Container py="xl">
-      <Title order={1}>carga.uy - Frontoffice</Title>
-    </Container>
+    <Title order={1}>
+      <I18nText k="layout.pages.home.title" />
+    </Title>
   );
 }

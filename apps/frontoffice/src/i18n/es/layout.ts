@@ -1,0 +1,22 @@
+export const layout = {
+  header: {
+    skipToContent: "Pasar al contenido principal",
+    brand: "carga.uy",
+    login: "Iniciar sesión",
+  },
+  nav: {
+    companies: "Empresas",
+    validation: "Validación",
+  },
+  footer: {
+    title: "Pie de página",
+    officialSite: "Sitio oficial de la República Oriental del Uruguay",
+    accessibility: "Declaración de accesibilidad",
+    terms: "Términos de uso",
+    privacy: "Política de privacidad",
+  },
+  pages: {
+    home: { title: "Inicio" },
+    companiesValidation: { title: "Validación de empresas" },
+  },
+} as const;
