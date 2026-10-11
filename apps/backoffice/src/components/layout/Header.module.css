@@ -1,6 +1,10 @@
 .header {
+  --header-height: 72px;
+  --nav-item-height: 44px;
+  --nav-item-radius: var(--mantine-radius-sm);
+
   position: relative;
-  height: 64px;
+  height: var(--header-height);
   background-color: #25418e;
   color: #fff;
 }
@@ -30,54 +34,68 @@
 }
 
 .nav {
-  height: 100%;
-  display: flex;
-}
-
-.navItem {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  height: 100%;
+}
+
+.navItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--nav-item-height);
   padding: 0 1rem;
-  color: #fff;
-  border-bottom: 2px solid transparent;
-  transition: background-color 0.375s;
-}
-
-.navItem:hover,
-.navItem[data-expanded] {
-  background-color: #162755;
-  border-bottom-color: #162755;
-}
-
-.chevron {
-  transition: transform 0.2s;
-}
-
-.navItem[data-expanded] .chevron {
-  transform: rotate(180deg);
-}
-
-.dropdown {
-  padding: 0;
-  border: 0;
-  min-width: 14rem;
-  background-color: #162755;
-}
-
-.dropdownItem {
-  padding: 1rem;
-  color: #fff;
+  border-radius: var(--nav-item-radius);
+  color: rgba(255, 255, 255, 0.85);
   font-size: var(--mantine-font-size-sm);
   font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s, background-color 0.2s;
 }
 
-.dropdownItem:hover,
-.dropdownItem[data-hovered] {
-  background-color: #25418e;
+/* Barra inferior que se despliega desde el centro */
+.navItem::after {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: #7fb2ff;
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
+}
+
+.navItem:hover {
+  color: #fff;
+  background-color: rgba(127, 178, 255, 0.16);
+}
+
+.navItem:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.navItem[data-active] {
+  color: #fff;
+}
+
+.navItem[data-active]::after {
+  background-color: #7fb2ff;
+  transform: scaleX(1);
+}
+
+.userButton {
+  --ai-size: var(--nav-item-height);
+
+  display: flex;
+  align-items: center;
+  height: var(--nav-item-height);
+  border-radius: var(--nav-item-radius);
 }
 
 .userButton:hover {
-  background-color: #162755;
+  background-color: rgba(127, 178, 255, 0.16);
 }

@@ -3,6 +3,10 @@ export const layout = {
     skipToContent: "Pasar al contenido principal",
     brand: "carga.uy",
     login: "Iniciar sesión",
+    logout: "Cerrar sesión",
+    profile: "Perfil de usuario",
+    userMenu: "Menú de usuario",
+    nav: "Navegación principal",
   },
   footer: {
     title: "Pie de página",
@@ -12,6 +16,15 @@ export const layout = {
     privacy: "Política de privacidad",
   },
   pages: {
-    home: { title: "Inicio" },
+    dashboard: { title: "Dashboard" },
+    users: { title: "Gestión de usuarios" },
+    nodes: { title: "Gestión de nodos periféricos" },
+    rules: { title: "Reglas de fiscalización" },
+    profile: {
+      title: "Perfil de usuario",
+      ci: "Cédula de identidad",
+      name: "Nombre y apellido",
+      role: "Rol",
+    },
   },
 } as const;
