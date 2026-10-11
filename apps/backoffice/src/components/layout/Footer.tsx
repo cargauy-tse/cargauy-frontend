@@ -21,7 +21,7 @@ export function Footer() {
         </h2>
         <Grid gap="xl">
           <GridCol span={{ base: 12, md: 3 }}>
-            <Link href="/" className={classes.logo}>
+            <Link href="/login" className={classes.logo}>
               <I18nText k="layout.header.brand" />
             </Link>
           </GridCol>

@@ -2,7 +2,8 @@
   "name": "cargauy-frontend",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "dev:front": "npm run dev -w frontoffice",

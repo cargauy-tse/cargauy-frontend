@@ -1,4 +1,5 @@
 import "@mantine/core/styles.css";
+import classes from "./layout.module.css";
 
 import type { Metadata } from "next";
 import { Open_Sans, Sora } from "next/font/google";
@@ -39,9 +40,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <MantineProvider theme={theme}>
-          <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+          <div className={classes.page}>
             <Header />
-            <main id="main-content" style={{ flex: 1 }}>
+            <main id="main-content" className={classes.main}>
               <Container py="xl" size="xl">
                 {children}
               </Container>

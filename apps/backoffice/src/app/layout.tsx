@@ -1,5 +1,7 @@
 import "@mantine/core/styles.css";
+import classes from "./layout.module.css";
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Open_Sans, Sora } from "next/font/google";
 import {
@@ -11,6 +13,7 @@ import {
 import { theme } from "../theme";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
+import { StoreProvider } from "../components/providers/StoreProvider";
 
 const openSans = Open_Sans({
   subsets: ["latin"],
@@ -39,15 +42,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <MantineProvider theme={theme}>
-          <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-            <Header />
-            <main id="main-content" style={{ flex: 1 }}>
-              <Container py="xl" size="xl">
-                {children}
-              </Container>
-            </main>
-            <Footer />
-          </div>
+          {/* RTK Query usa Math.random al crear el store; Next exige diferirlo con Suspense */}
+          <Suspense fallback={null}>
+            <StoreProvider>
+              <div className={classes.page}>
+                <Header />
+                <main id="main-content" className={classes.main}>
+                  <Container py="xl" size="xl" w="100%" className={classes.container}>
+                    {children}
+                  </Container>
+                </main>
+                <Footer />
+              </div>
+            </StoreProvider>
+          </Suspense>
         </MantineProvider>
       </body>
     </html>

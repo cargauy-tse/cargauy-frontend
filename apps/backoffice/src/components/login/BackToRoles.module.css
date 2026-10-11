@@ -1,0 +1,4 @@
+.root {
+  /* Centrado sin transform: Mantine usa transform en :active y lo pisaría. */
+  margin-top: calc(var(--ai-size) / -2);
+}
