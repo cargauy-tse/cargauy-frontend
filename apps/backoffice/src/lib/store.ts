@@ -1,6 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { authApi } from "../features/auth/authApi";
 import { authReducer } from "../features/auth/authSlice";
+import { configuracionApi } from "../features/configuracion/configuracionApi";
 import { usuariosApi } from "../features/usuarios/usuariosApi";
 
 // Store por request: evita compartir estado entre usuarios en el servidor.
@@ -9,10 +10,15 @@ export const makeStore = () =>
     reducer: {
       auth: authReducer,
       [authApi.reducerPath]: authApi.reducer,
+      [configuracionApi.reducerPath]: configuracionApi.reducer,
       [usuariosApi.reducerPath]: usuariosApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(authApi.middleware, usuariosApi.middleware),
+      getDefaultMiddleware().concat(
+        authApi.middleware,
+        configuracionApi.middleware,
+        usuariosApi.middleware,
+      ),
   });
 
 export type AppStore = ReturnType<typeof makeStore>;

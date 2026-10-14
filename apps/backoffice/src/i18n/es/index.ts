@@ -1,10 +1,12 @@
 import { layout } from "./layout";
 import { login } from "./login";
+import { reglas } from "./reglas";
 import { usuarios } from "./usuarios";
 
 export const es = {
   layout,
   login,
+  reglas,
   usuarios,
 } as const;
 
