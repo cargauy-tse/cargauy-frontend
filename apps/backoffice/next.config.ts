@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   devIndicators: false,
-  transpilePackages: ["@cargauy/perfil-usuario"],
+  transpilePackages: ["@cargauy/perfil-usuario", "@cargauy/tabla-paginada"],
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {

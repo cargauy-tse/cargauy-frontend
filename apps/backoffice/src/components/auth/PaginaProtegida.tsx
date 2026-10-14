@@ -10,7 +10,7 @@ import { t, type I18nKey } from "../../i18n";
 
 type Props = {
   rol: "AUTORIDAD" | "ADMINISTRADOR";
-  titleKey: I18nKey;
+  titleKey?: I18nKey;
   children?: ReactNode;
 };
 
@@ -27,7 +27,7 @@ export function PaginaProtegida({ rol, titleKey, children }: Props) {
 
   return (
     <>
-      <Title order={1}>{t(titleKey)}</Title>
+      {titleKey && <Title order={1}>{t(titleKey)}</Title>}
       {children}
     </>
   );

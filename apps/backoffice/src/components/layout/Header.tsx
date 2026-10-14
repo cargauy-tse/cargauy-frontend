@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ActionIcon, Box, Container, Group, Menu, Text, UnstyledButton } from "@mantine/core";
+import { Box, Container, Group, Menu, Text, UnstyledButton } from "@mantine/core";
 import { IconLogout, IconUser, IconUserCircle } from "@tabler/icons-react";
 import { I18nText } from "../I18nText";
 import { t } from "../../i18n";
@@ -51,7 +51,7 @@ export function Header() {
               </Box>
             )}
 
-            {sesion ? (
+            {sesion && (
               <Menu position="bottom-end" width={220} withinPortal>
                 <Menu.Target>
                   <UnstyledButton
@@ -77,18 +77,6 @@ export function Header() {
                   </Menu.Item>
                 </Menu.Dropdown>
               </Menu>
-            ) : (
-              <ActionIcon
-                component={Link}
-                href="/login"
-                variant="transparent"
-                size="lg"
-                c="white"
-                aria-label={t("layout.header.login")}
-                className={classes.userButton}
-              >
-                <IconUser size={24} />
-              </ActionIcon>
             )}
           </Group>
         </Group>

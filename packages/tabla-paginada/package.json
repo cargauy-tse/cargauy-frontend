@@ -1,0 +1,11 @@
+{
+  "name": "@cargauy/tabla-paginada",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "peerDependencies": {
+    "@mantine/core": "^9.7.1",
+    "react": "19.3.0"
+  }
+}
