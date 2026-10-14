@@ -1,5 +1,4 @@
 import "@mantine/core/styles.css";
-import "./globals.css";
 import classes from "./layout.module.css";
 
 import { Suspense } from "react";
