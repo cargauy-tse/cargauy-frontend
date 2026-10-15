@@ -7,6 +7,7 @@ import { IconLogout, IconUser, IconUserCircle } from "@tabler/icons-react";
 import { I18nText } from "../I18nText";
 import { t } from "../../i18n";
 import { RUTAS_ADMIN, rutaInicio } from "../../features/auth/types";
+import { authApi, useLogoutMutation } from "../../features/auth/authApi";
 import { cerrarSesion, selectSesion } from "../../features/auth/authSlice";
 import { useAppDispatch, useAppSelector } from "../../lib/hooks";
 import classes from "./Header.module.css";
@@ -18,8 +19,16 @@ export function Header() {
   const sesion = useAppSelector(selectSesion);
   const nombre = [sesion?.nombre, sesion?.apellido].filter(Boolean).join(" ");
 
-  const handleLogout = () => {
+  const [logout] = useLogoutMutation();
+
+  const handleLogout = async () => {
+    try {
+      await logout().unwrap();
+    } catch {
+      return; // si el backend no pudo cerrar la sesión, sigue abierta: se puede reintentar
+    }
     dispatch(cerrarSesion());
+    dispatch(authApi.util.resetApiState());
     router.push("/login");
   };
 

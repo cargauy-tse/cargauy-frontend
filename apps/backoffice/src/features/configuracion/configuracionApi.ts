@@ -1,5 +1,5 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { RootState } from "../../lib/store";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { baseQueryAutenticada } from "../../lib/api";
 import type {
   ConfiguracionFiscalizacion,
   ModificarConfiguracionFiscalizacion,
@@ -7,14 +7,7 @@ import type {
 
 export const configuracionApi = createApi({
   reducerPath: "configuracionApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_URL,
-    prepareHeaders: (headers, { getState }) => {
-      const token = (getState() as RootState).auth.sesion?.token;
-      if (token) headers.set("Authorization", `Bearer ${token}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryAutenticada,
   tagTypes: ["ConfiguracionFiscalizacion"],
   endpoints: (builder) => ({
     obtenerConfiguracionFiscalizacion: builder.query<ConfiguracionFiscalizacion, void>({

@@ -1,17 +1,10 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { RootState } from "../../lib/store";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { baseQueryAutenticada } from "../../lib/api";
 import type { CrearUsuarioArgs, DetalleUsuario, ModificarUsuarioArgs, PaginacionArgs, Pagina, ResumenUsuario } from "./types";
 
 export const usuariosApi = createApi({
   reducerPath: "usuariosApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_URL,
-    prepareHeaders: (headers, { getState }) => {
-      const sesion = (getState() as RootState).auth.sesion;
-      if (sesion) headers.set("Authorization", `Bearer ${sesion.token}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryAutenticada,
   tagTypes: ["Usuario"],
   endpoints: (builder) => ({
     listarUsuarios: builder.query<Pagina<ResumenUsuario>, PaginacionArgs>({

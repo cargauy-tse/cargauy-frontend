@@ -3,6 +3,9 @@ export const layout = {
     skipToContent: "Pasar al contenido principal",
     brand: "carga.uy",
     login: "Iniciar sesión",
+    logout: "Cerrar sesión",
+    userMenu: "Menú de usuario",
+    role: "Rol",
   },
   nav: {
     companies: "Empresas",

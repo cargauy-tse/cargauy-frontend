@@ -42,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <MantineProvider theme={theme}>
-          {/* RTK Query usa Math.random al crear el store; Next exige diferirlo con Suspense */}
+          {/* el store usa Math.random al crearse: Next exige Suspense */}
           <Suspense fallback={null}>
             <StoreProvider>
               <div className={classes.page}>
