@@ -1,6 +1,7 @@
 import "@mantine/core/styles.css";
 import classes from "./layout.module.css";
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Open_Sans, Sora } from "next/font/google";
 import {
@@ -10,6 +11,7 @@ import {
   mantineHtmlProps,
 } from "@mantine/core";
 import { theme } from "../theme";
+import { StoreProvider } from "../components/providers/StoreProvider";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 
@@ -40,15 +42,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <MantineProvider theme={theme}>
-          <div className={classes.page}>
-            <Header />
-            <main id="main-content" className={classes.main}>
-              <Container py="xl" size="xl">
-                {children}
-              </Container>
-            </main>
-            <Footer />
-          </div>
+          {/* el store usa Math.random al crearse: Next exige Suspense */}
+          <Suspense fallback={null}>
+            <StoreProvider>
+              <div className={classes.page}>
+                <Header />
+                <main id="main-content" className={classes.main}>
+                  <Container py="xl" size="xl" w="100%" className={classes.container}>
+                    {children}
+                  </Container>
+                </main>
+                <Footer />
+              </div>
+            </StoreProvider>
+          </Suspense>
         </MantineProvider>
       </body>
     </html>

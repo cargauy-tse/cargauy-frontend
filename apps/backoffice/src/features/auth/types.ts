@@ -5,23 +5,27 @@ export const ROLES_LOGIN = [
 
 export type RolLogin = (typeof ROLES_LOGIN)[number]["rol"];
 
+export function esRolLogin(rol: string): rol is RolLogin {
+  return ROLES_LOGIN.some((r) => r.rol === rol);
+}
+
 export type LoginRequest = {
   ci: string;
   contrasenia: string;
   rol: RolLogin;
 };
 
-export type DetalleSesion = {
-  token: string;
-  tipo: string;
-  expiraEn: string;
+/**
+ * Datos de la sesión (respuesta de POST /auth/login y GET /auth/me). El token
+ * no viaja al JavaScript: el backend lo guarda en una cookie httpOnly.
+ */
+export type Sesion = {
   rol: string;
-  ci: string;
-  nombre: string;
-  apellido: string;
+  expiraEn: string;
+  ci?: string;
+  nombre?: string;
+  apellido?: string;
 };
-
-export type Sesion = DetalleSesion;
 
 export type ErrorApi = {
   estado: number;

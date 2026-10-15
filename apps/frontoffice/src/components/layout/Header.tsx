@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ActionIcon,
   Box,
@@ -10,12 +11,32 @@ import {
   Text,
   UnstyledButton,
 } from "@mantine/core";
-import { IconChevronDown, IconUser } from "@tabler/icons-react";
+import { IconChevronDown, IconLogout, IconUser } from "@tabler/icons-react";
 import { I18nText } from "../I18nText";
-import { t } from "../../i18n";
+import { t, type I18nKey } from "../../i18n";
+import { authApi, useLogoutMutation } from "../../features/auth/authApi";
+import { cerrarSesion, selectSesion } from "../../features/auth/authSlice";
+import { useAppDispatch, useAppSelector } from "../../lib/hooks";
 import classes from "./Header.module.css";
 
 export function Header() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const sesion = useAppSelector(selectSesion);
+
+  const [logout] = useLogoutMutation();
+
+  const handleLogout = async () => {
+    try {
+      await logout().unwrap();
+    } catch {
+      return; // si el backend no pudo cerrar la sesión, sigue abierta: se puede reintentar
+    }
+    dispatch(cerrarSesion());
+    dispatch(authApi.util.resetApiState());
+    router.push("/login");
+  };
+
   return (
     <Box component="header" className={classes.header}>
       <a href="#main-content" className={classes.skipLink}>
@@ -33,7 +54,7 @@ export function Header() {
                 trigger="click"
                 position="bottom-start"
                 offset={0}
-                radius={0}
+                radius="md"
                 width="target"
                 shadow="md"
               >
@@ -57,15 +78,41 @@ export function Header() {
               </Menu>
             </nav>
 
-            <ActionIcon
-              variant="transparent"
-              size="lg"
-              c="white"
-              aria-label={t("layout.header.login")}
-              className={classes.userButton}
-            >
-              <IconUser size={24} />
-            </ActionIcon>
+            {sesion ? (
+              <Menu position="bottom-end" width={220} withinPortal>
+                <Menu.Target>
+                  <UnstyledButton
+                    c="white"
+                    aria-label={t("layout.header.userMenu")}
+                    className={classes.userButton}
+                  >
+                    <Group gap="xs" wrap="nowrap" px="xs">
+                      <Text visibleFrom="xs" size="sm" fw={600} c="white">
+                        {t(`login.roleNames.${sesion.rol}` as I18nKey)}
+                      </Text>
+                      <IconUser size={24} />
+                    </Group>
+                  </UnstyledButton>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item leftSection={<IconLogout size={16} />} onClick={handleLogout}>
+                    {t("layout.header.logout")}
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
+            ) : (
+              <ActionIcon
+                component={Link}
+                href="/login"
+                variant="transparent"
+                size="lg"
+                c="white"
+                aria-label={t("layout.header.login")}
+                className={classes.userButton}
+              >
+                <IconUser size={24} />
+              </ActionIcon>
+            )}
           </Group>
         </Group>
       </Container>
