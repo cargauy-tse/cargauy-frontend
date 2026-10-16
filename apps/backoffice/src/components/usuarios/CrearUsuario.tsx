@@ -17,7 +17,16 @@ function mensajeDeError(error: unknown): string {
   return data?.mensaje ?? t("usuarios.create.errorGeneric");
 }
 
+/**
+ * Con cacheComponents, Next mantiene la página montada (oculta) al salir de ella: la key
+ * remonta el formulario vacío en cada navegación nueva, pero lo conserva al volver con atrás/adelante.
+ */
 export function CrearUsuario({ tipo }: { tipo: TipoUsuario }) {
+  const { bfcacheId } = useRouter();
+  return <FormularioCrearUsuario key={bfcacheId} tipo={tipo} />;
+}
+
+function FormularioCrearUsuario({ tipo }: { tipo: TipoUsuario }) {
   const interno = tipo === "INTERNO";
   const router = useRouter();
   const [crear, { isLoading: guardando, error: errorGuardado }] = useCrearUsuarioMutation();

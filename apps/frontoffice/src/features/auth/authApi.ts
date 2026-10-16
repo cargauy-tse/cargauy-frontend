@@ -16,7 +16,7 @@ export const authApi = createApi({
       // se queda solo con los datos para mostrar, aunque el backend mande de más
       transformResponse: (d: SesionApi): SesionApi => ({ rol: d.rol, expiraEn: d.expiraEn }),
     }),
-    logout: build.mutation<void, void>({
+    logout: build.mutation<null, void>({
       // con sesión: si ya había vencido, el 401 la cierra igual en el cliente
       queryFn: async (_arg, api, extraOptions) => {
         const { error } = await baseQueryAutenticada(
@@ -24,7 +24,7 @@ export const authApi = createApi({
           api,
           extraOptions,
         );
-        return error ? { error } : { data: undefined };
+        return error ? { error } : { data: null }; // RTK Query no admite data: undefined
       },
     }),
   }),
