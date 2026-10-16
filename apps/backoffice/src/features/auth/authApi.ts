@@ -27,7 +27,7 @@ export const authApi = createApi({
       query: () => "/auth/me",
       transformResponse: aSesion,
     }),
-    logout: build.mutation<void, void>({
+    logout: build.mutation<null, void>({
       // con sesión: si ya había vencido, el 401 la cierra igual en el cliente
       queryFn: async (_arg, api, extraOptions) => {
         const { error } = await baseQueryAutenticada(
@@ -35,7 +35,7 @@ export const authApi = createApi({
           api,
           extraOptions,
         );
-        return error ? { error } : { data: undefined };
+        return error ? { error } : { data: null }; // RTK Query no admite data: undefined
       },
     }),
   }),
