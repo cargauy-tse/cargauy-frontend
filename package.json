@@ -9,6 +9,11 @@
     "dev:front": "npm run dev -w frontoffice",
     "dev:back": "npm run dev -w backoffice",
     "build": "npm run build --workspaces",
-    "lint": "npm run lint --workspaces"
+    "lint": "npm run lint --workspaces",
+    "start": "npm run start -w $APP -- -p 3000",
+    "build:app": "npm run build -w $APP"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
