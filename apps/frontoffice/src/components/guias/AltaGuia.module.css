@@ -1,0 +1,78 @@
+.empresa {
+  max-width: 32rem;
+}
+
+.stepper {
+  margin-top: var(--mantine-spacing-xs);
+}
+
+.card {
+  border-top: 4px solid var(--mantine-color-primary-6);
+}
+
+.sectionIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-primary-0);
+  color: var(--mantine-color-primary-6);
+}
+
+.field {
+  padding: var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-gray-0);
+  border: 1px solid var(--mantine-color-gray-2);
+}
+
+.unit {
+  padding-right: var(--mantine-spacing-sm);
+  color: var(--mantine-color-gray-7);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.summary {
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-primary-0);
+  border: 1px solid var(--mantine-color-primary-1);
+}
+
+.option {
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: 1px solid var(--mantine-color-gray-3);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.option:hover {
+  background-color: var(--mantine-color-gray-0);
+}
+
+.option[data-checked] {
+  border-color: var(--mantine-color-primary-6);
+  background-color: var(--mantine-color-primary-0);
+}
+
+.optionBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.optionMeta {
+  white-space: nowrap;
+  color: var(--mantine-color-primary-7);
+}
+
+.plate {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+
+.busyBadge {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

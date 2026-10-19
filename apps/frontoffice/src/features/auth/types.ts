@@ -23,5 +23,13 @@ export type Sesion = {
   expiraEn: string;
 };
 
+/** Cuerpo de los errores de la API (ErrorDto del backend). */
+export type ErrorApi = {
+  estado: number;
+  codigo: string;
+  mensaje: string;
+  detalles?: string[];
+};
+
 /** Respuesta de GET /auth/me: el rol puede ser de otra app (la cookie es una sola por navegador). */
 export type SesionApi = { rol: string; expiraEn: string };
