@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Group, Select, Skeleton, Stack, Stepper, Text } from "@mantine/core";
+import { Alert, Button, Group, Skeleton, Stack, Stepper, Text } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { IconAlertTriangle, IconArrowLeft, IconArrowRight, IconCheck } from "@tabler/icons-react";
-import { useCrearGuiaMutation, useMisEmpresasQuery } from "../../features/guias/guiasApi";
+import { useEmpresaActiva } from "../../features/empresas/useEmpresaActiva";
+import { useCrearGuiaMutation } from "../../features/guias/guiasApi";
 import type {
   ChoferDisponible,
   ConsultaDisponibilidad,
@@ -28,11 +29,12 @@ import classes from "./AltaGuia.module.css";
  */
 export function AltaGuia() {
   const { bfcacheId } = useRouter();
-  return <FormularioAltaGuia key={bfcacheId} />;
+  const { empresa } = useEmpresaActiva();
+  // al cambiar la empresa activa se reinicia el asistente: lo elegido era de la otra
+  return <FormularioAltaGuia key={`${bfcacheId}:${empresa?.id ?? ""}`} />;
 }
 
 const VALORES_INICIALES: ValoresGuia = {
-  empresaId: "",
   rubroCliente: "",
   tipoCarga: "",
   pesoCarga: "",
@@ -59,9 +61,8 @@ function coordenada(v: string | number, lugar: string, limite: number, mensaje: 
 }
 
 function FormularioAltaGuia() {
-  const empresas = useMisEmpresasQuery();
-  // las dadas de baja no ingresan guías (el backend responde EMPRESA_DADA_DE_BAJA)
-  const activas = empresas.data?.filter((e) => !e.fechaBaja) ?? [];
+  const { consulta: empresas, activas, empresa } = useEmpresaActiva();
+  const empresaId = empresa?.id ?? "";
   const [paso, setPaso] = useState(0);
   const [consulta, setConsulta] = useState<ConsultaDisponibilidad | null>(null);
   const [vehiculo, setVehiculo] = useState<VehiculoDisponible | null>(null);
@@ -74,7 +75,6 @@ function FormularioAltaGuia() {
     mode: "controlled",
     initialValues: VALORES_INICIALES,
     validate: {
-      empresaId: requerido,
       rubroCliente: requerido,
       tipoCarga: requerido,
       pesoCarga: (v) => {
@@ -105,17 +105,9 @@ function FormularioAltaGuia() {
     },
   });
 
-  // con una sola empresa no hay nada que elegir
-  useEffect(() => {
-    if (activas.length === 1 && !form.values.empresaId) {
-      form.setFieldValue("empresaId", activas[0].id);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [empresas.data]);
-
   const continuar = () => {
     if (form.validate().hasErrors) return;
-    const { empresaId, fecha, pesoCarga } = form.getValues();
+    const { fecha, pesoCarga } = form.getValues();
     const nueva = { empresaId, fecha, pesoCarga: Number(pesoCarga) };
     const cambio =
       !consulta ||
@@ -144,7 +136,7 @@ function FormularioAltaGuia() {
     const v = form.getValues();
     // el paso 1 ya validó que no haya campos vacíos
     const res = await crear({
-      empresaId: v.empresaId,
+      empresaId,
       rubroCliente: v.rubroCliente as Rubro,
       tipoCarga: v.tipoCarga as TipoCarga,
       pesoCarga: Number(v.pesoCarga),
@@ -164,7 +156,6 @@ function FormularioAltaGuia() {
 
   const otraGuia = () => {
     form.reset();
-    if (activas.length === 1) form.setFieldValue("empresaId", activas[0].id);
     setConsulta(null);
     setVehiculo(null);
     setChofer(null);
@@ -215,25 +206,10 @@ function FormularioAltaGuia() {
     return <GuiaIngresada guia={creada} vehiculo={vehiculo} chofer={chofer} onOtra={otraGuia} />;
   }
 
-  const empresa = activas.find((e) => e.id === form.values.empresaId);
   const codigoError = codigoDeError(errorGuardado);
 
   return (
     <Stack gap="lg">
-      {activas.length > 1 && (
-        <Select
-          id="guia-empresaId"
-          className={classes.empresa}
-          size="md"
-          label={t("guias.alta.company")}
-          placeholder={t("guias.alta.companyPlaceholder")}
-          data={activas.map((e) => ({ value: e.id, label: `${e.nombre} (N.º ${e.numero})` }))}
-          allowDeselect={false}
-          disabled={paso > 0}
-          {...form.getInputProps("empresaId")}
-        />
-      )}
-
       <Stepper
         active={paso}
         onStepClick={(i) => i === 0 && volverADatos()}
@@ -260,7 +236,7 @@ function FormularioAltaGuia() {
             <PasoAsignacion
               consulta={consulta}
               valores={form.values}
-              empresa={activas.length > 1 ? empresa : undefined}
+              empresa={activas.length > 1 ? (empresa ?? undefined) : undefined}
               vehiculo={vehiculo}
               chofer={chofer}
               onVehiculo={setVehiculo}

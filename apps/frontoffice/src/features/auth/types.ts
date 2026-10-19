@@ -21,6 +21,9 @@ export type Sesion = {
   rol: RolLogin;
   /** ISO-8601. */
   expiraEn: string;
+  ci?: string;
+  nombre?: string;
+  apellido?: string;
 };
 
 /** Cuerpo de los errores de la API (ErrorDto del backend). */
@@ -32,4 +35,4 @@ export type ErrorApi = {
 };
 
 /** Respuesta de GET /auth/me: el rol puede ser de otra app (la cookie es una sola por navegador). */
-export type SesionApi = { rol: string; expiraEn: string };
+export type SesionApi = Omit<Sesion, "rol"> & { rol: string };

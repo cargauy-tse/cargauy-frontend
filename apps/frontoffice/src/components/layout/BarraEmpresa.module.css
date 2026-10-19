@@ -1,0 +1,9 @@
+.barra {
+  padding: 0.5rem 0;
+  background-color: #fff;
+  border-bottom: 1px solid var(--mantine-color-gray-3);
+}
+
+.notificaciones.notificaciones:hover {
+  background-color: var(--mantine-color-gray-1);
+}

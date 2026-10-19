@@ -1,0 +1,17 @@
+export const labels = {
+  brand: "carga.uy",
+  skipToContent: "Pasar al contenido principal",
+  login: "Iniciar sesión",
+  logout: "Cerrar sesión",
+  profile: "Perfil de usuario",
+  userMenu: "Menú de usuario",
+  nav: "Navegación principal",
+  menu: "Menú",
+  openMenu: "Abrir menú de navegación",
+  closeMenu: "Cerrar menú de navegación",
+  footerTitle: "Pie de página",
+  officialSite: "Sitio oficial de la República Oriental del Uruguay",
+  accessibility: "Declaración de accesibilidad",
+  terms: "Términos de uso",
+  privacy: "Política de privacidad",
+} as const;

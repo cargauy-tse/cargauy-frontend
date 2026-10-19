@@ -1,6 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { authApi } from "../features/auth/authApi";
 import { authReducer } from "../features/auth/authSlice";
+import { empresaActivaReducer } from "../features/empresas/empresaActivaSlice";
 import { empresasApi } from "../features/empresas/empresasApi";
 import { guiasApi } from "../features/guias/guiasApi";
 
@@ -9,6 +10,7 @@ export const makeStore = () =>
   configureStore({
     reducer: {
       auth: authReducer,
+      empresaActiva: empresaActivaReducer,
       [authApi.reducerPath]: authApi.reducer,
       [guiasApi.reducerPath]: guiasApi.reducer,
       [empresasApi.reducerPath]: empresasApi.reducer,
