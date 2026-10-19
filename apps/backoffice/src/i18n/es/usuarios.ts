@@ -101,6 +101,7 @@ export const usuarios = {
   table: {
     empty: "No hay usuarios registrados.",
     error: "No se pudo cargar el listado de usuarios. Intentá nuevamente.",
+    search: "Buscar usuarios",
     rowsPerPage: "Filas por página",
     showing: "Mostrando {from}–{to} de {total}",
   },

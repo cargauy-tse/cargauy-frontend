@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function DetalleUsuarioPage({ params }: PageProps<"/usuarios/[id]">) {
   return (
-    <PaginaProtegida rol="ADMINISTRADOR">
+    <PaginaProtegida rol="ADMINISTRADOR" titleKey="layout.pages.userDetail.title">
       <Suspense fallback={<p>Cargando...</p>}>
         <DetalleUsuarioConId params={params} />
       </Suspense>

@@ -42,16 +42,16 @@ const gray: MantineColorsTuple = [
 ];
 
 const red: MantineColorsTuple = [
-  "#ffeaea",
-  "#ffd0d0",
-  "#ffa0a0",
-  "#ff6f6f",
-  "#ff4545",
-  "#ff2a2a",
-  "#ff0000",
-  "#d90000",
-  "#b30000",
-  "#8c0000",
+  "#fdecec",
+  "#f9d3d4",
+  "#f2a7a8",
+  "#ea7a7c",
+  "#e34f52",
+  "#dc3336",
+  "#d4171a",
+  "#b41316",
+  "#950f12",
+  "#750c0e",
 ];
 
 const yellow: MantineColorsTuple = [

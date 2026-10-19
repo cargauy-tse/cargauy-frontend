@@ -75,7 +75,7 @@ export function DetalleUsuario({ id }: { id: string }) {
           <header className={classes.hero}>
             <Avatar size={64} color="primary" variant="filled" name={`${usuario.nombre} ${usuario.apellido}`} />
             <div className={classes.heroInfo}>
-              <Title order={1} size="h2" className={classes.nombre}>
+              <Title order={2} size="h2" className={classes.nombre}>
                 {usuario.nombre} {usuario.apellido}
               </Title>
               <Group gap="xs" mt={6}>

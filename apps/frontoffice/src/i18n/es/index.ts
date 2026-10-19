@@ -2,12 +2,14 @@ import { empresas } from "./empresas";
 import { guias } from "./guias";
 import { layout } from "./layout";
 import { login } from "./login";
+import { vehiculos } from "./vehiculos";
 
 export const es = {
   empresas,
   layout,
   login,
   guias,
+  vehiculos,
 } as const;
 
 

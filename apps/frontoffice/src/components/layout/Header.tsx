@@ -40,7 +40,7 @@ export function Header() {
       children: [
         { label: t("layout.nav.validation"), href: "/empresas/validacion" },
         ...(esFuncionario
-          ? [{ label: t("layout.nav.management"), href: "/empresas/gestion" }]
+          ? [{ label: t("layout.nav.companies"), href: "/empresas/gestion" }]
           : []),
       ],
     },

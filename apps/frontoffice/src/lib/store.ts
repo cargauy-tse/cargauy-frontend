@@ -4,6 +4,7 @@ import { authReducer } from "../features/auth/authSlice";
 import { empresaActivaReducer } from "../features/empresas/empresaActivaSlice";
 import { empresasApi } from "../features/empresas/empresasApi";
 import { guiasApi } from "../features/guias/guiasApi";
+import { vehiculosApi } from "../features/vehiculos/vehiculosApi";
 
 // Store por request: evita compartir estado entre usuarios en el servidor.
 export const makeStore = () =>
@@ -14,9 +15,10 @@ export const makeStore = () =>
       [authApi.reducerPath]: authApi.reducer,
       [guiasApi.reducerPath]: guiasApi.reducer,
       [empresasApi.reducerPath]: empresasApi.reducer,
+      [vehiculosApi.reducerPath]: vehiculosApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(authApi.middleware, guiasApi.middleware, empresasApi.middleware),
+      getDefaultMiddleware().concat(authApi.middleware, guiasApi.middleware, empresasApi.middleware, vehiculosApi.middleware),
   });
 
 export type AppStore = ReturnType<typeof makeStore>;

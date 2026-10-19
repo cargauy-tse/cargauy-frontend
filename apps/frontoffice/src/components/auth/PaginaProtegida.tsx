@@ -22,7 +22,7 @@ export function PaginaProtegida({ roles, titleKey, children }: Props) {
   const permitido = !!sesion && (!roles || roles.includes(sesion.rol));
 
   useEffect(() => {
-    if (!cargando && !permitido) router.replace("/login");
+    if (!cargando && !permitido) router.replace("/");
   }, [cargando, permitido, router]);
 
   if (cargando || !permitido) return null;
