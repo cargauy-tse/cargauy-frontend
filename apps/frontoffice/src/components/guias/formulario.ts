@@ -6,7 +6,6 @@ import { guias } from "../../i18n/es/guias";
 
 /** Valores del formulario del paso 1; los numéricos quedan en "" mientras están vacíos. */
 export type ValoresGuia = {
-  empresaId: string;
   rubroCliente: Rubro | "";
   tipoCarga: TipoCarga | "";
   pesoCarga: number | "";

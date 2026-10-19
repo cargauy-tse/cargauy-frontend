@@ -1,0 +1,14 @@
+{
+  "name": "@cargauy/layout",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "peerDependencies": {
+    "@mantine/core": "^9.7.1",
+    "@mantine/hooks": "^9.7.1",
+    "@tabler/icons-react": "^3.49.0",
+    "next": "16.4.0",
+    "react": "19.3.0"
+  }
+}

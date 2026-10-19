@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@cargauy/layout": "*",
+    "@cargauy/perfil-usuario": "*",
     "@mantine/core": "^9.7.1",
     "@mantine/form": "^9.7.2",
     "@mantine/hooks": "^9.7.1",

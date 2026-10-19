@@ -24,8 +24,8 @@ export function CargarSesion() {
     )
       .unwrap()
       // una sesión de otro rol (la cookie es una sola por navegador) no cuenta para esta app
-      .then(({ rol, expiraEn }) =>
-        dispatch(esRolLogin(rol) ? establecerSesion({ rol, expiraEn }) : cerrarSesion()),
+      .then(({ rol, ...datos }) =>
+        dispatch(esRolLogin(rol) ? establecerSesion({ rol, ...datos }) : cerrarSesion()),
       )
       .catch(() => dispatch(cerrarSesion()));
   }, [dispatch]);

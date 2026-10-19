@@ -1,9 +1,10 @@
 .header {
+  --header-height: 72px;
   --nav-item-height: 44px;
   --nav-item-radius: var(--mantine-radius-sm);
 
   position: relative;
-  height: 64px;
+  height: var(--header-height);
   background-color: #25418e;
   color: #fff;
 }
@@ -42,15 +43,17 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
   height: var(--nav-item-height);
   padding: 0 1rem;
   border-radius: var(--nav-item-radius);
   color: rgba(255, 255, 255, 0.85);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
   transition: color 0.2s, background-color 0.2s;
 }
 
-/* Barra inferior que se despliega desde el centro */
 .navItem::after {
   content: "";
   position: absolute;
@@ -64,8 +67,7 @@
   transition: transform 0.25s ease;
 }
 
-.navItem:hover,
-.navItem[data-expanded] {
+.navItem:hover {
   color: #fff;
   background-color: rgba(127, 178, 255, 0.16);
 }
@@ -75,11 +77,39 @@
   outline-offset: 2px;
 }
 
+.navItem[data-active] {
+  color: #fff;
+}
+
+.navItem[data-active]::after {
+  background-color: #7fb2ff;
+  transform: scaleX(1);
+}
+
+.userButton {
+  --ai-size: var(--nav-item-height);
+
+  display: flex;
+  align-items: center;
+  height: var(--nav-item-height);
+  border-radius: var(--nav-item-radius);
+}
+
+.userButton:hover {
+  background-color: rgba(127, 178, 255, 0.16);
+}
+
+.navItem[data-expanded] {
+  color: #fff;
+  background-color: rgba(127, 178, 255, 0.16);
+}
+
 .navItem[data-expanded]::after {
   transform: scaleX(1);
 }
 
 .chevron {
+  margin-left: 0.25rem;
   transition: transform 0.2s;
 }
 
@@ -110,15 +140,63 @@
   background-color: rgba(127, 178, 255, 0.16);
 }
 
-.userButton {
-  --ai-size: var(--nav-item-height);
-
-  display: flex;
-  align-items: center;
-  height: var(--nav-item-height);
-  border-radius: var(--nav-item-radius);
+.drawer {
+  background-color: #25418e;
+  color: #fff;
 }
 
-.userButton:hover {
+.drawerHeader {
+  background-color: #25418e;
+  color: #fff;
+  font-weight: 700;
+}
+
+.drawerClose {
+  color: #fff;
+}
+
+.drawerClose:hover {
   background-color: rgba(127, 178, 255, 0.16);
+}
+
+.drawerNav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.drawerGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.drawerGroupLabel {
+  padding: 0.75rem 1rem 0.25rem;
+  color: #7fb2ff;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.drawerItem {
+  padding: 0.875rem 1rem;
+  border-radius: var(--mantine-radius-sm);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.drawerItem:hover,
+.drawerItem[data-active] {
+  color: #fff;
+  background-color: rgba(127, 178, 255, 0.16);
+}
+
+.drawerItem:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }

@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@cargauy/layout": "*",
     "@cargauy/perfil-usuario": "*",
     "@cargauy/tabla-paginada": "*",
     "@mantine/core": "^9.7.1",

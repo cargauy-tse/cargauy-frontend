@@ -14,7 +14,13 @@ export const authApi = createApi({
     sesionActual: build.query<SesionApi, void>({
       query: () => "/auth/me",
       // se queda solo con los datos para mostrar, aunque el backend mande de más
-      transformResponse: (d: SesionApi): SesionApi => ({ rol: d.rol, expiraEn: d.expiraEn }),
+      transformResponse: (d: SesionApi): SesionApi => ({
+        rol: d.rol,
+        expiraEn: d.expiraEn,
+        ci: d.ci,
+        nombre: d.nombre,
+        apellido: d.apellido,
+      }),
     }),
     logout: build.mutation<null, void>({
       // con sesión: si ya había vencido, el 401 la cierra igual en el cliente

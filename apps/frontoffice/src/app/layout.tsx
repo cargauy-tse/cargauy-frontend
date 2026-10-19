@@ -1,19 +1,18 @@
 import "@mantine/core/styles.css";
-import classes from "./layout.module.css";
 
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Open_Sans, Sora } from "next/font/google";
 import {
   ColorSchemeScript,
-  Container,
   MantineProvider,
   mantineHtmlProps,
 } from "@mantine/core";
 import { theme } from "../theme";
 import { StoreProvider } from "../components/providers/StoreProvider";
 import { Header } from "../components/layout/Header";
-import { Footer } from "../components/layout/Footer";
+import { BarraEmpresa } from "../components/layout/BarraEmpresa";
+import { AppShell } from "@cargauy/layout";
 
 const openSans = Open_Sans({
   subsets: ["latin"],
@@ -45,15 +44,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* el store usa Math.random al crearse: Next exige Suspense */}
           <Suspense fallback={null}>
             <StoreProvider>
-              <div className={classes.page}>
-                <Header />
-                <main id="main-content" className={classes.main}>
-                  <Container py="xl" size="xl" w="100%" className={classes.container}>
-                    {children}
-                  </Container>
-                </main>
-                <Footer />
-              </div>
+              <AppShell header={
+                  <>
+                    <Header />
+                    <BarraEmpresa />
+                  </>
+                }>{children}</AppShell>
             </StoreProvider>
           </Suspense>
         </MantineProvider>
