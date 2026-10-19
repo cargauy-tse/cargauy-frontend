@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Badge, Button, Group, Menu } from "@mantine/core";
-import { IconPlus } from "@tabler/icons-react";
+import { Badge } from "@mantine/core";
 import { TablaPaginada, type ColumnaTabla } from "@cargauy/tabla-paginada";
 import type { ResumenUsuario } from "../../features/usuarios/types";
 import { BadgesRoles } from "./BadgesRoles";
@@ -48,20 +46,7 @@ export function GestionUsuarios() {
   });
 
   return (
-    <>
-      <Group justify="flex-end" my="md">
-        <Menu position="bottom-end" withinPortal>
-          <Menu.Target>
-            <Button leftSection={<IconPlus size={18} />}>{t("usuarios.newUser")}</Button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            <Menu.Item component={Link} href="/usuarios/crear/gubuy">{t("usuarios.newGubuy")}</Menu.Item>
-            <Menu.Item component={Link} href="/usuarios/crear/interno">{t("usuarios.newInternal")}</Menu.Item>
-          </Menu.Dropdown>
-        </Menu>
-      </Group>
-
-      <TablaPaginada
+    <TablaPaginada
         etiqueta={t("usuarios.tableLabel")}
         columnas={columnas}
         filas={data?.contenido ?? []}
@@ -78,13 +63,20 @@ export function GestionUsuarios() {
         onClickFila={(u) => router.push(`/usuarios/${encodeURIComponent(u.id)}`)}
         cargando={isFetching}
         error={isError}
+        accionCrear={{
+          texto: t("usuarios.newUser"),
+          opciones: [
+            { texto: t("usuarios.newGubuy"), onClick: () => router.push("/usuarios/crear/gubuy") },
+            { texto: t("usuarios.newInternal"), onClick: () => router.push("/usuarios/crear/interno") },
+          ],
+        }}
         textos={{
           vacio: t("usuarios.table.empty"),
           error: t("usuarios.table.error"),
           filasPorPagina: t("usuarios.table.rowsPerPage"),
+          buscar: t("usuarios.table.search"),
           mostrando: (from, to, total) => t("usuarios.table.showing", { from, to, total }),
         }}
-      />
-    </>
+    />
   );
 }

@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { ActionIcon, Box, Container, Group, Select } from "@mantine/core";
-import { IconBell } from "@tabler/icons-react";
+import { ActionIcon, Box, Container, Group, Select, Tooltip } from "@mantine/core";
+import { IconBell, IconBuildings } from "@tabler/icons-react";
 import { t } from "../../i18n";
 import { seleccionarEmpresa } from "../../features/empresas/empresaActivaSlice";
 import { useEmpresaActiva } from "../../features/empresas/useEmpresaActiva";
@@ -36,16 +36,30 @@ export function BarraEmpresa() {
             comboboxProps={{ withinPortal: true }}
             w={{ base: "100%", sm: 240 }}
           />
-          <ActionIcon
-            component={Link}
-            href="/notificaciones"
-            variant="subtle"
-            size="lg"
-            className={classes.notificaciones}
-            aria-label={t("layout.userMenu.notifications")}
-          >
-            <IconBell size={22} stroke={1.5} />
-          </ActionIcon>
+          <Tooltip label={t("layout.activeCompany.detail")}>
+            <ActionIcon
+              component={Link}
+              href="/empresa/gestion"
+              variant="subtle"
+              size="lg"
+              className={classes.notificaciones}
+              aria-label={t("layout.activeCompany.detail")}
+            >
+              <IconBuildings size={22} stroke={1.5} />
+            </ActionIcon>
+          </Tooltip>
+          <Tooltip label={t("layout.userMenu.notifications")}>
+            <ActionIcon
+              component={Link}
+              href="/notificaciones"
+              variant="subtle"
+              size="lg"
+              className={classes.notificaciones}
+              aria-label={t("layout.userMenu.notifications")}
+            >
+              <IconBell size={22} stroke={1.5} />
+            </ActionIcon>
+          </Tooltip>
         </Group>
       </Container>
     </Box>

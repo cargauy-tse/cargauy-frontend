@@ -5,6 +5,7 @@ export const layout = {
   pages: {
     dashboard: { title: "Dashboard" },
     users: { title: "Usuarios" },
+    userDetail: { title: "Detalle del usuario" },
     nodes: { title: "Nodos periféricos" },
     rules: { title: "Reglas de fiscalización" },
     audit: { title: "Auditoría" },

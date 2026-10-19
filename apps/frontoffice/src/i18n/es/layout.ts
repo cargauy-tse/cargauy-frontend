@@ -13,6 +13,7 @@ export const layout = {
   },
   activeCompany: {
     label: "Empresa activa",
+    detail: "Ver detalle de la empresa",
   },
   userMenu: {
     notifications: "Notificaciones",
@@ -23,12 +24,18 @@ export const layout = {
     guides: { title: "Guías" },
     newGuide: { title: "Ingresar guía" },
     vehicles: { title: "Vehículos" },
+    vehicleDetail: { title: "Detalle del vehículo" },
+    newVehicle: { title: "Crear vehículo" },
+    editVehicle: { title: "Modificar vehículo" },
+    uploadItv: { title: "Subir ITV" },
+    uploadPnc: { title: "Subir PNC" },
     drivers: { title: "Choferes" },
     infractions: { title: "Infracciones" },
     recurringInfractions: { title: "Infracciones recurrentes" },
     notifications: { title: "Notificaciones" },
     newCompany: { title: "Alta de empresa" },
     companies: { title: "Empresas" },
+    companyManagement: { title: "Gestión de empresa" },
     profile: { title: "Perfil de usuario" },
   },
 } as const;
