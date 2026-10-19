@@ -41,6 +41,13 @@ export const vehiculosApi = createApi({
       }),
       invalidatesTags: (_res, _err, { id }) => ["Vehiculo", { type: "Vehiculo", id }],
     }),
+    eliminarVehiculo: build.mutation<void, string>({
+      query: (id) => ({
+        url: `/vehiculos/${encodeURIComponent(id)}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Vehiculo"],
+    }),
     reemplazarItv: build.mutation<DetalleItv, ReemplazarItvArgs>({
       query: ({ id, fechaVencimiento, archivo }) => {
         const cuerpo = new FormData();
@@ -68,6 +75,7 @@ export const {
   useObtenerVehiculoQuery,
   useCrearVehiculoMutation,
   useModificarVehiculoMutation,
+  useEliminarVehiculoMutation,
   useReemplazarItvMutation,
   useReemplazarPncMutation,
 } = vehiculosApi;

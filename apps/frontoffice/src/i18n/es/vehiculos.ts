@@ -29,6 +29,12 @@ export const vehiculos = {
     modify: "Modificar",
     uploadItv: "Subir ITV",
     uploadPnc: "Subir PNC",
+    delete: "Eliminar vehículo",
+    deleteTitle: "Eliminar vehículo",
+    deleteBody: "Vas a eliminar el vehículo. Esta acción no se puede deshacer.",
+    deleteCancel: "Cancelar",
+    deleteConfirm: "Eliminar",
+    deleteError: "No se pudo eliminar el vehículo. Intentá nuevamente.",
   },
   upload: {
     itvTitle: "Subir ITV",

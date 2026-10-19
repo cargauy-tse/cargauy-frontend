@@ -1,14 +1,19 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ActionIcon,
   Alert,
   Avatar,
+  Button,
+  Group,
   Menu,
+  Modal,
   Skeleton,
   Stack,
+  Text,
   Title,
 } from "@mantine/core";
 import {
@@ -18,12 +23,16 @@ import {
   IconFile,
   IconHash,
   IconPencil,
+  IconTrash,
   IconTag,
   IconTruck,
   IconUpload,
   IconWeight,
 } from "@tabler/icons-react";
-import { useObtenerVehiculoQuery } from "../../features/vehiculos/vehiculosApi";
+import {
+  useEliminarVehiculoMutation,
+  useObtenerVehiculoQuery,
+} from "../../features/vehiculos/vehiculosApi";
 import { t } from "../../i18n";
 import classes from "./DetalleVehiculo.module.css";
 
@@ -107,6 +116,22 @@ export function DetalleVehiculo({ id }: { id: string }) {
     isError,
     error,
   } = useObtenerVehiculoQuery(id);
+  const router = useRouter();
+  const [eliminarVehiculo, { isLoading: eliminando }] =
+    useEliminarVehiculoMutation();
+  const [confirmando, setConfirmando] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState(false);
+
+  const confirmarEliminar = async () => {
+    setErrorEliminar(false);
+    const res = await eliminarVehiculo(id);
+    if ("error" in res) {
+      setErrorEliminar(true);
+      return;
+    }
+    setConfirmando(false);
+    router.push("/vehiculos");
+  };
   const noEncontrado = isError && "status" in error && error.status === 404;
 
   return (
@@ -175,6 +200,17 @@ export function DetalleVehiculo({ id }: { id: string }) {
                   leftSection={<IconUpload size={16} />}
                 >
                   {t("vehiculos.detail.uploadPnc")}
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item
+                  c="red"
+                  leftSection={<IconTrash size={16} />}
+                  onClick={() => {
+                    setErrorEliminar(false);
+                    setConfirmando(true);
+                  }}
+                >
+                  {t("vehiculos.detail.delete")}
                 </Menu.Item>
               </Menu.Dropdown>
             </Menu>
@@ -279,6 +315,34 @@ export function DetalleVehiculo({ id }: { id: string }) {
           </section>
         </article>
       )}
+
+      <Modal
+        opened={confirmando}
+        onClose={() => !eliminando && setConfirmando(false)}
+        title={t("vehiculos.detail.deleteTitle")}
+        centered
+      >
+        <Stack gap="md">
+          <Text size="sm">{t("vehiculos.detail.deleteBody")}</Text>
+          {errorEliminar && (
+            <Alert color="red" variant="light" radius="md" role="alert">
+              {t("vehiculos.detail.deleteError")}
+            </Alert>
+          )}
+          <Group justify="flex-end" gap="sm">
+            <Button
+              variant="default"
+              disabled={eliminando}
+              onClick={() => setConfirmando(false)}
+            >
+              {t("vehiculos.detail.deleteCancel")}
+            </Button>
+            <Button color="red" loading={eliminando} onClick={confirmarEliminar}>
+              {t("vehiculos.detail.deleteConfirm")}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </Stack>
   );
 }
