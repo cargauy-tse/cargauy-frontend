@@ -1,9 +1,11 @@
+import { guias } from "./guias";
 import { layout } from "./layout";
 import { login } from "./login";
 
 export const es = {
   layout,
   login,
+  guias,
 } as const;
 
 

@@ -16,6 +16,7 @@ import { I18nText } from "../I18nText";
 import { t, type I18nKey } from "../../i18n";
 import { authApi, useLogoutMutation } from "../../features/auth/authApi";
 import { cerrarSesion, selectSesion } from "../../features/auth/authSlice";
+import { guiasApi } from "../../features/guias/guiasApi";
 import { useAppDispatch, useAppSelector } from "../../lib/hooks";
 import classes from "./Header.module.css";
 
@@ -34,6 +35,7 @@ export function Header() {
     }
     dispatch(cerrarSesion());
     dispatch(authApi.util.resetApiState());
+    dispatch(guiasApi.util.resetApiState());
     router.push("/login");
   };
 
@@ -76,6 +78,35 @@ export function Header() {
                   </Menu.Item>
                 </Menu.Dropdown>
               </Menu>
+
+              {sesion?.rol === "ENCARGADO_EMPRESA" && (
+                <Menu
+                  trigger="click"
+                  position="bottom-start"
+                  offset={0}
+                  radius="md"
+                  width="target"
+                  shadow="md"
+                >
+                  <Menu.Target>
+                    <UnstyledButton className={classes.navItem}>
+                      <Text component="span" fw={600} fz="sm">
+                        <I18nText k="layout.nav.guides" />
+                      </Text>
+                      <IconChevronDown size={16} className={classes.chevron} />
+                    </UnstyledButton>
+                  </Menu.Target>
+                  <Menu.Dropdown className={classes.dropdown}>
+                    <Menu.Item
+                      component={Link}
+                      href="/guias/nueva"
+                      className={classes.dropdownItem}
+                    >
+                      <I18nText k="layout.nav.newGuide" />
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              )}
             </nav>
 
             {sesion ? (
