@@ -1,8 +1,10 @@
+import { empresas } from "./empresas";
 import { guias } from "./guias";
 import { layout } from "./layout";
 import { login } from "./login";
 
 export const es = {
+  empresas,
   layout,
   login,
   guias,

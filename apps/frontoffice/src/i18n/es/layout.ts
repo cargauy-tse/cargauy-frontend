@@ -12,6 +12,7 @@ export const layout = {
     validation: "Validación",
     guides: "Guías",
     newGuide: "Ingresar guía",
+    newCompany: "Alta de empresa",
   },
   footer: {
     title: "Pie de página",
@@ -24,5 +25,6 @@ export const layout = {
     home: { title: "Inicio" },
     companiesValidation: { title: "Validación de empresas" },
     newGuide: { title: "Ingresar guía" },
+    newCompany: { title: "Alta de empresa" },
   },
 } as const;

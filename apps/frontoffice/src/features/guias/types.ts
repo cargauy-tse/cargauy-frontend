@@ -29,6 +29,8 @@ export type EmpresaResumen = {
   nombre: string;
   numero: string;
   rubro: string;
+  /** ISO-8601; null si está activa. Una empresa dada de baja no ingresa guías. */
+  fechaBaja: string | null;
 };
 
 /** VehiculoDisponibleDto (GET /empresas/{id}/guias/vehiculos-disponibles). */

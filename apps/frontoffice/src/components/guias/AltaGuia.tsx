@@ -60,6 +60,8 @@ function coordenada(v: string | number, lugar: string, limite: number, mensaje: 
 
 function FormularioAltaGuia() {
   const empresas = useMisEmpresasQuery();
+  // las dadas de baja no ingresan guías (el backend responde EMPRESA_DADA_DE_BAJA)
+  const activas = empresas.data?.filter((e) => !e.fechaBaja) ?? [];
   const [paso, setPaso] = useState(0);
   const [consulta, setConsulta] = useState<ConsultaDisponibilidad | null>(null);
   const [vehiculo, setVehiculo] = useState<VehiculoDisponible | null>(null);
@@ -105,8 +107,8 @@ function FormularioAltaGuia() {
 
   // con una sola empresa no hay nada que elegir
   useEffect(() => {
-    if (empresas.data?.length === 1 && !form.values.empresaId) {
-      form.setFieldValue("empresaId", empresas.data[0].id);
+    if (activas.length === 1 && !form.values.empresaId) {
+      form.setFieldValue("empresaId", activas[0].id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [empresas.data]);
@@ -162,7 +164,7 @@ function FormularioAltaGuia() {
 
   const otraGuia = () => {
     form.reset();
-    if (empresas.data?.length === 1) form.setFieldValue("empresaId", empresas.data[0].id);
+    if (activas.length === 1) form.setFieldValue("empresaId", activas[0].id);
     setConsulta(null);
     setVehiculo(null);
     setChofer(null);
@@ -201,23 +203,31 @@ function FormularioAltaGuia() {
     );
   }
 
+  if (!activas.length) {
+    return (
+      <Alert color="yellow" icon={<IconAlertTriangle />} title={t("guias.alta.noActiveCompaniesTitle")} mt="xl">
+        {t("guias.alta.noActiveCompanies")}
+      </Alert>
+    );
+  }
+
   if (paso === 2 && creada) {
     return <GuiaIngresada guia={creada} vehiculo={vehiculo} chofer={chofer} onOtra={otraGuia} />;
   }
 
-  const empresa = empresas.data.find((e) => e.id === form.values.empresaId);
+  const empresa = activas.find((e) => e.id === form.values.empresaId);
   const codigoError = codigoDeError(errorGuardado);
 
   return (
     <Stack gap="lg">
-      {empresas.data.length > 1 && (
+      {activas.length > 1 && (
         <Select
           id="guia-empresaId"
           className={classes.empresa}
           size="md"
           label={t("guias.alta.company")}
           placeholder={t("guias.alta.companyPlaceholder")}
-          data={empresas.data.map((e) => ({ value: e.id, label: `${e.nombre} (N.º ${e.numero})` }))}
+          data={activas.map((e) => ({ value: e.id, label: `${e.nombre} (N.º ${e.numero})` }))}
           allowDeselect={false}
           disabled={paso > 0}
           {...form.getInputProps("empresaId")}
@@ -250,7 +260,7 @@ function FormularioAltaGuia() {
             <PasoAsignacion
               consulta={consulta}
               valores={form.values}
-              empresa={empresas.data.length > 1 ? empresa : undefined}
+              empresa={activas.length > 1 ? empresa : undefined}
               vehiculo={vehiculo}
               chofer={chofer}
               onVehiculo={setVehiculo}
