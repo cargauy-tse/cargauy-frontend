@@ -8,6 +8,9 @@ export const guias = {
     noCompaniesTitle: "No tenés empresas asociadas",
     noCompanies:
       "Para ingresar guías tenés que ser encargado de al menos una empresa. Consultá con un funcionario del MTOP.",
+    noActiveCompaniesTitle: "Tus empresas están dadas de baja",
+    noActiveCompanies:
+      "Una empresa dada de baja no puede ingresar guías. Si es un error, consultá con un funcionario del MTOP.",
     steps: {
       data: { label: "Datos del viaje", description: "Carga, fecha y recorrido" },
       assignment: { label: "Asignación", description: "Vehículo y chofer" },
@@ -130,6 +133,7 @@ export const guias = {
       VEHICULO_NO_ENCONTRADO: "El vehículo elegido ya no está disponible.",
       CHOFER_NO_ENCONTRADO: "El chofer elegido ya no trabaja para la empresa.",
       EMPRESA_NO_ENCONTRADA: "No tenés acceso a esa empresa.",
+      EMPRESA_DADA_DE_BAJA: "La empresa está dada de baja: no puede ingresar guías.",
       RUBRO_INVALIDO: "El rubro elegido no es válido.",
       TIPO_CARGA_INVALIDO: "El tipo de carga elegido no es válido.",
       FECHA_INVALIDA: "La fecha no tiene un formato válido.",

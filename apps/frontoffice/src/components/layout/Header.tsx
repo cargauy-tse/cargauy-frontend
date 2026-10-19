@@ -16,6 +16,7 @@ import { I18nText } from "../I18nText";
 import { t, type I18nKey } from "../../i18n";
 import { authApi, useLogoutMutation } from "../../features/auth/authApi";
 import { cerrarSesion, selectSesion } from "../../features/auth/authSlice";
+import { empresasApi } from "../../features/empresas/empresasApi";
 import { guiasApi } from "../../features/guias/guiasApi";
 import { useAppDispatch, useAppSelector } from "../../lib/hooks";
 import classes from "./Header.module.css";
@@ -36,6 +37,7 @@ export function Header() {
     dispatch(cerrarSesion());
     dispatch(authApi.util.resetApiState());
     dispatch(guiasApi.util.resetApiState());
+    dispatch(empresasApi.util.resetApiState());
     router.push("/login");
   };
 
@@ -76,6 +78,15 @@ export function Header() {
                   >
                     <I18nText k="layout.nav.validation" />
                   </Menu.Item>
+                  {sesion?.rol === "FUNCIONARIO" && (
+                    <Menu.Item
+                      component={Link}
+                      href="/empresas/alta"
+                      className={classes.dropdownItem}
+                    >
+                      <I18nText k="layout.nav.newCompany" />
+                    </Menu.Item>
+                  )}
                 </Menu.Dropdown>
               </Menu>
 

@@ -1,0 +1,60 @@
+export const empresas = {
+  rubros: {
+    AGROPECUARIO: "Agropecuario",
+    ALIMENTOS: "Alimentos",
+    COMBUSTIBLES: "Combustibles",
+    CONSTRUCCION: "Construcción",
+    FORESTAL: "Forestal",
+    OTRO: "Otro",
+  },
+  alta: {
+    subtitle:
+      "Registrá una empresa transportista y asociale el ciudadano que será su encargado.",
+    companySection: "Datos de la empresa",
+    managerSection: "Encargado de la empresa",
+    name: "Nombre público",
+    businessName: "Razón social",
+    number: "Número de empresa",
+    address: "Dirección principal",
+    sector: "Rubro",
+    sectorPlaceholder: "Seleccioná un rubro",
+    managerCi: "Cédula de identidad del encargado",
+    managerCiPlaceholder: "Ej. 1.234.567-8",
+    managerCiHelp:
+      "Si la persona todavía no está registrada en carga.uy, sus datos se obtienen de la Plataforma de Interoperabilidad.",
+    cancel: "Cancelar",
+    save: "Dar de alta",
+    required: {
+      name: "Ingresá el nombre público.",
+      businessName: "Ingresá la razón social.",
+      number: "Ingresá el número de empresa.",
+      address: "Ingresá la dirección principal.",
+      sector: "Seleccioná el rubro.",
+      managerCi: "Ingresá la cédula del encargado.",
+    },
+    tooLong: "Máximo 255 caracteres.",
+    ciInvalid: "La cédula debe tener entre 6 y 8 dígitos.",
+    errorTitle: "No se pudo dar de alta la empresa",
+    errors: {
+      DATOS_INVALIDOS: "Revisá los datos ingresados: hay campos vacíos o con formato incorrecto.",
+      CI_INVALIDA: "La cédula ingresada no tiene un formato válido.",
+      RUBRO_INVALIDO: "El rubro seleccionado no es válido.",
+      NUMERO_EMPRESA_EN_USO: "Ya existe una empresa registrada con ese número.",
+      PERSONA_NO_ENCONTRADA:
+        "La Plataforma de Interoperabilidad no tiene registrada esa cédula.",
+      MENOR_DE_EDAD: "La persona es menor de edad: no puede ser encargada de una empresa.",
+      PDI_NO_DISPONIBLE:
+        "No pudimos consultar la Plataforma de Interoperabilidad. Intentá más tarde.",
+      USUARIO_DADO_DE_BAJA: "El usuario con esa cédula está dado de baja.",
+      OPERACION_NO_PERMITIDA: "No tenés permisos para dar de alta empresas.",
+      SIN_CONEXION: "No pudimos conectar con el servidor. Revisá tu conexión e intentá nuevamente.",
+      DESCONOCIDO: "Ocurrió un error al dar de alta la empresa. Intentá nuevamente.",
+    },
+    success: {
+      title: "Empresa dada de alta",
+      body: "La empresa quedó registrada y su encargado ya puede gestionarla al iniciar sesión con gub.uy.",
+      another: "Dar de alta otra empresa",
+      home: "Ir al inicio",
+    },
+  },
+} as const;
