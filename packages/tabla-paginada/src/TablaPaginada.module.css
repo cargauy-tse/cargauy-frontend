@@ -23,6 +23,15 @@
   margin-block: var(--mantine-spacing-md);
 }
 
+.left {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
 .search {
   flex: 0 1 320px;
   min-width: 0;

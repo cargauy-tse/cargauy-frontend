@@ -8,8 +8,8 @@
   "scripts": {
     "dev:front": "npm run dev -w frontoffice",
     "dev:back": "npm run dev -w backoffice",
-    "build": "npm run build --workspaces",
-    "lint": "npm run lint --workspaces",
+    "build": "npm run build --workspace=apps/frontoffice --workspace=apps/backoffice",
+    "lint": "npm run lint --workspace=apps/frontoffice --workspace=apps/backoffice",
     "start": "npm run start -w $APP -- -p 3000",
     "build:app": "npm run build -w $APP"
   },
