@@ -18,8 +18,8 @@ export const reglas = {
   fields: {
     toleranciaExcesoCarga: {
       label: "Exceso de carga",
-      description: "Porcentaje de peso por encima del máximo habilitado que se tolera.",
-      unit: "%",
+      description: "Peso en kilogramos por encima del máximo habilitado que se tolera.",
+      unit: "kg",
     },
     toleranciaDesvioRutaMetros: {
       label: "Desvío de ruta",
@@ -28,8 +28,8 @@ export const reglas = {
     },
     toleranciaDiferenciaPesoBalanzas: {
       label: "Diferencia de peso entre balanzas",
-      description: "Tolerancia porcentual aceptada entre balanzas.",
-      unit: "%",
+      description: "Diferencia máxima en kilogramos aceptada entre los pesos de las balanzas.",
+      unit: "kg",
     },
     periodoDescargoHoras: {
       label: "Período de descargo",
