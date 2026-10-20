@@ -48,3 +48,11 @@ export type PaginacionArgs = {
   page: number;
   size: number;
 };
+
+export type EstadoUsuario = "ACTIVO" | "BAJA";
+
+export type ListarUsuariosArgs = PaginacionArgs & {
+  search?: string;
+  estado?: EstadoUsuario;
+  rol?: string;
+};

@@ -45,6 +45,8 @@ export type TablaPaginadaProps<T> = {
   accionCrear?: AccionCrear;
   busqueda?: string;
   onCambiarBusqueda?: (busqueda: string) => void;
+  filtros?: ReactNode;
+  filtrosActivos?: boolean;
 };
 
 export function TablaPaginada<T>({
@@ -66,6 +68,8 @@ export function TablaPaginada<T>({
   accionCrear,
   busqueda,
   onCambiarBusqueda,
+  filtros,
+  filtrosActivos,
 }: TablaPaginadaProps<T>) {
   const tx = textos;
   const cargaInicial = cargando && filas.length === 0;
@@ -76,14 +80,17 @@ export function TablaPaginada<T>({
   return (
     <>
       <div className={classes.toolbar}>
-        <TextInput
-          className={classes.search}
-          aria-label={tx.buscar}
-          placeholder={tx.buscar}
-          value={busqueda}
-          onChange={onCambiarBusqueda && ((e) => onCambiarBusqueda(e.currentTarget.value))}
-          leftSection={<IconSearch size={16} />}
-        />
+        <div className={classes.left}>
+          <TextInput
+            className={classes.search}
+            aria-label={tx.buscar}
+            placeholder={tx.buscar}
+            value={busqueda}
+            onChange={onCambiarBusqueda && ((e) => onCambiarBusqueda(e.currentTarget.value))}
+            leftSection={<IconSearch size={16} />}
+          />
+          {filtros}
+        </div>
         {accionCrear &&
           (accionCrear.opciones ? (
             <Menu position="bottom-end" withinPortal>
@@ -167,7 +174,7 @@ export function TablaPaginada<T>({
                         &nbsp;
                       </div>
                     ))}
-                    <Text className={classes.emptyMessage}>{busqueda?.trim() && tx.sinResultados ? tx.sinResultados : tx.vacio}</Text>
+                    <Text className={classes.emptyMessage}>{(busqueda?.trim() || filtrosActivos) && tx.sinResultados ? tx.sinResultados : tx.vacio}</Text>
                   </Table.Td>
                 </Table.Tr>
               )}

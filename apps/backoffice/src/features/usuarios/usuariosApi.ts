@@ -1,14 +1,17 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQueryAutenticada } from "../../lib/api";
-import type { CrearUsuarioArgs, DetalleUsuario, ModificarUsuarioArgs, PaginacionArgs, Pagina, ResumenUsuario } from "./types";
+import type { CrearUsuarioArgs, DetalleUsuario, ListarUsuariosArgs, ModificarUsuarioArgs, Pagina, ResumenUsuario } from "./types";
 
 export const usuariosApi = createApi({
   reducerPath: "usuariosApi",
   baseQuery: baseQueryAutenticada,
   tagTypes: ["Usuario"],
   endpoints: (builder) => ({
-    listarUsuarios: builder.query<Pagina<ResumenUsuario>, PaginacionArgs>({
-      query: ({ page, size }) => ({ url: "/usuarios", params: { page, size } }),
+    listarUsuarios: builder.query<Pagina<ResumenUsuario>, ListarUsuariosArgs>({
+      query: ({ page, size, search, estado, rol }) => ({
+        url: "/usuarios",
+        params: { page, size, search: search || undefined, estado, rol },
+      }),
       providesTags: ["Usuario"],
     }),
     obtenerUsuario: builder.query<DetalleUsuario, string>({
