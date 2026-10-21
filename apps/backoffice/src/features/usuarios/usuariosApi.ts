@@ -1,6 +1,6 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQueryAutenticada } from "../../lib/api";
-import type { CrearUsuarioArgs, DetalleUsuario, ListarUsuariosArgs, ModificarUsuarioArgs, Pagina, ResumenUsuario } from "./types";
+import type { CrearUsuarioArgs, CrearUsuarioGubuyArgs, EmpresaResumen, DetalleUsuario, ListarUsuariosArgs, ModificarUsuarioArgs, Pagina, ResumenUsuario } from "./types";
 
 export const usuariosApi = createApi({
   reducerPath: "usuariosApi",
@@ -21,6 +21,16 @@ export const usuariosApi = createApi({
     crearUsuario: builder.mutation<DetalleUsuario, CrearUsuarioArgs>({
       query: (cuerpo) => ({ url: "/usuarios", method: "POST", body: cuerpo }),
       invalidatesTags: ["Usuario"],
+    }),
+    crearUsuarioGubuy: builder.mutation<DetalleUsuario, CrearUsuarioGubuyArgs>({
+      query: ({ rol, ci, empresaId }) =>
+        rol === "FUNCIONARIO"
+          ? { url: "/usuarios/funcionarios", method: "POST", body: { ci } }
+          : { url: "/usuarios/ciudadanos", method: "POST", body: { rol, ci, empresaId } },
+      invalidatesTags: ["Usuario"],
+    }),
+    listarEmpresasActivas: builder.query<EmpresaResumen[], void>({
+      query: () => ({ url: "/empresas/todas", params: { soloActivas: true } }),
     }),
     modificarUsuario: builder.mutation<DetalleUsuario, ModificarUsuarioArgs>({
       query: ({ id, ...cuerpo }) => ({
@@ -45,6 +55,8 @@ export const {
   useListarUsuariosQuery,
   useObtenerUsuarioQuery,
   useCrearUsuarioMutation,
+  useCrearUsuarioGubuyMutation,
+  useListarEmpresasActivasQuery,
   useModificarUsuarioMutation,
   useDarDeBajaUsuarioMutation,
   useDarDeAltaUsuarioMutation,

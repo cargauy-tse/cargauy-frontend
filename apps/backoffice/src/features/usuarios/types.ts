@@ -36,6 +36,22 @@ export type CrearUsuarioArgs = Omit<ModificarUsuarioArgs, "id"> & {
   contrasenia?: string;
 };
 
+export type RolGubuy = "FUNCIONARIO" | "CHOFER" | "ENCARGADO_EMPRESA";
+
+export type CrearUsuarioGubuyArgs = {
+  rol: RolGubuy;
+  ci: string;
+  empresaId?: string;
+};
+
+export type EmpresaResumen = {
+  id: string;
+  nombre: string;
+  numero: string;
+  rubro: string;
+  fechaBaja: string | null;
+};
+
 export type Pagina<T> = {
   contenido: T[];
   page: number;

@@ -30,6 +30,8 @@ export const layout = {
     uploadItv: { title: "Subir ITV" },
     uploadPnc: { title: "Subir PNC" },
     drivers: { title: "Choferes" },
+    newDriver: { title: "Agregar chofer" },
+    driverDetail: { title: "Detalle del chofer" },
     infractions: { title: "Infracciones" },
     recurringInfractions: { title: "Infracciones recurrentes" },
     notifications: { title: "Notificaciones" },
