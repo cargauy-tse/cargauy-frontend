@@ -59,6 +59,13 @@ type Props = {
   onEditar: () => void;
   /** Código del último error al guardar: si la disponibilidad cambió, se vuelve a consultar. */
   errorGuardado?: string;
+  /**
+   * Al modificar: lo que la guía ya tenía asignado, para seleccionarlo cuando
+   * llegue la disponibilidad si sigue estando en la lista.
+   */
+  pendientes?: { vehiculoId: string | null; choferId: string | null };
+  /** Se llama una vez por cada pendiente, con si seguía disponible o no. */
+  onPendienteResuelto?: (cual: "vehiculo" | "chofer", disponible: boolean) => void;
 };
 
 const ERRORES_DE_DISPONIBILIDAD = [
@@ -200,11 +207,13 @@ export function PasoAsignacion({
   onCambiarFecha,
   onEditar,
   errorGuardado,
+  pendientes,
+  onPendienteResuelto,
 }: Props) {
   // la disponibilidad cambia con el tiempo: se consulta cada vez que se llega al paso
   const vehiculos = useVehiculosDisponiblesQuery(consulta, { refetchOnMountOrArgChange: true });
   const choferes = useChoferesDisponiblesQuery(
-    { empresaId: consulta.empresaId, fecha: consulta.fecha },
+    { empresaId: consulta.empresaId, fecha: consulta.fecha, guiaId: consulta.guiaId },
     { refetchOnMountOrArgChange: true },
   );
 
@@ -217,6 +226,25 @@ export function PasoAsignacion({
       refetchChoferes();
     }
   }, [errorGuardado, refetchVehiculos, refetchChoferes]);
+
+  // al modificar, lo que ya tenía asignado se vuelve a elegir si sigue disponible;
+  // currentData y no data: data puede ser de la consulta anterior (otra fecha o peso)
+  const vehiculoPendiente = pendientes?.vehiculoId ?? null;
+  const choferPendiente = pendientes?.choferId ?? null;
+  const vehiculosActuales = vehiculos.currentData;
+  const choferesActuales = choferes.currentData;
+  useEffect(() => {
+    if (!vehiculosActuales || !vehiculoPendiente) return;
+    const elegido = vehiculosActuales.find((v) => v.id === vehiculoPendiente);
+    if (elegido) onVehiculo(elegido);
+    onPendienteResuelto?.("vehiculo", !!elegido);
+  }, [vehiculosActuales, vehiculoPendiente, onVehiculo, onPendienteResuelto]);
+  useEffect(() => {
+    if (!choferesActuales || !choferPendiente) return;
+    const elegido = choferesActuales.find((c) => c.id === choferPendiente);
+    if (elegido) onChofer(elegido);
+    onPendienteResuelto?.("chofer", !!elegido);
+  }, [choferesActuales, choferPendiente, onChofer, onPendienteResuelto]);
 
   // lo elegido que ya no figura en la lista se descarta
   const vehiculoId = vehiculo?.id ?? null;

@@ -23,6 +23,8 @@ export const layout = {
     companiesValidation: { title: "Validación de empresas" },
     guides: { title: "Guías" },
     newGuide: { title: "Ingresar guía" },
+    guideDetail: { title: "Detalle de la guía" },
+    editGuide: { title: "Modificar guía" },
     vehicles: { title: "Vehículos" },
     vehicleDetail: { title: "Detalle del vehículo" },
     newVehicle: { title: "Crear vehículo" },

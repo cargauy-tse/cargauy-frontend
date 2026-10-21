@@ -18,7 +18,11 @@ export type Rubro = (typeof RUBROS)[number];
 export const TIPOS_CARGA = ["GENERAL", "GRANEL", "REFRIGERADA", "PELIGROSA"] as const;
 export type TipoCarga = (typeof TIPOS_CARGA)[number];
 
-export type EstadoGuia = "INCOMPLETA" | "PENDIENTE" | "NO_REALIZADA" | "EN_CURSO" | "FINALIZADA";
+export const ESTADOS_GUIA = ["INCOMPLETA", "PENDIENTE", "EN_CURSO", "FINALIZADA", "NO_REALIZADA"] as const;
+export type EstadoGuia = (typeof ESTADOS_GUIA)[number];
+
+/** Las que todavía no terminaron ni se dieron por no realizadas. */
+export const ESTADOS_VIGENTES: readonly EstadoGuia[] = ["INCOMPLETA", "PENDIENTE", "EN_CURSO"];
 
 /** Punto en grados decimales (WGS 84). */
 export type Coordenada = { latitud: number; longitud: number };
@@ -71,12 +75,71 @@ export type CrearGuia = {
   choferId: string | null;
 };
 
+/** Matrícula y nombre del chofer asignados; null si no tiene. */
+export type AsignacionGuia = {
+  vehiculoMatricula: string | null;
+  choferNombre: string | null;
+  choferApellido: string | null;
+};
+
 /** DetalleGuiaDto. */
-export type DetalleGuia = Omit<CrearGuia, "rubroCliente" | "tipoCarga"> & {
+export type DetalleGuia = Omit<CrearGuia, "rubroCliente" | "tipoCarga"> &
+  AsignacionGuia & {
+    id: string;
+    rubroCliente: string;
+    tipoCarga: string;
+    estado: EstadoGuia;
+    creado: string;
+  };
+
+/** ResumenGuiaDto (GET /empresas/{id}/guias). */
+export type ResumenGuia = AsignacionGuia & {
   id: string;
+  empresaId: string;
   rubroCliente: string;
   tipoCarga: string;
+  /** kg */
+  pesoCarga: number;
+  fecha: string;
+  origen: string;
+  destino: string;
   estado: EstadoGuia;
+  vehiculoId: string | null;
+  choferId: string | null;
+};
+
+export type ListarGuiasArgs = {
+  empresaId: string;
+  page: number;
+  size: number;
+  /** Origen, destino o matrícula; vacío no filtra. */
+  search?: string;
+  /** Vacío: todos los estados. */
+  estados?: readonly EstadoGuia[];
+  /** Campo y dirección, como "fecha,desc". */
+  sort?: string;
+};
+
+/** ModificarGuiaDto (PUT /guias/{id}): reemplaza todos los datos; la empresa no cambia. */
+export type ModificarGuia = Omit<CrearGuia, "empresaId"> & { id: string };
+
+export type TipoEventoViaje = "INICIO" | "CARGA" | "DESCARGA" | "INCIDENTE" | "FIN";
+
+/** DetalleEventoViajeDto (GET /guias/{id}/eventos). */
+export type EventoViaje = {
+  id: string;
+  guiaId: string;
+  tipo: TipoEventoViaje;
+  /** Cuándo ocurrió, según el dispositivo (ISO-8601). */
+  timestamp: string;
+  /** kg; solo en CARGA y DESCARGA. */
+  peso: number | null;
+  /** Solo en INCIDENTE. */
+  descripcion: string | null;
+  /** Fotos del INCIDENTE; las URL vencen. */
+  archivos: { nombre: string | null; url: string }[] | null;
+  /** Solo en FIN: lo registró el sistema al vencer el plazo del viaje. */
+  autogenerado: boolean | null;
   creado: string;
 };
 
@@ -84,4 +147,6 @@ export type ConsultaDisponibilidad = {
   empresaId: string;
   fecha: string;
   pesoCarga: number;
+  /** Al modificar: la guía que no se cuenta en los viajes del día. */
+  guiaId?: string;
 };
