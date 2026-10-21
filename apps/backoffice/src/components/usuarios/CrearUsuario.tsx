@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, MultiSelect, PasswordInput, Select, Stack, TextInput, Title } from "@mantine/core";
+import { DateInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
-import { IconArrowLeft, IconDeviceFloppy, IconX } from "@tabler/icons-react";
+import { IconArrowLeft, IconDeviceFloppy, IconX, IconCalendar } from "@tabler/icons-react";
 import { useCrearUsuarioGubuyMutation, useCrearUsuarioMutation, useListarEmpresasActivasQuery } from "../../features/usuarios/usuariosApi";
 import { opcionesRoles, ROLES_GUBUY, ROLES_INTERNO } from "../../features/usuarios/roles";
 import type { RolGubuy, TipoUsuario } from "../../features/usuarios/types";
@@ -226,11 +227,12 @@ function FormularioCrearUsuario() {
                 autoComplete="off"
                 {...form.getInputProps("ci")}
               />
-              <TextInput
+              <DateInput
+                rightSection={<IconCalendar size={18} />}
                 label={t("usuarios.detail.birthDate")}
-                type="date"
+                valueFormat="DD/MM/YYYY"
                 withAsterisk
-                max={new Date().toISOString().slice(0, 10)}
+                maxDate={new Date()}
                 {...form.getInputProps("fechaNacimiento")}
               />
               <TextInput

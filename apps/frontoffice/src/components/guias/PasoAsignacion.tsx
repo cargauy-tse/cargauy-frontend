@@ -20,7 +20,6 @@ import {
   IconAlertTriangle,
   IconCalendarEvent,
   IconInfoCircle,
-  IconPencil,
   IconSteeringWheel,
   IconTruck,
   type Icon,
@@ -33,7 +32,6 @@ import {
 import type {
   ChoferDisponible,
   ConsultaDisponibilidad,
-  EmpresaResumen,
   VehiculoDisponible,
 } from "../../features/guias/types";
 import { t } from "../../i18n";
@@ -42,21 +40,16 @@ import {
   formatearKg,
   mensajeDeError,
   reemplazar,
-  type ValoresGuia,
 } from "./formulario";
 import classes from "./AltaGuia.module.css";
 
 type Props = {
   consulta: ConsultaDisponibilidad;
-  valores: ValoresGuia;
-  /** Solo si el encargado tiene más de una empresa. */
-  empresa?: EmpresaResumen;
   vehiculo: VehiculoDisponible | null;
   chofer: ChoferDisponible | null;
   onVehiculo: (vehiculo: VehiculoDisponible | null) => void;
   onChofer: (chofer: ChoferDisponible | null) => void;
   onCambiarFecha: () => void;
-  onEditar: () => void;
   /** Código del último error al guardar: si la disponibilidad cambió, se vuelve a consultar. */
   errorGuardado?: string;
   /**
@@ -198,14 +191,11 @@ function Cargando() {
 
 export function PasoAsignacion({
   consulta,
-  valores,
-  empresa,
   vehiculo,
   chofer,
   onVehiculo,
   onChofer,
   onCambiarFecha,
-  onEditar,
   errorGuardado,
   pendientes,
   onPendienteResuelto,
@@ -261,34 +251,8 @@ export function PasoAsignacion({
   }, [choferes.data, choferId, onChofer]);
 
   const peso = formatearKg(consulta.pesoCarga);
-  const resumen = reemplazar(t("guias.alta.assignment.summary"), {
-    fecha: formatearFecha(consulta.fecha),
-    origen: valores.origen.trim(),
-    destino: valores.destino.trim(),
-    peso,
-  });
-
   return (
     <Stack gap="lg">
-      <Paper radius="md" p="md" className={classes.summary}>
-        <Group justify="space-between" wrap="wrap" gap="xs">
-          <Box>
-            {empresa && (
-              <Text size="xs" fw={700} tt="uppercase" c="primary.7">
-                {empresa.nombre}
-              </Text>
-            )}
-            <Text fw={600}>{resumen}</Text>
-          </Box>
-          <Anchor component="button" type="button" size="sm" onClick={onEditar}>
-            <Group gap={4} wrap="nowrap">
-              <IconPencil size={16} />
-              {t("guias.alta.assignment.editData")}
-            </Group>
-          </Anchor>
-        </Group>
-      </Paper>
-
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
         <Columna
           icon={IconTruck}

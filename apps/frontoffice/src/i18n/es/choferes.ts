@@ -10,7 +10,7 @@ export const choferes = {
     empty: "La empresa no tiene choferes registrados.",
     noResults: "No hay choferes que coincidan con la búsqueda.",
     error: "No se pudo cargar el listado de choferes. Intentá nuevamente.",
-    search: "Buscar choferes",
+    search: "Buscar por cédula, nombre o apellido",
     rowsPerPage: "Filas por página",
     showing: "Mostrando {from}–{to} de {total}",
   },
@@ -25,8 +25,6 @@ export const choferes = {
     guides: "Guías asignadas",
     noGuides: "El chofer no tiene guías asignadas.",
     guideColumns: {
-      origin: "Origen",
-      destination: "Destino",
       industry: "Rubro",
       cargoType: "Tipo de carga",
       weight: "Peso (kg)",

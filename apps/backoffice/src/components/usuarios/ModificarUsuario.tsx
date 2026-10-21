@@ -4,8 +4,9 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Skeleton, Stack, TextInput, Title } from "@mantine/core";
+import { DateInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
-import { IconArrowLeft, IconDeviceFloppy, IconX } from "@tabler/icons-react";
+import { IconArrowLeft, IconDeviceFloppy, IconX, IconCalendar } from "@tabler/icons-react";
 import {
   useModificarUsuarioMutation,
   useObtenerUsuarioQuery,
@@ -119,11 +120,12 @@ export function ModificarUsuario({ id }: { id: string }) {
                   autoComplete="off"
                   {...form.getInputProps("ci")}
                 />
-                <TextInput
+                <DateInput
+                  rightSection={<IconCalendar size={18} />}
                   label={t("usuarios.detail.birthDate")}
-                  type="date"
+                  valueFormat="DD/MM/YYYY"
                   withAsterisk
-                  max={new Date().toISOString().slice(0, 10)}
+                  maxDate={new Date()}
                   {...form.getInputProps("fechaNacimiento")}
                 />
                 <TextInput

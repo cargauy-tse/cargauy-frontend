@@ -21,9 +21,6 @@ export type TipoCarga = (typeof TIPOS_CARGA)[number];
 export const ESTADOS_GUIA = ["INCOMPLETA", "PENDIENTE", "EN_CURSO", "FINALIZADA", "NO_REALIZADA"] as const;
 export type EstadoGuia = (typeof ESTADOS_GUIA)[number];
 
-/** Las que todavía no terminaron ni se dieron por no realizadas. */
-export const ESTADOS_VIGENTES: readonly EstadoGuia[] = ["INCOMPLETA", "PENDIENTE", "EN_CURSO"];
-
 /** Punto en grados decimales (WGS 84). */
 export type Coordenada = { latitud: number; longitud: number };
 

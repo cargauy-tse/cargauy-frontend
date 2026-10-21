@@ -33,11 +33,7 @@
   min-width: 0;
 }
 
-.recorrido {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.6rem;
+.titulo {
   color: var(--mantine-color-primary-8);
   line-height: 1.2;
 }
@@ -50,9 +46,13 @@
   margin-top: 0.4rem;
 }
 
-.acciones {
+.menu {
   margin-left: auto;
   align-self: flex-start;
+}
+
+.menu.menu:hover:not(:disabled) {
+  background-color: var(--mantine-color-gray-1);
 }
 
 .section {
@@ -140,4 +140,14 @@
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   margin-top: 0.35rem;
+}
+
+.mapa {
+  height: 340px;
+  border-bottom: 1px solid var(--mantine-color-gray-2);
+}
+
+.mapaInterno.mapaInterno {
+  border: 0;
+  border-radius: 0;
 }

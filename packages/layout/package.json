@@ -5,8 +5,8 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "peerDependencies": {
-    "@mantine/core": "^9.7.1",
-    "@mantine/hooks": "^9.7.1",
+    "@mantine/core": "^9.7.3",
+    "@mantine/hooks": "^9.7.3",
     "@tabler/icons-react": "^3.49.0",
     "next": "16.4.0",
     "react": "19.3.0"

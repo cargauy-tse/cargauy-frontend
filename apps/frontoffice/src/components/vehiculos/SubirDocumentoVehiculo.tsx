@@ -16,8 +16,9 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
+import { DateInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
-import { IconArrowLeft, IconFile, IconUpload, IconX } from "@tabler/icons-react";
+import { IconArrowLeft, IconFile, IconUpload, IconX, IconCalendar } from "@tabler/icons-react";
 import {
   useObtenerVehiculoQuery,
   useReemplazarItvMutation,
@@ -243,9 +244,10 @@ function Formulario({ id, tipo }: { id: string; tipo: TipoDocumento }) {
                     {...form.getInputProps("numero")}
                   />
                 )}
-                <TextInput
+                <DateInput
+                  rightSection={<IconCalendar size={18} />}
                   label={t("vehiculos.upload.expiresAt")}
-                  type="date"
+                  valueFormat="DD/MM/YYYY"
                   withAsterisk
                   {...form.getInputProps("fechaVencimiento")}
                 />
