@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { Badge, Box, Button, Group, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title } from "@mantine/core";
-import { IconCircleCheck, IconPlus } from "@tabler/icons-react";
+import { IconCircleCheck, IconEye, IconPlus } from "@tabler/icons-react";
 import type { ChoferDisponible, DetalleGuia, VehiculoDisponible } from "../../features/guias/types";
 import { t, type I18nKey } from "../../i18n";
 import { formatearFecha, formatearKg } from "./formulario";
@@ -78,6 +79,15 @@ export function GuiaIngresada({ guia, vehiculo, chofer, onOtra }: Props) {
         </SimpleGrid>
 
         <Group justify="flex-end">
+          <Button
+            component={Link}
+            href={`/guias/${encodeURIComponent(guia.id)}`}
+            variant="default"
+            size="md"
+            leftSection={<IconEye size={18} />}
+          >
+            {t("guias.alta.success.view")}
+          </Button>
           <Button size="md" leftSection={<IconPlus size={18} />} onClick={onOtra}>
             {t("guias.alta.success.another")}
           </Button>

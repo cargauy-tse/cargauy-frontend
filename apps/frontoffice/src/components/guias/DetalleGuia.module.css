@@ -1,0 +1,143 @@
+.volver {
+  align-self: flex-start;
+  color: var(--mantine-color-primary-6);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.volver:hover {
+  text-decoration: underline;
+}
+
+.card {
+  background-color: var(--mantine-color-white);
+  border: 1px solid var(--mantine-color-gray-2);
+  border-top: 3px solid var(--mantine-color-primary-6);
+  border-radius: var(--mantine-radius-md);
+  box-shadow: 0 1px 3px rgba(22, 39, 85, 0.08), 0 8px 24px rgba(22, 39, 85, 0.04);
+  overflow: hidden;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  padding: 1.5rem;
+  background-color: var(--mantine-color-primary-0);
+  border-bottom: 1px solid var(--mantine-color-primary-1);
+}
+
+.heroInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.recorrido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  color: var(--mantine-color-primary-8);
+  line-height: 1.2;
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.4rem;
+}
+
+.acciones {
+  margin-left: auto;
+  align-self: flex-start;
+}
+
+.section {
+  padding: 1.5rem;
+}
+
+.section + .section {
+  border-top: 1px solid var(--mantine-color-gray-2);
+}
+
+.sectionTitle {
+  margin: 0 0 1rem;
+  color: var(--mantine-color-primary-8);
+  font-family: var(--font-sora), sans-serif;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.25rem 2rem;
+  margin: 0;
+}
+
+.item dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.2rem;
+  color: var(--mantine-color-gray-7);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.item dd {
+  margin: 0;
+  color: var(--mantine-color-black);
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.coordenadas {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--mantine-color-gray-6);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.vacio {
+  color: var(--mantine-color-gray-6);
+  font-weight: 400;
+}
+
+.plate {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+
+.enlace {
+  color: var(--mantine-color-primary-6);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.enlace:hover {
+  text-decoration: underline;
+}
+
+.pie {
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid var(--mantine-color-gray-2);
+  background-color: var(--mantine-color-gray-0);
+  color: var(--mantine-color-gray-7);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.fotos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.35rem;
+}

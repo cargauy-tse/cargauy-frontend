@@ -1,6 +1,7 @@
-import type { UseFormReturnType } from "@mantine/form";
+import type { FormRulesRecord, UseFormReturnType } from "@mantine/form";
 import type { ErrorApi } from "../../features/auth/types";
-import type { Rubro, TipoCarga } from "../../features/guias/types";
+import { RUBROS, TIPOS_CARGA } from "../../features/guias/types";
+import type { AsignacionGuia, DetalleGuia, Rubro, TipoCarga } from "../../features/guias/types";
 import { t, type I18nKey } from "../../i18n";
 import { guias } from "../../i18n/es/guias";
 
@@ -19,6 +20,120 @@ export type ValoresGuia = {
 };
 
 export type FormGuia = UseFormReturnType<ValoresGuia>;
+
+export const VALORES_INICIALES: ValoresGuia = {
+  rubroCliente: "",
+  tipoCarga: "",
+  pesoCarga: "",
+  fecha: "",
+  origen: "",
+  origenLatitud: "",
+  origenLongitud: "",
+  destino: "",
+  destinoLatitud: "",
+  destinoLongitud: "",
+};
+
+function requerido(v: string | number) {
+  return String(v).trim() ? null : t("guias.alta.validation.required");
+}
+
+/** Sin nombre del lugar ya hay un error en ese campo: no se repite en las coordenadas. */
+function coordenada(v: string | number, lugar: string, limite: number, mensaje: string) {
+  if (!lugar.trim()) return null;
+  if (v === "" || typeof v !== "number" || Number.isNaN(v)) {
+    return t("guias.alta.validation.required");
+  }
+  return Math.abs(v) > limite ? mensaje : null;
+}
+
+/** Las mismas reglas que valida el backend al crear y al modificar. */
+export const VALIDACION_GUIA: FormRulesRecord<ValoresGuia> = {
+  rubroCliente: requerido,
+  tipoCarga: requerido,
+  pesoCarga: (v) => {
+    if (v === "") return t("guias.alta.validation.required");
+    return typeof v === "number" && v > 0 ? null : t("guias.alta.validation.pesoPositive");
+  },
+  fecha: (v) => {
+    if (!v) return t("guias.alta.validation.required");
+    // fechas ISO: la comparación de strings respeta el orden
+    return v < hoyEnMontevideo() ? t("guias.alta.validation.fechaPasada") : null;
+  },
+  origen: requerido,
+  destino: requerido,
+  origenLatitud: (v, valores) => coordenada(v, valores.origen, 90, t("guias.alta.validation.latitud")),
+  origenLongitud: (v, valores) => coordenada(v, valores.origen, 180, t("guias.alta.validation.longitud")),
+  destinoLatitud: (v, valores) => coordenada(v, valores.destino, 90, t("guias.alta.validation.latitud")),
+  destinoLongitud: (v, valores) => {
+    const error = coordenada(v, valores.destino, 180, t("guias.alta.validation.longitud"));
+    if (error || !valores.destino.trim()) return error;
+    const mismoLugar =
+      valores.origenLatitud === valores.destinoLatitud && valores.origenLongitud === valores.destinoLongitud;
+    return mismoLugar ? t("guias.alta.validation.mismoLugar") : null;
+  },
+};
+
+/** Valores del formulario a partir de una guía guardada (para modificarla). */
+export function valoresDeGuia(guia: DetalleGuia): ValoresGuia {
+  const rubro = RUBROS.find((r) => r === guia.rubroCliente);
+  const tipo = TIPOS_CARGA.find((c) => c === guia.tipoCarga);
+  return {
+    rubroCliente: rubro ?? "",
+    tipoCarga: tipo ?? "",
+    pesoCarga: guia.pesoCarga,
+    fecha: guia.fecha,
+    origen: guia.origen,
+    origenLatitud: guia.ubicacionOrigen.latitud,
+    origenLongitud: guia.ubicacionOrigen.longitud,
+    destino: guia.destino,
+    destinoLatitud: guia.ubicacionDestino.latitud,
+    destinoLongitud: guia.ubicacionDestino.longitud,
+  };
+}
+
+/** El cuerpo que esperan POST y PUT /guias, sin la empresa ni el id. */
+export function cuerpoGuia(v: ValoresGuia, vehiculoId: string | null, choferId: string | null) {
+  // el paso 1 ya validó que no haya campos vacíos
+  return {
+    rubroCliente: v.rubroCliente as Rubro,
+    tipoCarga: v.tipoCarga as TipoCarga,
+    pesoCarga: Number(v.pesoCarga),
+    fecha: v.fecha,
+    origen: v.origen.trim(),
+    destino: v.destino.trim(),
+    ubicacionOrigen: { latitud: Number(v.origenLatitud), longitud: Number(v.origenLongitud) },
+    ubicacionDestino: { latitud: Number(v.destinoLatitud), longitud: Number(v.destinoLongitud) },
+    vehiculoId,
+    choferId,
+  };
+}
+
+/**
+ * Si el encargado todavía puede modificarla: antes del viaje, igual que lo
+ * controla el backend (GUIA_NO_MODIFICABLE).
+ */
+export function esModificable(guia: Pick<DetalleGuia, "estado" | "fecha">): boolean {
+  return (guia.estado === "INCOMPLETA" || guia.estado === "PENDIENTE") && guia.fecha >= hoyEnMontevideo();
+}
+
+/** "Apellido, Nombre", o null si no tiene chofer asignado. */
+export function nombreChofer(guia: AsignacionGuia): string | null {
+  if (!guia.choferNombre && !guia.choferApellido) return null;
+  return [guia.choferApellido, guia.choferNombre].filter(Boolean).join(", ");
+}
+
+const formatoFechaHora = new Intl.DateTimeFormat("es-UY", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "America/Montevideo",
+});
+
+/** Instante ISO-8601 → fecha y hora de Uruguay. */
+export function formatearFechaHora(instante: string): string {
+  const fecha = new Date(instante);
+  return Number.isNaN(fecha.getTime()) ? instante : formatoFechaHora.format(fecha);
+}
 
 /** Hoy en Uruguay, en ISO (yyyy-MM-dd): el backend valida la fecha con esa zona. */
 export function hoyEnMontevideo(): string {
@@ -44,6 +159,11 @@ export function reemplazar(texto: string, valores: Record<string, string>): stri
 
 export function codigoDeError(error: unknown): string | undefined {
   return (error as { data?: Partial<ErrorApi> } | undefined)?.data?.codigo;
+}
+
+/** Si la respuesta fue un 404 (la guía no existe o es de otra empresa). */
+export function esNoEncontrada(error: unknown): boolean {
+  return (error as { status?: unknown } | undefined)?.status === 404;
 }
 
 /** Texto para el usuario según el código del backend (ErrorDto.codigo). */

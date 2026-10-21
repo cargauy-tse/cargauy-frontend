@@ -11,15 +11,20 @@ import type {
   ChoferDisponible,
   ConsultaDisponibilidad,
   DetalleGuia,
-  Rubro,
-  TipoCarga,
   VehiculoDisponible,
 } from "../../features/guias/types";
 import { t } from "../../i18n";
 import { GuiaIngresada } from "./GuiaIngresada";
 import { PasoAsignacion } from "./PasoAsignacion";
 import { PasoDatos } from "./PasoDatos";
-import { codigoDeError, hoyEnMontevideo, mensajeDeError, type ValoresGuia } from "./formulario";
+import {
+  VALIDACION_GUIA,
+  VALORES_INICIALES,
+  codigoDeError,
+  cuerpoGuia,
+  mensajeDeError,
+  type ValoresGuia,
+} from "./formulario";
 import classes from "./AltaGuia.module.css";
 
 /**
@@ -32,32 +37,6 @@ export function AltaGuia() {
   const { empresa } = useEmpresaActiva();
   // al cambiar la empresa activa se reinicia el asistente: lo elegido era de la otra
   return <FormularioAltaGuia key={`${bfcacheId}:${empresa?.id ?? ""}`} />;
-}
-
-const VALORES_INICIALES: ValoresGuia = {
-  rubroCliente: "",
-  tipoCarga: "",
-  pesoCarga: "",
-  fecha: "",
-  origen: "",
-  origenLatitud: "",
-  origenLongitud: "",
-  destino: "",
-  destinoLatitud: "",
-  destinoLongitud: "",
-};
-
-function requerido(v: string | number) {
-  return String(v).trim() ? null : t("guias.alta.validation.required");
-}
-
-/** Sin nombre del lugar ya hay un error en ese campo: no se repite en las coordenadas. */
-function coordenada(v: string | number, lugar: string, limite: number, mensaje: string) {
-  if (!lugar.trim()) return null;
-  if (v === "" || typeof v !== "number" || Number.isNaN(v)) {
-    return t("guias.alta.validation.required");
-  }
-  return Math.abs(v) > limite ? mensaje : null;
 }
 
 function FormularioAltaGuia() {
@@ -74,35 +53,7 @@ function FormularioAltaGuia() {
   const form = useForm<ValoresGuia>({
     mode: "controlled",
     initialValues: VALORES_INICIALES,
-    validate: {
-      rubroCliente: requerido,
-      tipoCarga: requerido,
-      pesoCarga: (v) => {
-        if (v === "") return t("guias.alta.validation.required");
-        return typeof v === "number" && v > 0 ? null : t("guias.alta.validation.pesoPositive");
-      },
-      fecha: (v) => {
-        if (!v) return t("guias.alta.validation.required");
-        // fechas ISO: la comparación de strings respeta el orden
-        return v < hoyEnMontevideo() ? t("guias.alta.validation.fechaPasada") : null;
-      },
-      origen: requerido,
-      destino: requerido,
-      origenLatitud: (v, valores) =>
-        coordenada(v, valores.origen, 90, t("guias.alta.validation.latitud")),
-      origenLongitud: (v, valores) =>
-        coordenada(v, valores.origen, 180, t("guias.alta.validation.longitud")),
-      destinoLatitud: (v, valores) =>
-        coordenada(v, valores.destino, 90, t("guias.alta.validation.latitud")),
-      destinoLongitud: (v, valores) => {
-        const error = coordenada(v, valores.destino, 180, t("guias.alta.validation.longitud"));
-        if (error || !valores.destino.trim()) return error;
-        const mismoLugar =
-          valores.origenLatitud === valores.destinoLatitud &&
-          valores.origenLongitud === valores.destinoLongitud;
-        return mismoLugar ? t("guias.alta.validation.mismoLugar") : null;
-      },
-    },
+    validate: VALIDACION_GUIA,
   });
 
   const continuar = () => {
@@ -133,20 +84,9 @@ function FormularioAltaGuia() {
   };
 
   const ingresar = async () => {
-    const v = form.getValues();
-    // el paso 1 ya validó que no haya campos vacíos
     const res = await crear({
       empresaId,
-      rubroCliente: v.rubroCliente as Rubro,
-      tipoCarga: v.tipoCarga as TipoCarga,
-      pesoCarga: Number(v.pesoCarga),
-      fecha: v.fecha,
-      origen: v.origen.trim(),
-      destino: v.destino.trim(),
-      ubicacionOrigen: { latitud: Number(v.origenLatitud), longitud: Number(v.origenLongitud) },
-      ubicacionDestino: { latitud: Number(v.destinoLatitud), longitud: Number(v.destinoLongitud) },
-      vehiculoId: vehiculo?.id ?? null,
-      choferId: chofer?.id ?? null,
+      ...cuerpoGuia(form.getValues(), vehiculo?.id ?? null, chofer?.id ?? null),
     });
     if ("data" in res && res.data) {
       setCreada(res.data);
