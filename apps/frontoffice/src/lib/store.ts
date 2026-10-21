@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { authApi } from "../features/auth/authApi";
 import { authReducer } from "../features/auth/authSlice";
 import { empresaActivaReducer } from "../features/empresas/empresaActivaSlice";
+import { choferesApi } from "../features/choferes/choferesApi";
 import { empresasApi } from "../features/empresas/empresasApi";
 import { guiasApi } from "../features/guias/guiasApi";
 import { vehiculosApi } from "../features/vehiculos/vehiculosApi";
@@ -16,9 +17,10 @@ export const makeStore = () =>
       [guiasApi.reducerPath]: guiasApi.reducer,
       [empresasApi.reducerPath]: empresasApi.reducer,
       [vehiculosApi.reducerPath]: vehiculosApi.reducer,
+      [choferesApi.reducerPath]: choferesApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(authApi.middleware, guiasApi.middleware, empresasApi.middleware, vehiculosApi.middleware),
+      getDefaultMiddleware().concat(authApi.middleware, guiasApi.middleware, empresasApi.middleware, vehiculosApi.middleware, choferesApi.middleware),
   });
 
 export type AppStore = ReturnType<typeof makeStore>;
