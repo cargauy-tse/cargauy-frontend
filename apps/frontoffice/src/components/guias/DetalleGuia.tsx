@@ -4,24 +4,26 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   Alert,
+  ActionIcon,
   Avatar,
   Button,
+  Menu,
   Skeleton,
   Stack,
   Text,
   ThemeIcon,
   Timeline,
   Title,
-  VisuallyHidden,
+  Tooltip,
+  useMantineTheme,
 } from "@mantine/core";
 import {
   IconAlertTriangle,
   IconArrowLeft,
-  IconArrowRight,
   IconBriefcase,
   IconCalendarEvent,
+  IconDotsVertical,
   IconFlag,
-  IconLock,
   IconMapPin,
   IconPackage,
   IconPackageExport,
@@ -34,8 +36,20 @@ import {
   IconWeight,
   type Icon,
 } from "@tabler/icons-react";
-import { useEventosGuiaQuery, useObtenerGuiaQuery } from "../../features/guias/guiasApi";
-import type { DetalleGuia as Guia, EventoViaje, TipoEventoViaje } from "../../features/guias/types";
+import {
+  GoogleMap,
+  GoogleMapsProvider,
+  type MapMarkerItem,
+} from "@cargauy/google-maps";
+import {
+  useEventosGuiaQuery,
+  useObtenerGuiaQuery,
+} from "../../features/guias/guiasApi";
+import type {
+  DetalleGuia as Guia,
+  EventoViaje,
+  TipoEventoViaje,
+} from "../../features/guias/types";
 import { t, type I18nKey } from "../../i18n";
 import { EstadoGuiaBadge } from "./EstadoGuiaBadge";
 import {
@@ -56,33 +70,78 @@ const ICONOS_EVENTO: Record<TipoEventoViaje, { icono: Icon; color: string }> = {
   FIN: { icono: IconFlag, color: "gray" },
 };
 
-function Dato({ icono, etiqueta, children }: { icono: ReactNode; etiqueta: string; children?: ReactNode }) {
+function Dato({
+  icono,
+  etiqueta,
+  children,
+}: {
+  icono: ReactNode;
+  etiqueta: string;
+  children?: ReactNode;
+}) {
   return (
     <div className={classes.item}>
       <dt>
         {icono}
         {etiqueta}
       </dt>
-      <dd>{children ?? <span className={classes.vacio}>{t("guias.listado.unassigned")}</span>}</dd>
+      <dd>
+        {children ?? (
+          <span className={classes.vacio}>{t("guias.listado.unassigned")}</span>
+        )}
+      </dd>
     </div>
   );
 }
 
-function Coordenadas({ latitud, longitud }: { latitud: number; longitud: number }) {
+function Coordenadas({
+  latitud,
+  longitud,
+}: {
+  latitud: number;
+  longitud: number;
+}) {
   return (
     <span className={classes.coordenadas}>
-      {t("guias.detalle.coordinates", { latitud: latitud.toFixed(4), longitud: longitud.toFixed(4) })}
+      {t("guias.detalle.coordinates", {
+        latitud: latitud.toFixed(4),
+        longitud: longitud.toFixed(4),
+      })}
     </span>
   );
 }
 
-/** Por qué ya no se puede modificar, o null si se puede. */
-function motivoBloqueo(guia: Guia): string | null {
-  if (esModificable(guia)) return null;
-  if (guia.estado === "EN_CURSO" || guia.estado === "FINALIZADA" || guia.estado === "NO_REALIZADA") {
-    return t(`guias.detalle.locked.${guia.estado}`);
-  }
-  return t("guias.detalle.locked.FECHA_PASADA");
+function MapaRecorrido({ guia }: { guia: Guia }) {
+  const theme = useMantineTheme();
+  const color = theme.colors[theme.primaryColor][theme.primaryShade as number];
+  const origen = {
+    latitude: guia.ubicacionOrigen.latitud,
+    longitude: guia.ubicacionOrigen.longitud,
+  };
+  const destino = {
+    latitude: guia.ubicacionDestino.latitud,
+    longitude: guia.ubicacionDestino.longitud,
+  };
+  const marcadores: MapMarkerItem[] = [
+    { id: "origen", location: origen, color, title: guia.origen },
+    { id: "destino", location: destino, color, title: guia.destino },
+  ];
+
+  return (
+    <GoogleMapsProvider>
+      <div
+        className={classes.mapa}
+        role="region"
+        aria-label={t("guias.detalle.map")}
+      >
+        <GoogleMap
+          className={classes.mapaInterno}
+          markers={marcadores}
+          route={{ origin: origen, destination: destino, color }}
+        />
+      </div>
+    </GoogleMapsProvider>
+  );
 }
 
 function Evento({ evento }: { evento: EventoViaje }) {
@@ -101,7 +160,13 @@ function Evento({ evento }: { evento: EventoViaje }) {
       {fotos.length > 0 && (
         <div className={classes.fotos}>
           {fotos.map((f, i) => (
-            <a key={f.url} href={f.url} target="_blank" rel="noopener noreferrer" className={classes.enlace}>
+            <a
+              key={f.url}
+              href={f.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={classes.enlace}
+            >
               {f.nombre ?? t("guias.detalle.events.photo", { n: i + 1 })}
             </a>
           ))}
@@ -119,7 +184,9 @@ function Evento({ evento }: { evento: EventoViaje }) {
 function EventosDelViaje({ guia }: { guia: Guia }) {
   const enCurso = guia.estado === "EN_CURSO";
   // mientras el viaje está en curso el chofer sigue registrando eventos
-  const eventos = useEventosGuiaQuery(guia.id, { pollingInterval: enCurso ? 60_000 : 0 });
+  const eventos = useEventosGuiaQuery(guia.id, {
+    pollingInterval: enCurso ? 60_000 : 0,
+  });
 
   return (
     <section className={classes.section} aria-labelledby="eventos-guia">
@@ -135,7 +202,11 @@ function EventosDelViaje({ guia }: { guia: Guia }) {
       ) : !eventos.data?.length ? (
         <Text c="dimmed">{t("guias.detalle.events.empty")}</Text>
       ) : (
-        <Timeline active={eventos.data.length - 1} bulletSize={28} lineWidth={2}>
+        <Timeline
+          active={eventos.data.length - 1}
+          bulletSize={28}
+          lineWidth={2}
+        >
           {eventos.data.map((e) => {
             const { icono: IconoEvento, color } = ICONOS_EVENTO[e.tipo];
             return (
@@ -157,14 +228,21 @@ function EventosDelViaje({ guia }: { guia: Guia }) {
 
 /** Detalle de una guía de la empresa, con sus eventos si el viaje ya empezó. */
 export function DetalleGuia({ id }: { id: string }) {
-  const { data: guia, isLoading, isError, error, refetch } = useObtenerGuiaQuery(id, {
+  const {
+    data: guia,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useObtenerGuiaQuery(id, {
     refetchOnMountOrArgChange: true,
   });
 
   const rutaModificar = `/guias/${encodeURIComponent(id)}/modificar`;
-  const bloqueo = guia ? motivoBloqueo(guia) : null;
+  const modificable = guia ? esModificable(guia) : false;
   const chofer = guia ? nombreChofer(guia) : null;
-  const conEventos = guia?.estado === "EN_CURSO" || guia?.estado === "FINALIZADA";
+  const conEventos =
+    guia?.estado === "EN_CURSO" || guia?.estado === "FINALIZADA";
 
   return (
     <Stack gap="md" mt="md">
@@ -178,9 +256,18 @@ export function DetalleGuia({ id }: { id: string }) {
       {isError && (
         <Alert color="red" variant="light" radius="md" role="alert">
           <Stack gap="sm" align="flex-start">
-            <Text size="sm">{esNoEncontrada(error) ? t("guias.detalle.notFound") : t("guias.detalle.error")}</Text>
+            <Text size="sm">
+              {esNoEncontrada(error)
+                ? t("guias.detalle.notFound")
+                : t("guias.detalle.error")}
+            </Text>
             {!esNoEncontrada(error) && (
-              <Button variant="light" color="red" size="xs" onClick={() => refetch()}>
+              <Button
+                variant="light"
+                color="red"
+                size="xs"
+                onClick={() => refetch()}
+              >
                 {t("guias.detalle.retry")}
               </Button>
             )}
@@ -188,7 +275,13 @@ export function DetalleGuia({ id }: { id: string }) {
         </Alert>
       )}
 
-      {isLoading && <Skeleton height={320} radius="md" aria-label={t("guias.detalle.loading")} />}
+      {isLoading && (
+        <Skeleton
+          height={320}
+          radius="md"
+          aria-label={t("guias.detalle.loading")}
+        />
+      )}
 
       {guia && (
         <article className={classes.card}>
@@ -197,66 +290,80 @@ export function DetalleGuia({ id }: { id: string }) {
               <IconRoute size={32} />
             </Avatar>
             <div className={classes.heroInfo}>
-              <Title order={2} size="h2" className={classes.recorrido}>
-                {guia.origen}
-                <IconArrowRight size={24} aria-hidden />
-                <VisuallyHidden>{t("guias.listado.to")}</VisuallyHidden>
-                {guia.destino}
+              <Title order={2} size="h2" className={classes.titulo}>
+                {formatearFecha(guia.fecha)}
               </Title>
               <div className={classes.heroMeta}>
-                <Text fw={600}>{formatearFecha(guia.fecha)}</Text>
                 <EstadoGuiaBadge estado={guia.estado} size="lg" />
               </div>
             </div>
-            {!bloqueo && (
-              <Button
-                component={Link}
-                href={rutaModificar}
-                variant="light"
-                leftSection={<IconPencil size={16} />}
-                className={classes.acciones}
-              >
-                {t("guias.detalle.modify")}
-              </Button>
-            )}
+            <Menu position="bottom-end" width={200} withinPortal>
+              <Menu.Target>
+                <ActionIcon
+                  variant="subtle"
+                  color="primary"
+                  size="lg"
+                  className={classes.menu}
+                  aria-label={t("guias.detalle.actionsMenu")}
+                >
+                  <IconDotsVertical size={22} />
+                </ActionIcon>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Tooltip
+                  label={t("guias.detalle.lockedTitle")}
+                  disabled={modificable}
+                  position="left"
+                  withinPortal
+                >
+                  <div>
+                    {modificable ? (
+                      <Menu.Item
+                        component={Link}
+                        href={rutaModificar}
+                        leftSection={<IconPencil size={16} />}
+                      >
+                        {t("guias.detalle.modify")}
+                      </Menu.Item>
+                    ) : (
+                      <Menu.Item
+                        disabled
+                        style={{ cursor: "not-allowed" }}
+                        leftSection={<IconPencil size={16} />}
+                      >
+                        {t("guias.detalle.modify")}
+                      </Menu.Item>
+                    )}
+                  </div>
+                </Tooltip>
+              </Menu.Dropdown>
+            </Menu>
           </header>
 
-          {guia.estado === "INCOMPLETA" && !bloqueo && (
-            <Alert
-              color="yellow"
-              variant="light"
-              radius={0}
-              icon={<IconAlertTriangle />}
-              title={t("guias.detalle.incompleteTitle")}
-            >
-              <Stack gap="xs" align="flex-start">
-                <Text size="sm">{t("guias.detalle.incomplete")}</Text>
-                <Button component={Link} href={rutaModificar} size="xs" variant="white" color="yellow">
-                  {t("guias.detalle.assign")}
-                </Button>
-              </Stack>
-            </Alert>
-          )}
-
-          {bloqueo && guia.estado !== "FINALIZADA" && (
-            <Alert color="gray" variant="light" radius={0} icon={<IconLock />} title={t("guias.detalle.lockedTitle")}>
-              {bloqueo}
-            </Alert>
-          )}
+          <MapaRecorrido guia={guia} />
 
           <section className={classes.section} aria-labelledby="datos-viaje">
             <h2 id="datos-viaje" className={classes.sectionTitle}>
               {t("guias.detalle.trip")}
             </h2>
             <dl className={classes.grid}>
-              <Dato icono={<IconCalendarEvent size={16} />} etiqueta={t("guias.detalle.fecha")}>
+              <Dato
+                icono={<IconCalendarEvent size={16} />}
+                etiqueta={t("guias.detalle.fecha")}
+              >
                 {formatearFecha(guia.fecha)}
               </Dato>
-              <Dato icono={<IconMapPin size={16} />} etiqueta={t("guias.detalle.origen")}>
+              <Dato
+                icono={<IconMapPin size={16} />}
+                etiqueta={t("guias.detalle.origen")}
+              >
                 {guia.origen}
                 <Coordenadas {...guia.ubicacionOrigen} />
               </Dato>
-              <Dato icono={<IconMapPin size={16} />} etiqueta={t("guias.detalle.destino")}>
+              <Dato
+                icono={<IconMapPin size={16} />}
+                etiqueta={t("guias.detalle.destino")}
+              >
                 {guia.destino}
                 <Coordenadas {...guia.ubicacionDestino} />
               </Dato>
@@ -268,35 +375,70 @@ export function DetalleGuia({ id }: { id: string }) {
               {t("guias.detalle.load")}
             </h2>
             <dl className={classes.grid}>
-              <Dato icono={<IconBriefcase size={16} />} etiqueta={t("guias.detalle.rubroCliente")}>
+              <Dato
+                icono={<IconBriefcase size={16} />}
+                etiqueta={t("guias.detalle.rubroCliente")}
+              >
                 {t(`guias.alta.rubros.${guia.rubroCliente}` as I18nKey)}
               </Dato>
-              <Dato icono={<IconPackage size={16} />} etiqueta={t("guias.detalle.tipoCarga")}>
+              <Dato
+                icono={<IconPackage size={16} />}
+                etiqueta={t("guias.detalle.tipoCarga")}
+              >
                 {t(`guias.alta.tiposCarga.${guia.tipoCarga}` as I18nKey)}
               </Dato>
-              <Dato icono={<IconWeight size={16} />} etiqueta={t("guias.detalle.pesoCarga")}>
+              <Dato
+                icono={<IconWeight size={16} />}
+                etiqueta={t("guias.detalle.pesoCarga")}
+              >
                 {`${formatearKg(guia.pesoCarga)} kg`}
               </Dato>
             </dl>
           </section>
 
-          <section className={classes.section} aria-labelledby="datos-asignacion">
+          <section
+            className={classes.section}
+            aria-labelledby="datos-asignacion"
+          >
             <h2 id="datos-asignacion" className={classes.sectionTitle}>
               {t("guias.detalle.assignment")}
             </h2>
             <dl className={classes.grid}>
-              <Dato icono={<IconTruck size={16} />} etiqueta={t("guias.detalle.vehicle")}>
+              <Dato
+                icono={<IconTruck size={16} />}
+                etiqueta={t("guias.detalle.vehicle")}
+              >
                 {guia.vehiculoId && (
                   <>
-                    <span className={classes.plate}>{guia.vehiculoMatricula ?? "—"}</span>{" "}
-                    <Link href={`/vehiculos/${encodeURIComponent(guia.vehiculoId)}`} className={classes.enlace}>
+                    <span className={classes.plate}>
+                      {guia.vehiculoMatricula ?? "—"}
+                    </span>
+                    <br />
+                    <Link
+                      href={`/vehiculos/${encodeURIComponent(guia.vehiculoId)}`}
+                      className={classes.enlace}
+                    >
                       {t("guias.detalle.viewVehicle")}
                     </Link>
                   </>
                 )}
               </Dato>
-              <Dato icono={<IconSteeringWheel size={16} />} etiqueta={t("guias.detalle.driver")}>
-                {chofer}
+              <Dato
+                icono={<IconSteeringWheel size={16} />}
+                etiqueta={t("guias.detalle.driver")}
+              >
+                {chofer && guia.choferId && (
+                  <>
+                    {chofer}
+                    <br />
+                    <Link
+                      href={`/choferes/${encodeURIComponent(guia.choferId)}`}
+                      className={classes.enlace}
+                    >
+                      {t("guias.detalle.viewDriver")}
+                    </Link>
+                  </>
+                )}
               </Dato>
             </dl>
           </section>
@@ -304,10 +446,18 @@ export function DetalleGuia({ id }: { id: string }) {
           {conEventos && <EventosDelViaje guia={guia} />}
 
           <footer className={classes.pie}>
-            <ThemeIcon size="xs" variant="transparent" color="gray" mr={4} aria-hidden>
+            <ThemeIcon
+              size="xs"
+              variant="transparent"
+              color="gray"
+              mr={4}
+              aria-hidden
+            >
               <IconCalendarEvent size={12} />
             </ThemeIcon>
-            {t("guias.detalle.created", { fecha: formatearFechaHora(guia.creado) })}
+            {t("guias.detalle.created", {
+              fecha: formatearFechaHora(guia.creado),
+            })}
           </footer>
         </article>
       )}

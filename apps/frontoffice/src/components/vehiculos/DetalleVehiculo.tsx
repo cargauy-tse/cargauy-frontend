@@ -7,12 +7,14 @@ import {
   ActionIcon,
   Alert,
   Avatar,
+  Badge,
   Button,
   Group,
   Menu,
   Modal,
   Skeleton,
   Stack,
+  Table,
   Text,
   Title,
 } from "@mantine/core";
@@ -33,6 +35,7 @@ import {
   useEliminarVehiculoMutation,
   useObtenerVehiculoQuery,
 } from "../../features/vehiculos/vehiculosApi";
+import type { I18nKey } from "../../i18n";
 import { t } from "../../i18n";
 import classes from "./DetalleVehiculo.module.css";
 
@@ -94,6 +97,11 @@ function formatearFecha(iso?: string | null) {
       });
 }
 
+function traducir(clave: string, valor: string) {
+  const texto = t(clave as I18nKey);
+  return texto ?? valor;
+}
+
 function Archivo({
   nombre,
   url,
@@ -103,7 +111,12 @@ function Archivo({
 }) {
   if (!url) return nombre ?? undefined;
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className={classes.archivo}>
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={classes.archivo}
+    >
       {nombre ?? t("vehiculos.detail.viewFile")}
     </a>
   );
@@ -313,6 +326,85 @@ export function DetalleVehiculo({ id }: { id: string }) {
               </span>
             )}
           </section>
+
+          <section className={classes.section} aria-labelledby="guias-vehiculo">
+            <h2 id="guias-vehiculo" className={classes.sectionTitle}>
+              {t("vehiculos.detail.guides")}
+            </h2>
+            {vehiculo.guias.length === 0 ? (
+              <span className={classes.vacio}>
+                {t("vehiculos.detail.noGuides")}
+              </span>
+            ) : (
+              <Table.ScrollContainer minWidth={520}>
+                <Table verticalSpacing="xs" highlightOnHover>
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>
+                        {t("vehiculos.detail.guideColumns.industry")}
+                      </Table.Th>
+                      <Table.Th>
+                        {t("vehiculos.detail.guideColumns.cargoType")}
+                      </Table.Th>
+                      <Table.Th>
+                        {t("vehiculos.detail.guideColumns.weight")}
+                      </Table.Th>
+                      <Table.Th>
+                        {t("vehiculos.detail.guideColumns.date")}
+                      </Table.Th>
+                      <Table.Th>
+                        {t("vehiculos.detail.guideColumns.status")}
+                      </Table.Th>
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {vehiculo.guias.map((g) => (
+                      <Table.Tr
+                        key={g.id}
+                        onClick={() =>
+                          router.push(`/guias/${encodeURIComponent(g.id)}`)
+                        }
+                        style={{ cursor: "pointer" }}
+                      >
+                        <Table.Td>
+                          {traducir(
+                            `guias.alta.rubros.${g.rubroCliente}`,
+                            g.rubroCliente,
+                          )}
+                        </Table.Td>
+                        <Table.Td>
+                          {traducir(
+                            `guias.alta.tiposCarga.${g.tipoCarga}`,
+                            g.tipoCarga,
+                          )}
+                        </Table.Td>
+                        <Table.Td>
+                          {Number(g.pesoCarga).toLocaleString("es-UY")}
+                        </Table.Td>
+                        <Table.Td>
+                          <Link
+                            href={`/guias/${encodeURIComponent(g.id)}`}
+                            onClick={(e) => e.stopPropagation()}
+                            style={{ color: "inherit", textDecoration: "none" }}
+                          >
+                            {formatearFecha(g.fecha)}
+                          </Link>
+                        </Table.Td>
+                        <Table.Td>
+                          <Badge variant="light" radius="sm">
+                            {traducir(
+                              `guias.alta.estados.${g.estado}`,
+                              g.estado,
+                            )}
+                          </Badge>
+                        </Table.Td>
+                      </Table.Tr>
+                    ))}
+                  </Table.Tbody>
+                </Table>
+              </Table.ScrollContainer>
+            )}
+          </section>
         </article>
       )}
 
@@ -337,7 +429,11 @@ export function DetalleVehiculo({ id }: { id: string }) {
             >
               {t("vehiculos.detail.deleteCancel")}
             </Button>
-            <Button color="red" loading={eliminando} onClick={confirmarEliminar}>
+            <Button
+              color="red"
+              loading={eliminando}
+              onClick={confirmarEliminar}
+            >
               {t("vehiculos.detail.deleteConfirm")}
             </Button>
           </Group>

@@ -1,3 +1,5 @@
+import type { EstadoGuia } from "../guias/types";
+
 /** ResumenVehiculoDto (GET /empresas/{id}/vehiculos). */
 export type ResumenVehiculo = {
   id: string;
@@ -24,6 +26,20 @@ export type DetallePnc = DetalleItv & {
 };
 
 /** DetalleVehiculoDto (GET /vehiculos/{id}). */
+/** ResumenGuiaDto: guía asignada a un vehículo. */
+export type GuiaVehiculo = {
+  id: string;
+  rubroCliente: string;
+  tipoCarga: string;
+  /** kg */
+  pesoCarga: number;
+  /** yyyy-MM-dd */
+  fecha: string;
+  origen: string;
+  destino: string;
+  estado: EstadoGuia;
+};
+
 export type DetalleVehiculo = {
   id: string;
   matricula: string;
@@ -38,6 +54,8 @@ export type DetalleVehiculo = {
   itv: DetalleItv | null;
   /** null si todavía no cargó su PNC. */
   pnc: DetallePnc | null;
+  /** De la más reciente a la más vieja. Vacía para los choferes. */
+  guias: GuiaVehiculo[];
 };
 
 /** PaginaDto: la página empieza en 1. */

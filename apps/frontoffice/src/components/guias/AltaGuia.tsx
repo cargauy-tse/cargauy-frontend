@@ -10,14 +10,14 @@ import { useCrearGuiaMutation } from "../../features/guias/guiasApi";
 import type {
   ChoferDisponible,
   ConsultaDisponibilidad,
-  DetalleGuia,
   VehiculoDisponible,
 } from "../../features/guias/types";
 import { t } from "../../i18n";
-import { GuiaIngresada } from "./GuiaIngresada";
 import { PasoAsignacion } from "./PasoAsignacion";
 import { PasoDatos } from "./PasoDatos";
+import { PasoRecorrido } from "./PasoRecorrido";
 import {
+  CAMPOS_DATOS_VIAJE,
   VALIDACION_GUIA,
   VALORES_INICIALES,
   codigoDeError,
@@ -27,26 +27,20 @@ import {
 } from "./formulario";
 import classes from "./AltaGuia.module.css";
 
-/**
- * Alta de guías (CU 3.4.1). Con cacheComponents, Next mantiene la página
- * montada al salir: la key la remonta vacía en cada navegación nueva, pero la
- * conserva al volver con atrás/adelante.
- */
 export function AltaGuia() {
   const { bfcacheId } = useRouter();
   const { empresa } = useEmpresaActiva();
-  // al cambiar la empresa activa se reinicia el asistente: lo elegido era de la otra
   return <FormularioAltaGuia key={`${bfcacheId}:${empresa?.id ?? ""}`} />;
 }
 
 function FormularioAltaGuia() {
+  const router = useRouter();
   const { consulta: empresas, activas, empresa } = useEmpresaActiva();
   const empresaId = empresa?.id ?? "";
   const [paso, setPaso] = useState(0);
   const [consulta, setConsulta] = useState<ConsultaDisponibilidad | null>(null);
   const [vehiculo, setVehiculo] = useState<VehiculoDisponible | null>(null);
   const [chofer, setChofer] = useState<ChoferDisponible | null>(null);
-  const [creada, setCreada] = useState<DetalleGuia | null>(null);
   const [crear, { isLoading: guardando, error: errorGuardado, reset: limpiarError }] =
     useCrearGuiaMutation();
 
@@ -57,7 +51,9 @@ function FormularioAltaGuia() {
   });
 
   const continuar = () => {
-    if (form.validate().hasErrors) return;
+    // el recorrido se valida en su propio paso
+    const invalidos = CAMPOS_DATOS_VIAJE.filter((campo) => form.validateField(campo).hasError);
+    if (invalidos.length) return;
     const { fecha, pesoCarga } = form.getValues();
     const nueva = { empresaId, fecha, pesoCarga: Number(pesoCarga) };
     const cambio =
@@ -75,6 +71,11 @@ function FormularioAltaGuia() {
     setPaso(1);
   };
 
+  const continuarARecorrido = () => {
+    limpiarError();
+    setPaso(2);
+  };
+
   const volverADatos = (campo?: keyof ValoresGuia) => {
     setPaso(0);
     if (campo) {
@@ -89,19 +90,8 @@ function FormularioAltaGuia() {
       ...cuerpoGuia(form.getValues(), vehiculo?.id ?? null, chofer?.id ?? null),
     });
     if ("data" in res && res.data) {
-      setCreada(res.data);
-      setPaso(2);
+      router.push(`/guias/${encodeURIComponent(res.data.id)}`);
     }
-  };
-
-  const otraGuia = () => {
-    form.reset();
-    setConsulta(null);
-    setVehiculo(null);
-    setChofer(null);
-    setCreada(null);
-    limpiarError();
-    setPaso(0);
   };
 
   if (empresas.isLoading) {
@@ -142,27 +132,43 @@ function FormularioAltaGuia() {
     );
   }
 
-  if (paso === 2 && creada) {
-    return <GuiaIngresada guia={creada} vehiculo={vehiculo} chofer={chofer} onOtra={otraGuia} />;
-  }
-
   const codigoError = codigoDeError(errorGuardado);
 
   return (
     <Stack gap="lg">
       <Stepper
         active={paso}
-        onStepClick={(i) => i === 0 && volverADatos()}
+        onStepClick={(i) => (i === 0 ? volverADatos() : i === 1 && setPaso(1))}
         allowNextStepsSelect={false}
         className={classes.stepper}
       >
         <Stepper.Step
-          label={t("guias.alta.steps.data.label")}
-          description={t("guias.alta.steps.data.description")}
+          label={t("guias.alta.steps.trip.label")}
+          description={t("guias.alta.steps.trip.description")}
         >
           <PasoDatos form={form} />
           <Group justify="flex-end" mt="xl">
             <Button size="md" rightSection={<IconArrowRight size={18} />} onClick={continuar}>
+              {t("guias.alta.next")}
+            </Button>
+          </Group>
+        </Stepper.Step>
+
+        <Stepper.Step
+          label={t("guias.alta.steps.route.label")}
+          description={t("guias.alta.steps.route.description")}
+        >
+          <PasoRecorrido form={form} />
+          <Group justify="space-between" mt="xl">
+            <Button
+              variant="default"
+              size="md"
+              leftSection={<IconArrowLeft size={18} />}
+              onClick={() => volverADatos()}
+            >
+              {t("guias.alta.back")}
+            </Button>
+            <Button size="md" rightSection={<IconArrowRight size={18} />} onClick={continuarARecorrido}>
               {t("guias.alta.next")}
             </Button>
           </Group>
@@ -175,14 +181,11 @@ function FormularioAltaGuia() {
           {consulta && (
             <PasoAsignacion
               consulta={consulta}
-              valores={form.values}
-              empresa={activas.length > 1 ? (empresa ?? undefined) : undefined}
               vehiculo={vehiculo}
               chofer={chofer}
               onVehiculo={setVehiculo}
               onChofer={setChofer}
               onCambiarFecha={() => volverADatos("fecha")}
-              onEditar={() => volverADatos()}
               errorGuardado={codigoError}
             />
           )}
@@ -204,7 +207,7 @@ function FormularioAltaGuia() {
               variant="default"
               size="md"
               leftSection={<IconArrowLeft size={18} />}
-              onClick={() => volverADatos()}
+              onClick={() => setPaso(1)}
             >
               {t("guias.alta.back")}
             </Button>

@@ -1,4 +1,6 @@
 import "@mantine/core/styles.css";
+import "@mantine/dates/styles.css";
+import "dayjs/locale/es";
 
 import { Suspense } from "react";
 import type { Metadata } from "next";
@@ -8,6 +10,7 @@ import {
   MantineProvider,
   mantineHtmlProps,
 } from "@mantine/core";
+import { DatesProvider } from "@mantine/dates";
 import { theme } from "../theme";
 import { StoreProvider } from "../components/providers/StoreProvider";
 import { Header } from "../components/layout/Header";
@@ -41,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <MantineProvider theme={theme}>
+        <DatesProvider settings={{ locale: "es" }}>
           {/* el store usa Math.random al crearse: Next exige Suspense */}
           <Suspense fallback={null}>
             <StoreProvider>
@@ -52,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 }>{children}</AppShell>
             </StoreProvider>
           </Suspense>
+        </DatesProvider>
         </MantineProvider>
       </body>
     </html>

@@ -1,4 +1,5 @@
 import type { FormRulesRecord, UseFormReturnType } from "@mantine/form";
+import type { ResolvedPlaceAddress } from "@cargauy/google-maps";
 import type { ErrorApi } from "../../features/auth/types";
 import { RUBROS, TIPOS_CARGA } from "../../features/guias/types";
 import type { AsignacionGuia, DetalleGuia, Rubro, TipoCarga } from "../../features/guias/types";
@@ -12,9 +13,12 @@ export type ValoresGuia = {
   pesoCarga: number | "";
   fecha: string;
   origen: string;
+  /** Dirección abreviada que se guarda; vacía: se envía el texto de `origen`. */
+  origenEnvio: string;
   origenLatitud: number | "";
   origenLongitud: number | "";
   destino: string;
+  destinoEnvio: string;
   destinoLatitud: number | "";
   destinoLongitud: number | "";
 };
@@ -27,12 +31,17 @@ export const VALORES_INICIALES: ValoresGuia = {
   pesoCarga: "",
   fecha: "",
   origen: "",
+  origenEnvio: "",
   origenLatitud: "",
   origenLongitud: "",
   destino: "",
+  destinoEnvio: "",
   destinoLatitud: "",
   destinoLongitud: "",
 };
+
+/** Campos del primer paso del alta (carga y fecha)*/
+export const CAMPOS_DATOS_VIAJE = ["rubroCliente", "tipoCarga", "pesoCarga", "fecha"] as const;
 
 function requerido(v: string | number) {
   return String(v).trim() ? null : t("guias.alta.validation.required");
@@ -84,12 +93,26 @@ export function valoresDeGuia(guia: DetalleGuia): ValoresGuia {
     pesoCarga: guia.pesoCarga,
     fecha: guia.fecha,
     origen: guia.origen,
+    origenEnvio: "",
     origenLatitud: guia.ubicacionOrigen.latitud,
     origenLongitud: guia.ubicacionOrigen.longitud,
     destino: guia.destino,
+    destinoEnvio: "",
     destinoLatitud: guia.ubicacionDestino.latitud,
     destinoLongitud: guia.ubicacionDestino.longitud,
   };
+}
+
+/**
+ * "Calle número, ciudad, país" a partir de lo que devuelve Google: la calle
+ * es el primer tramo de la dirección completa (con su abreviatura, p. ej.
+ * "Bv. Aparicio Saravía 4461"), sin código postal ni departamento.
+ */
+export function direccionParaGuia(direccion: ResolvedPlaceAddress): string {
+  const calle = direccion.formattedAddress.split(",")[0].trim();
+  const partes = [calle, direccion.city, direccion.country].filter(Boolean);
+  // al elegir una ciudad la "calle" es la ciudad misma: no se repite
+  return partes.filter((parte, i) => parte !== partes[i - 1]).join(", ");
 }
 
 /** El cuerpo que esperan POST y PUT /guias, sin la empresa ni el id. */
@@ -100,8 +123,8 @@ export function cuerpoGuia(v: ValoresGuia, vehiculoId: string | null, choferId: 
     tipoCarga: v.tipoCarga as TipoCarga,
     pesoCarga: Number(v.pesoCarga),
     fecha: v.fecha,
-    origen: v.origen.trim(),
-    destino: v.destino.trim(),
+    origen: (v.origenEnvio || v.origen).trim(),
+    destino: (v.destinoEnvio || v.destino).trim(),
     ubicacionOrigen: { latitud: Number(v.origenLatitud), longitud: Number(v.origenLongitud) },
     ubicacionDestino: { latitud: Number(v.destinoLatitud), longitud: Number(v.destinoLongitud) },
     vehiculoId,
@@ -109,12 +132,8 @@ export function cuerpoGuia(v: ValoresGuia, vehiculoId: string | null, choferId: 
   };
 }
 
-/**
- * Si el encargado todavía puede modificarla: antes del viaje, igual que lo
- * controla el backend (GUIA_NO_MODIFICABLE).
- */
 export function esModificable(guia: Pick<DetalleGuia, "estado" | "fecha">): boolean {
-  return (guia.estado === "INCOMPLETA" || guia.estado === "PENDIENTE") && guia.fecha >= hoyEnMontevideo();
+  return (guia.estado === "INCOMPLETA" || guia.estado === "PENDIENTE") && guia.fecha > hoyEnMontevideo();
 }
 
 /** "Apellido, Nombre", o null si no tiene chofer asignado. */
