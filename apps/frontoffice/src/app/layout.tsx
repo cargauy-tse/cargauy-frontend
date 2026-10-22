@@ -32,6 +32,8 @@ export const metadata: Metadata = {
   description: "Gestión de empresas, vehículos, guías e infracciones",
 };
 
+export const instant = false;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
