@@ -7,6 +7,7 @@ import { authApi, useLogoutMutation } from "../../features/auth/authApi";
 import { cerrarSesion, selectSesion } from "../../features/auth/authSlice";
 import { empresasApi } from "../../features/empresas/empresasApi";
 import { guiasApi } from "../../features/guias/guiasApi";
+import { perfilApi } from "../../features/perfil/perfilApi";
 import { useAppDispatch, useAppSelector } from "../../lib/hooks";
 
 export function Header() {
@@ -28,6 +29,8 @@ export function Header() {
     dispatch(authApi.util.resetApiState());
     dispatch(guiasApi.util.resetApiState());
     dispatch(empresasApi.util.resetApiState());
+    // el perfil es del usuario que se fue: no puede quedar para el próximo
+    dispatch(perfilApi.util.resetApiState());
     router.push("/login");
   };
 

@@ -1,0 +1,43 @@
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empresa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--mantine-color-gray-2);
+  border-radius: var(--mantine-radius-md);
+}
+
+.empresa[data-activa] {
+  border-color: var(--mantine-color-gray-4);
+  background-color: var(--mantine-color-gray-1);
+}
+
+.empresaInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.icono {
+  flex-shrink: 0;
+  color: var(--mantine-color-primary-6);
+}
+
+.texto {
+  min-width: 0;
+}
+
+.nombre {
+  overflow-wrap: anywhere;
+}
+
+.seleccionar.seleccionar:hover:not(:disabled) {
+  background-color: var(--mantine-color-gray-1);
+}

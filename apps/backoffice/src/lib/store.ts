@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { authApi } from "../features/auth/authApi";
 import { authReducer } from "../features/auth/authSlice";
 import { configuracionApi } from "../features/configuracion/configuracionApi";
+import { perfilApi } from "../features/perfil/perfilApi";
 import { usuariosApi } from "../features/usuarios/usuariosApi";
 
 // Store por request: evita compartir estado entre usuarios en el servidor.
@@ -12,12 +13,14 @@ export const makeStore = () =>
       [authApi.reducerPath]: authApi.reducer,
       [configuracionApi.reducerPath]: configuracionApi.reducer,
       [usuariosApi.reducerPath]: usuariosApi.reducer,
+      [perfilApi.reducerPath]: perfilApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware().concat(
         authApi.middleware,
         configuracionApi.middleware,
         usuariosApi.middleware,
+        perfilApi.middleware,
       ),
   });
 
