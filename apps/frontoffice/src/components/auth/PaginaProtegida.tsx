@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Title } from "@mantine/core";
 import { selectCargandoSesion, selectSesion } from "../../features/auth/authSlice";
@@ -19,13 +19,16 @@ export function PaginaProtegida({ roles, titleKey, children }: Props) {
   const router = useRouter();
   const sesion = useAppSelector(selectSesion);
   const cargando = useAppSelector(selectCargandoSesion);
+  // El servidor no conoce la sesión: el primer render del cliente tiene que coincidir con el suyo.
+  const [montado, setMontado] = useState(false);
+  useEffect(() => setMontado(true), []);
   const permitido = !!sesion && (!roles || roles.includes(sesion.rol));
 
   useEffect(() => {
     if (!cargando && !permitido) router.replace("/");
   }, [cargando, permitido, router]);
 
-  if (cargando || !permitido) return null;
+  if (!montado || cargando || !permitido) return null;
 
   return (
     <>

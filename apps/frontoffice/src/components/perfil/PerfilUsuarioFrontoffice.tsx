@@ -6,10 +6,10 @@ import { Alert, Badge, Button, Group, Skeleton, Stack, Text } from "@mantine/cor
 import { IconBuildings } from "@tabler/icons-react";
 import { PerfilUsuario, SeccionPerfil } from "@cargauy/perfil-usuario";
 import { selectCargandoSesion, selectSesion } from "../../features/auth/authSlice";
-import { seleccionarEmpresa } from "../../features/empresas/empresaActivaSlice";
+import { useCambiarEmpresa } from "../../features/empresas/useCambiarEmpresa";
 import { useEmpresaActiva } from "../../features/empresas/useEmpresaActiva";
 import { useObtenerPerfilQuery } from "../../features/perfil/perfilApi";
-import { useAppDispatch, useAppSelector } from "../../lib/hooks";
+import { useAppSelector } from "../../lib/hooks";
 import { t } from "../../i18n";
 import classes from "./PerfilUsuarioFrontoffice.module.css";
 
@@ -41,7 +41,7 @@ export function PerfilUsuarioFrontoffice() {
 
 /** Las empresas del encargado (GET /empresas/mias), con la activa marcada. */
 function EmpresasACargo() {
-  const dispatch = useAppDispatch();
+  const cambiarEmpresa = useCambiarEmpresa();
   const { consulta, empresa: activa } = useEmpresaActiva();
   // activas primero; dentro de cada grupo, por nombre
   const empresas = [...(consulta.data ?? [])].sort(
@@ -90,7 +90,7 @@ function EmpresasACargo() {
                   </Badge>
                 )}
                 {!esActiva && !deBaja && (
-                  <Button size="xs" variant="subtle" className={classes.seleccionar} onClick={() => dispatch(seleccionarEmpresa(e.id))}>
+                  <Button size="xs" variant="subtle" className={classes.seleccionar} onClick={() => void cambiarEmpresa(e.id)}>
                     {t("perfil.companies.select")}
                   </Button>
                 )}

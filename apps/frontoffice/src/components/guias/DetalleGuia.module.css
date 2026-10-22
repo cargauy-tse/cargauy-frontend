@@ -75,7 +75,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.25rem 2rem;
   margin: 0;
 }
@@ -143,11 +143,23 @@
 }
 
 .mapa {
-  height: 340px;
+  height: 480px;
   border-bottom: 1px solid var(--mantine-color-gray-2);
 }
 
 .mapaInterno.mapaInterno {
   border: 0;
   border-radius: 0;
+}
+
+@media (max-width: 62em) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 36em) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

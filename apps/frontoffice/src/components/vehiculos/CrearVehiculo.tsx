@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Stack, TextInput, Title } from "@mantine/core";
+import { Alert, Button, Stack, TextInput, Text } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { IconArrowLeft, IconDeviceFloppy, IconX } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconX } from "@tabler/icons-react";
 import { useEmpresaActiva } from "../../features/empresas/useEmpresaActiva";
 import { useCrearVehiculoMutation } from "../../features/vehiculos/vehiculosApi";
 import { normalizarError, type ErrorNormalizado } from "../../lib/errores";
@@ -83,12 +83,7 @@ function FormularioCrearVehiculo() {
 
   return (
     <Stack gap="md" mt="md">
-      <Link href="/vehiculos" className={classes.volver}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <IconArrowLeft size={18} />
-          {t("vehiculos.detail.back")}
-        </span>
-      </Link>
+      <Text c="dimmed">{t("vehiculos.create.subtitle")}</Text>
 
       <form
         className={classes.card}
@@ -106,13 +101,6 @@ function FormularioCrearVehiculo() {
           if ("data" in res && res.data) router.push(`/vehiculos/${encodeURIComponent(res.data.id)}`);
         })}
       >
-        <header className={classes.header}>
-          <Title order={1} size="h2" className={classes.titulo}>
-            {t("vehiculos.create.title")}
-          </Title>
-          <p className={classes.subtitulo}>{t("vehiculos.create.subtitle")}</p>
-        </header>
-
         <section className={classes.section} aria-labelledby="datos-vehiculo">
           <h2 id="datos-vehiculo" className={classes.sectionTitle}>
             {t("vehiculos.create.vehicleSection")}

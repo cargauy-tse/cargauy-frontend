@@ -9,16 +9,19 @@ import type {
   EmpresaResumen,
   EventoViaje,
   ListarGuiasArgs,
+  ListarTodasGuiasArgs,
   ModificarGuia,
   ResumenGuia,
   VehiculoDisponible,
 } from "./types";
 
-/** Query string con los estados repetidos (?estado=A&estado=B), como los espera el backend. */
-function parametrosListado({ page, size, search, estados, sort }: Omit<ListarGuiasArgs, "empresaId">) {
+/** Query string con los filtros repetidos (?estado=A&estado=B), como los espera el backend. */
+function parametrosListado({ page, size, search, estados, rubros, tiposCarga, sort }: Omit<ListarGuiasArgs, "empresaId">) {
   const params = new URLSearchParams({ page: String(page), size: String(size) });
   if (search) params.set("search", search);
   estados?.forEach((e) => params.append("estado", e));
+  rubros?.forEach((r) => params.append("rubro", r));
+  tiposCarga?.forEach((c) => params.append("tipoCarga", c));
   if (sort) params.set("sort", sort);
   return params.toString();
 }
@@ -39,6 +42,10 @@ export const guiasApi = createApi({
     listarGuias: build.query<Pagina<ResumenGuia>, ListarGuiasArgs>({
       query: ({ empresaId, ...resto }) =>
         `/empresas/${encodeURIComponent(empresaId)}/guias?${parametrosListado(resto)}`,
+      providesTags: [{ type: "Guia", id: "LISTA" }],
+    }),
+    listarTodasGuias: build.query<Pagina<ResumenGuia>, ListarTodasGuiasArgs>({
+      query: (args) => `/guias?${parametrosListado(args)}`,
       providesTags: [{ type: "Guia", id: "LISTA" }],
     }),
     obtenerGuia: build.query<DetalleGuia, string>({
@@ -83,6 +90,7 @@ export const guiasApi = createApi({
 export const {
   useMisEmpresasQuery,
   useListarGuiasQuery,
+  useListarTodasGuiasQuery,
   useObtenerGuiaQuery,
   useEventosGuiaQuery,
   useVehiculosDisponiblesQuery,

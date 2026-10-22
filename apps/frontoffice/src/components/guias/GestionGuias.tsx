@@ -7,10 +7,14 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { TablaPaginada, type ColumnaTabla } from "@cargauy/tabla-paginada";
 import { useEmpresaActiva } from "../../features/empresas/useEmpresaActiva";
 import { useListarGuiasQuery } from "../../features/guias/guiasApi";
-import type { EstadoGuia, ResumenGuia } from "../../features/guias/types";
+import type { EstadoGuia, ResumenGuia, Rubro, TipoCarga } from "../../features/guias/types";
 import { t } from "../../i18n";
+import { guias } from "../../i18n/es/guias";
+import { EtiquetaBadge } from "./EtiquetaBadge";
 import { EstadoGuiaBadge } from "./EstadoGuiaBadge";
 import { FiltroEstadoGuia } from "./FiltroEstadoGuia";
+import { FiltroRubroGuia } from "./FiltroRubroGuia";
+import { FiltroTipoCargaGuia } from "./FiltroTipoCargaGuia";
 import { formatearFecha, nombreChofer } from "./formulario";
 import classes from "./AltaGuia.module.css";
 
@@ -23,10 +27,17 @@ type Filtro = EstadoGuia | null;
  * Las que están por hacerse se ordenan de la más próxima a la más lejana; las
  * terminadas, de la más reciente a la más vieja.
  */
-function ordenDe(filtro: Filtro): string {
+export function ordenDe(filtro: Filtro): string {
   return filtro === null || filtro === "FINALIZADA" || filtro === "NO_REALIZADA"
     ? "fecha,desc"
     : "fecha,asc";
+}
+
+/** El valor crudo si el backend agrega uno que el front todavía no conoce. */
+function etiquetaDe(grupo: "rubros" | "tiposCarga", valor: string): string {
+  const etiquetas: Record<string, string> =
+    grupo === "rubros" ? guias.alta.rubros : guias.alta.tiposCarga;
+  return etiquetas[valor] ?? valor;
 }
 
 function SinAsignar() {
@@ -37,12 +48,32 @@ function SinAsignar() {
   );
 }
 
-const columnas: ColumnaTabla<ResumenGuia>[] = [
-  {
-    clave: "fecha",
-    encabezado: t("guias.listado.columns.fecha"),
-    render: (g) => formatearFecha(g.fecha),
-  },
+export const columnaFecha: ColumnaTabla<ResumenGuia> = {
+  clave: "fecha",
+  encabezado: t("guias.listado.columns.fecha"),
+  render: (g) => formatearFecha(g.fecha),
+};
+
+export const columnaRubro: ColumnaTabla<ResumenGuia> = {
+  clave: "rubroCliente",
+  encabezado: t("guias.listado.columns.rubroCliente"),
+  render: (g) => <EtiquetaBadge>{etiquetaDe("rubros", g.rubroCliente)}</EtiquetaBadge>,
+};
+
+export const columnaTipoCarga: ColumnaTabla<ResumenGuia> = {
+  clave: "tipoCarga",
+  encabezado: t("guias.listado.columns.tipoCarga"),
+  render: (g) => <EtiquetaBadge>{etiquetaDe("tiposCarga", g.tipoCarga)}</EtiquetaBadge>,
+};
+
+export const columnaEstado: ColumnaTabla<ResumenGuia> = {
+  clave: "estado",
+  encabezado: t("guias.listado.columns.estado"),
+  render: (g) => <EstadoGuiaBadge estado={g.estado} />,
+};
+
+export const columnas: ColumnaTabla<ResumenGuia>[] = [
+  columnaFecha,
   {
     clave: "vehiculo",
     encabezado: t("guias.listado.columns.vehiculo"),
@@ -58,11 +89,9 @@ const columnas: ColumnaTabla<ResumenGuia>[] = [
     encabezado: t("guias.listado.columns.chofer"),
     render: (g) => nombreChofer(g) ?? <SinAsignar />,
   },
-  {
-    clave: "estado",
-    encabezado: t("guias.listado.columns.estado"),
-    render: (g) => <EstadoGuiaBadge estado={g.estado} />,
-  },
+  columnaRubro,
+  columnaTipoCarga,
+  columnaEstado,
 ];
 
 /** Guías de la empresa activa, para el encargado. */
@@ -74,6 +103,8 @@ export function GestionGuias() {
   const [busqueda, setBusqueda] = useState("");
   const [busquedaDiferida] = useDebouncedValue(busqueda.trim(), 300);
   const [filtro, setFiltro] = useState<Filtro>(null);
+  const [rubro, setRubro] = useState<Rubro | null>(null);
+  const [tipoCarga, setTipoCarga] = useState<TipoCarga | null>(null);
   const [empresaPrevia, setEmpresaPrevia] = useState(empresa?.id);
 
   // al cambiar de empresa se vuelve a la primera página
@@ -89,6 +120,8 @@ export function GestionGuias() {
       size: tamanio,
       search: busquedaDiferida,
       estados: filtro ? [filtro] : [],
+      rubros: rubro ? [rubro] : [],
+      tiposCarga: tipoCarga ? [tipoCarga] : [],
       sort: ordenDe(filtro),
     },
     // la lista cambia cuando el chofer registra eventos desde la app
@@ -117,15 +150,31 @@ export function GestionGuias() {
         setPagina(1);
       }}
       filtros={
-        <FiltroEstadoGuia
-          value={filtro}
-          onChange={(estado) => {
-            setFiltro(estado);
-            setPagina(1);
-          }}
-        />
+        <>
+          <FiltroRubroGuia
+            value={rubro}
+            onChange={(valor) => {
+              setRubro(valor);
+              setPagina(1);
+            }}
+          />
+          <FiltroTipoCargaGuia
+            value={tipoCarga}
+            onChange={(valor) => {
+              setTipoCarga(valor);
+              setPagina(1);
+            }}
+          />
+          <FiltroEstadoGuia
+            value={filtro}
+            onChange={(estado) => {
+              setFiltro(estado);
+              setPagina(1);
+            }}
+          />
+        </>
       }
-      filtrosActivos={filtro !== null}
+      filtrosActivos={filtro !== null || rubro !== null || tipoCarga !== null}
       cargando={isFetching || !empresa}
       error={isError}
       accionCrear={{

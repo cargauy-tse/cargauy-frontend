@@ -7,6 +7,7 @@ import { IconBell, IconBuildings } from "@tabler/icons-react";
 import { t } from "../../i18n";
 import { seleccionarEmpresa, selectEmpresaRehidratada } from "../../features/empresas/empresaActivaSlice";
 import { useEmpresaActiva } from "../../features/empresas/useEmpresaActiva";
+import { useCambiarEmpresa } from "../../features/empresas/useCambiarEmpresa";
 import { selectSesion } from "../../features/auth/authSlice";
 import { useAppDispatch, useAppSelector } from "../../lib/hooks";
 import classes from "./BarraEmpresa.module.css";
@@ -16,6 +17,7 @@ export function BarraEmpresa() {
   const esEncargado = useAppSelector(selectSesion)?.rol === "ENCARGADO_EMPRESA";
   const rehidratada = useAppSelector(selectEmpresaRehidratada);
   const { activas, empresa } = useEmpresaActiva({ skip: !esEncargado });
+  const cambiarEmpresa = useCambiarEmpresa();
 
   useEffect(() => {
     if (rehidratada && !empresa && activas.length > 0) dispatch(seleccionarEmpresa(activas[0].id));
@@ -32,7 +34,7 @@ export function BarraEmpresa() {
             aria-label={t("layout.activeCompany.label")}
             data={activas.map((e) => ({ value: e.id, label: e.nombre }))}
             value={empresa?.id ?? null}
-            onChange={(id) => dispatch(seleccionarEmpresa(id))}
+            onChange={(id) => id !== empresa?.id && void cambiarEmpresa(id)}
             allowDeselect={false}
             comboboxProps={{ withinPortal: true }}
             w={{ base: "100%", sm: 240 }}

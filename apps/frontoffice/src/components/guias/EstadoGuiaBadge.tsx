@@ -12,7 +12,7 @@ const COLORES: Record<EstadoGuia, string> = {
 
 export function EstadoGuiaBadge({ estado, ...props }: { estado: EstadoGuia } & Omit<BadgeProps, "color">) {
   return (
-    <Badge color={COLORES[estado]} variant="light" {...props}>
+    <Badge color={COLORES[estado]} variant="light" radius="sm" {...props}>
       {t(`guias.alta.estados.${estado}`)}
     </Badge>
   );

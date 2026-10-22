@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PaginaProtegida } from "../../../components/auth/PaginaProtegida";
-import { BotonNuevaEmpresa } from "../../../components/empresas/BotonNuevaEmpresa";
+import { GestionEmpresas } from "../../../components/empresas/GestionEmpresas";
 
 export const metadata: Metadata = {
   title: "Empresas - carga.uy Frontoffice",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function GestionEmpresasPage() {
   return (
     <PaginaProtegida roles={["FUNCIONARIO"]} titleKey="layout.pages.companies.title">
-      <BotonNuevaEmpresa />
+      <GestionEmpresas />
     </PaginaProtegida>
   );
 }

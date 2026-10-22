@@ -3,10 +3,10 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Skeleton, Stack, TextInput, Title } from "@mantine/core";
+import { Alert, Button, Skeleton, Stack, TextInput, Text } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
-import { IconArrowLeft, IconDeviceFloppy, IconX, IconCalendar } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconX, IconCalendar } from "@tabler/icons-react";
 import {
   useModificarUsuarioMutation,
   useObtenerUsuarioQuery,
@@ -64,12 +64,7 @@ export function ModificarUsuario({ id }: { id: string }) {
 
   return (
     <Stack gap="md" mt="md">
-      <Link href={rutaDetalle} className={classes.volver}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <IconArrowLeft size={18} />
-          {t("usuarios.modify.cancel")}
-        </span>
-      </Link>
+      <Text c="dimmed">{t("usuarios.modify.subtitle")}</Text>
 
       {isError && (
         <Alert color="red" variant="light" radius="md" role="alert">
@@ -95,13 +90,6 @@ export function ModificarUsuario({ id }: { id: string }) {
             if (!("error" in res)) router.push(rutaDetalle);
           })}
         >
-          <header className={classes.header}>
-            <Title order={1} size="h2" className={classes.titulo}>
-              {t("usuarios.modify.title")}
-            </Title>
-            <p className={classes.subtitulo}>{t("usuarios.modify.subtitle")}</p>
-          </header>
-
           <section className={classes.section} aria-labelledby="datos-personales">
             <h2 id="datos-personales" className={classes.sectionTitle}>
               {t("usuarios.detail.personalData")}

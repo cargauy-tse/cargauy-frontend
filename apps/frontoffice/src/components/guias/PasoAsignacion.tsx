@@ -133,7 +133,7 @@ function SinDisponibles({
 function BadgeOcupado({ viajes }: { viajes: number }) {
   if (viajes === 0) return null;
   return (
-    <Badge color="yellow" variant="light" size="sm" className={classes.busyBadge}>
+    <Badge color="yellow" variant="light" radius="sm" size="sm" className={classes.busyBadge}>
       {viajes === 1
         ? t("guias.alta.assignment.busyBadge")
         : reemplazar(t("guias.alta.assignment.busyBadgeMany"), { n: String(viajes) })}

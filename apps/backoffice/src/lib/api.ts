@@ -26,13 +26,22 @@ export const baseQueryPublica = fetchBaseQuery({
   },
 });
 
-/** Llamadas con sesión: un 401 (venció o la revocaron) la cierra en el cliente. */
+/**
+ * Llamadas con sesión: un 401 (venció o la revocaron) la cierra en el cliente
+ * y manda al usuario al login. La navegación completa descarta además el caché
+ * de RTK Query, así no quedan datos ni errores de la sesión anterior.
+ */
 export const baseQueryAutenticada: BaseQueryFn<
   string | FetchArgs,
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
   const resultado = await baseQueryPublica(args, api, extraOptions);
-  if (resultado.error?.status === 401) api.dispatch(cerrarSesion());
+  if (resultado.error?.status === 401) {
+    api.dispatch(cerrarSesion());
+    if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+      window.location.assign("/login");
+    }
+  }
   return resultado;
 };

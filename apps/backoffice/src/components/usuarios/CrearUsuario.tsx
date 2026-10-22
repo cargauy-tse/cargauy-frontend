@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Button, MultiSelect, PasswordInput, Select, Stack, TextInput, Title } from "@mantine/core";
+import { Alert, Button, MultiSelect, PasswordInput, Select, Stack, TextInput, Text } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
-import { IconArrowLeft, IconDeviceFloppy, IconX, IconCalendar } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconX, IconCalendar } from "@tabler/icons-react";
 import { useCrearUsuarioGubuyMutation, useCrearUsuarioMutation, useListarEmpresasActivasQuery } from "../../features/usuarios/usuariosApi";
 import { opcionesRoles, ROLES_GUBUY, ROLES_INTERNO } from "../../features/usuarios/roles";
 import type { RolGubuy, TipoUsuario } from "../../features/usuarios/types";
@@ -54,12 +54,7 @@ function FormularioCrearGubuy() {
 
   return (
     <Stack gap="md" mt="md">
-      <Link href="/usuarios" className={classes.volver}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <IconArrowLeft size={18} />
-          {t("usuarios.detail.back")}
-        </span>
-      </Link>
+      <Text c="dimmed">{t("usuarios.create.subtitleGubuy")}</Text>
 
       <form
         className={classes.card}
@@ -74,13 +69,6 @@ function FormularioCrearGubuy() {
           if (!("error" in res)) router.push(`/usuarios/${encodeURIComponent(res.data.id)}`);
         })}
       >
-        <header className={classes.header}>
-          <Title order={1} size="h2" className={classes.titulo}>
-            {t("usuarios.create.titleGubuy")}
-          </Title>
-          <p className={classes.subtitulo}>{t("usuarios.create.subtitleGubuy")}</p>
-        </header>
-
         <section className={classes.section} aria-labelledby="datos-gubuy">
           <h2 id="datos-gubuy" className={classes.sectionTitle}>
             {t("usuarios.create.gubuySection")}
@@ -179,12 +167,7 @@ function FormularioCrearUsuario() {
 
   return (
     <Stack gap="md" mt="md">
-      <Link href="/usuarios" className={classes.volver}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <IconArrowLeft size={18} />
-          {t("usuarios.detail.back")}
-        </span>
-      </Link>
+      <Text c="dimmed">{t("usuarios.create.subtitleInternal")}</Text>
 
       <form
         className={classes.card}
@@ -202,13 +185,6 @@ function FormularioCrearUsuario() {
           if (!("error" in res)) router.push(`/usuarios/${encodeURIComponent(res.data.id)}`);
         })}
       >
-        <header className={classes.header}>
-          <Title order={1} size="h2" className={classes.titulo}>
-            {t("usuarios.create.titleInternal")}
-          </Title>
-          <p className={classes.subtitulo}>{t("usuarios.create.subtitleInternal")}</p>
-        </header>
-
         <section className={classes.section} aria-labelledby="datos-personales">
           <h2 id="datos-personales" className={classes.sectionTitle}>
             {t("usuarios.detail.personalData")}

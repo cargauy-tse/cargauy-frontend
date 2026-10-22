@@ -215,7 +215,7 @@ function FormularioAltaEmpresa({ onOtra }: { onOtra: () => void }) {
         </section>
 
         <footer className={classes.footer}>
-          <Button component={Link} href="/" variant="default" leftSection={<IconX size={16} />}>
+          <Button component={Link} href="/empresas/gestion" variant="default" leftSection={<IconX size={16} />}>
             {t("empresas.alta.cancel")}
           </Button>
           <Button type="submit" loading={guardando} leftSection={<IconBuildingPlus size={16} />}>

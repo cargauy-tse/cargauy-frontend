@@ -21,6 +21,7 @@ import {
   IconAlertTriangle,
   IconArrowLeft,
   IconBriefcase,
+  IconBuilding,
   IconCalendarEvent,
   IconDotsVertical,
   IconFlag,
@@ -41,6 +42,7 @@ import {
   GoogleMapsProvider,
   type MapMarkerItem,
 } from "@cargauy/google-maps";
+import { useObtenerEmpresaQuery } from "../../features/empresas/empresasApi";
 import {
   useEventosGuiaQuery,
   useObtenerGuiaQuery,
@@ -226,8 +228,17 @@ function EventosDelViaje({ guia }: { guia: Guia }) {
   );
 }
 
-/** Detalle de una guía de la empresa, con sus eventos si el viaje ya empezó. */
-export function DetalleGuia({ id }: { id: string }) {
+/**
+ * Detalle de una guía, con sus eventos si el viaje ya empezó. El funcionario la
+ * ve de solo lectura, con un acceso a la empresa dueña.
+ */
+export function DetalleGuia({
+  id,
+  comoFuncionario = false,
+}: {
+  id: string;
+  comoFuncionario?: boolean;
+}) {
   const {
     data: guia,
     isLoading,
@@ -238,6 +249,10 @@ export function DetalleGuia({ id }: { id: string }) {
     refetchOnMountOrArgChange: true,
   });
 
+  const { data: empresa } = useObtenerEmpresaQuery(guia?.empresaId ?? "", {
+    skip: !comoFuncionario || !guia,
+  });
+  const rutaListado = comoFuncionario ? "/funcionario/guias" : "/guias";
   const rutaModificar = `/guias/${encodeURIComponent(id)}/modificar`;
   const modificable = guia ? esModificable(guia) : false;
   const chofer = guia ? nombreChofer(guia) : null;
@@ -246,7 +261,7 @@ export function DetalleGuia({ id }: { id: string }) {
 
   return (
     <Stack gap="md" mt="md">
-      <Link href="/guias" className={classes.volver}>
+      <Link href={rutaListado} className={classes.volver}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <IconArrowLeft size={18} />
           {t("guias.detalle.back")}
@@ -297,47 +312,49 @@ export function DetalleGuia({ id }: { id: string }) {
                 <EstadoGuiaBadge estado={guia.estado} size="lg" />
               </div>
             </div>
-            <Menu position="bottom-end" width={200} withinPortal>
-              <Menu.Target>
-                <ActionIcon
-                  variant="subtle"
-                  color="primary"
-                  size="lg"
-                  className={classes.menu}
-                  aria-label={t("guias.detalle.actionsMenu")}
-                >
-                  <IconDotsVertical size={22} />
-                </ActionIcon>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Tooltip
-                  label={t("guias.detalle.lockedTitle")}
-                  disabled={modificable}
-                  position="left"
-                  withinPortal
-                >
-                  <div>
-                    {modificable ? (
-                      <Menu.Item
-                        component={Link}
-                        href={rutaModificar}
-                        leftSection={<IconPencil size={16} />}
-                      >
-                        {t("guias.detalle.modify")}
-                      </Menu.Item>
-                    ) : (
-                      <Menu.Item
-                        disabled
-                        style={{ cursor: "not-allowed" }}
-                        leftSection={<IconPencil size={16} />}
-                      >
-                        {t("guias.detalle.modify")}
-                      </Menu.Item>
-                    )}
-                  </div>
-                </Tooltip>
-              </Menu.Dropdown>
-            </Menu>
+            {!comoFuncionario && (
+              <Menu position="bottom-end" width={200} withinPortal>
+                <Menu.Target>
+                  <ActionIcon
+                    variant="subtle"
+                    color="primary"
+                    size="lg"
+                    className={classes.menu}
+                    aria-label={t("guias.detalle.actionsMenu")}
+                  >
+                    <IconDotsVertical size={22} />
+                  </ActionIcon>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Tooltip
+                    label={t("guias.detalle.lockedTitle")}
+                    disabled={modificable}
+                    position="left"
+                    withinPortal
+                  >
+                    <div>
+                      {modificable ? (
+                        <Menu.Item
+                          component={Link}
+                          href={rutaModificar}
+                          leftSection={<IconPencil size={16} />}
+                        >
+                          {t("guias.detalle.modify")}
+                        </Menu.Item>
+                      ) : (
+                        <Menu.Item
+                          disabled
+                          style={{ cursor: "not-allowed" }}
+                          leftSection={<IconPencil size={16} />}
+                        >
+                          {t("guias.detalle.modify")}
+                        </Menu.Item>
+                      )}
+                    </div>
+                  </Tooltip>
+                </Menu.Dropdown>
+              </Menu>
+            )}
           </header>
 
           <MapaRecorrido guia={guia} />
@@ -347,6 +364,21 @@ export function DetalleGuia({ id }: { id: string }) {
               {t("guias.detalle.trip")}
             </h2>
             <dl className={classes.grid}>
+              {comoFuncionario && (
+                <Dato
+                  icono={<IconBuilding size={16} />}
+                  etiqueta={t("guias.detalle.empresa")}
+                >
+                  {empresa?.nombre ?? "—"}
+                  <br />
+                  <Link
+                    href={`/empresas/${encodeURIComponent(guia.empresaId)}`}
+                    className={classes.enlace}
+                  >
+                    {t("guias.detalle.viewCompany")}
+                  </Link>
+                </Dato>
+              )}
               <Dato
                 icono={<IconCalendarEvent size={16} />}
                 etiqueta={t("guias.detalle.fecha")}
@@ -413,13 +445,17 @@ export function DetalleGuia({ id }: { id: string }) {
                     <span className={classes.plate}>
                       {guia.vehiculoMatricula ?? "—"}
                     </span>
-                    <br />
-                    <Link
-                      href={`/vehiculos/${encodeURIComponent(guia.vehiculoId)}`}
-                      className={classes.enlace}
-                    >
-                      {t("guias.detalle.viewVehicle")}
-                    </Link>
+                    {!comoFuncionario && (
+                      <>
+                        <br />
+                        <Link
+                          href={`/vehiculos/${encodeURIComponent(guia.vehiculoId)}`}
+                          className={classes.enlace}
+                        >
+                          {t("guias.detalle.viewVehicle")}
+                        </Link>
+                      </>
+                    )}
                   </>
                 )}
               </Dato>
@@ -430,13 +466,17 @@ export function DetalleGuia({ id }: { id: string }) {
                 {chofer && guia.choferId && (
                   <>
                     {chofer}
-                    <br />
-                    <Link
-                      href={`/choferes/${encodeURIComponent(guia.choferId)}`}
-                      className={classes.enlace}
-                    >
-                      {t("guias.detalle.viewDriver")}
-                    </Link>
+                    {!comoFuncionario && (
+                      <>
+                        <br />
+                        <Link
+                          href={`/choferes/${encodeURIComponent(guia.choferId)}`}
+                          className={classes.enlace}
+                        >
+                          {t("guias.detalle.viewDriver")}
+                        </Link>
+                      </>
+                    )}
                   </>
                 )}
               </Dato>

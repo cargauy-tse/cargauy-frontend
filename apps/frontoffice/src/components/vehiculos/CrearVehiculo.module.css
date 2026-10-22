@@ -1,14 +1,3 @@
-.volver {
-  align-self: flex-start;
-  color: var(--mantine-color-primary-6);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.volver:hover {
-  text-decoration: underline;
-}
-
 .card {
   background-color: var(--mantine-color-white);
   border: 1px solid var(--mantine-color-gray-2);
@@ -18,29 +7,16 @@
   overflow: hidden;
 }
 
-.header {
-  padding: 1.5rem;
-  background-color: var(--mantine-color-primary-0);
-  border-bottom: 1px solid var(--mantine-color-primary-1);
-}
-
-.titulo {
-  color: var(--mantine-color-primary-8);
-  line-height: 1.2;
-}
-
-.subtitulo {
-  margin: 0.35rem 0 0;
-  color: var(--mantine-color-gray-7);
-  font-size: var(--mantine-font-size-sm);
-}
-
 .section {
   padding: 1.5rem;
 }
 
+.section + .section {
+  border-top: 1px solid var(--mantine-color-gray-2);
+}
+
 .sectionTitle {
-  margin-bottom: 1rem;
+  margin: 0 0 1rem;
   color: var(--mantine-color-primary-8);
   font-family: var(--font-sora), sans-serif;
   font-size: var(--mantine-font-size-xs);
