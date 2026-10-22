@@ -11,7 +11,7 @@ import { t } from "../../i18n";
 
 const TAMANIO_INICIAL = 10;
 
-const columnas: ColumnaTabla<ResumenVehiculo>[] = [
+export const columnas: ColumnaTabla<ResumenVehiculo>[] = [
   { clave: "matricula", encabezado: t("vehiculos.columns.plate"), render: (v) => v.matricula },
   { clave: "marca", encabezado: t("vehiculos.columns.brand"), render: (v) => v.marca },
   { clave: "modelo", encabezado: t("vehiculos.columns.model"), render: (v) => v.modelo },

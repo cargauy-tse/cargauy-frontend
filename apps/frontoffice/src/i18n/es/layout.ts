@@ -29,6 +29,7 @@ export const layout = {
     vehicleDetail: { title: "Detalle del vehículo" },
     newVehicle: { title: "Crear vehículo" },
     editVehicle: { title: "Modificar vehículo" },
+    uploadPermit: { title: "Subir permiso" },
     uploadItv: { title: "Subir ITV" },
     uploadPnc: { title: "Subir PNC" },
     drivers: { title: "Choferes" },
@@ -39,7 +40,7 @@ export const layout = {
     notifications: { title: "Notificaciones" },
     newCompany: { title: "Alta de empresa" },
     companies: { title: "Empresas" },
-    companyManagement: { title: "Gestión de empresa" },
+    companyDetail: { title: "Detalle de la empresa" },
     profile: { title: "Perfil de usuario" },
   },
 } as const;

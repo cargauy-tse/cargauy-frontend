@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Stack, TextInput, Title } from "@mantine/core";
+import { Alert, Button, Stack, TextInput, Text } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { IconArrowLeft, IconDeviceFloppy, IconX } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconX } from "@tabler/icons-react";
 import { useEmpresaActiva } from "../../features/empresas/useEmpresaActiva";
 import { useCrearChoferMutation } from "../../features/choferes/choferesApi";
 import { normalizarError, type ErrorNormalizado } from "../../lib/errores";
@@ -52,12 +52,7 @@ function FormularioCrearChofer() {
 
   return (
     <Stack gap="md" mt="md">
-      <Link href="/choferes" className={classes.volver}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <IconArrowLeft size={18} />
-          {t("choferes.alta.back")}
-        </span>
-      </Link>
+      <Text c="dimmed">{t("choferes.alta.subtitle")}</Text>
 
       <form
         className={classes.card}
@@ -68,13 +63,6 @@ function FormularioCrearChofer() {
           if (!("error" in res)) router.push("/choferes");
         })}
       >
-        <header className={classes.header}>
-          <Title order={2} size="h2" className={classes.titulo}>
-            {t("choferes.alta.title")}
-          </Title>
-          <p className={classes.subtitulo}>{t("choferes.alta.subtitle")}</p>
-        </header>
-
         <section className={classes.section} aria-labelledby="datos-chofer">
           <h2 id="datos-chofer" className={classes.sectionTitle}>
             {t("choferes.alta.section")}

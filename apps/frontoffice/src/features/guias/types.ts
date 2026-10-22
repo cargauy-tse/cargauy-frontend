@@ -93,6 +93,8 @@ export type DetalleGuia = Omit<CrearGuia, "rubroCliente" | "tipoCarga"> &
 export type ResumenGuia = AsignacionGuia & {
   id: string;
   empresaId: string;
+  /** Solo viene en el listado de todas las guías (GET /guias, para el funcionario). */
+  empresaNombre?: string;
   rubroCliente: string;
   tipoCarga: string;
   /** kg */
@@ -113,9 +115,16 @@ export type ListarGuiasArgs = {
   search?: string;
   /** Vacío: todos los estados. */
   estados?: readonly EstadoGuia[];
+  /** Vacío: todos los rubros del cliente. */
+  rubros?: readonly Rubro[];
+  /** Vacío: todos los tipos de carga. */
+  tiposCarga?: readonly TipoCarga[];
   /** Campo y dirección, como "fecha,desc". */
   sort?: string;
 };
+
+/** Listado de las guías de todas las empresas: los mismos filtros, sin empresa. */
+export type ListarTodasGuiasArgs = Omit<ListarGuiasArgs, "empresaId">;
 
 /** ModificarGuiaDto (PUT /guias/{id}): reemplaza todos los datos; la empresa no cambia. */
 export type ModificarGuia = Omit<CrearGuia, "empresaId"> & { id: string };

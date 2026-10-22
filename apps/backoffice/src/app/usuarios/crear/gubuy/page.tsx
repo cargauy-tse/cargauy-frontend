@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function NuevoUsuarioGubuyPage() {
   return (
-    <PaginaProtegida rol="ADMINISTRADOR">
+    <PaginaProtegida rol="ADMINISTRADOR" titleKey="usuarios.create.titleGubuy">
       <CrearUsuario tipo="GUBUY" />
     </PaginaProtegida>
   );

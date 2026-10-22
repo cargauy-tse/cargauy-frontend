@@ -51,7 +51,7 @@ function claveDeError(error: ErrorNormalizado): I18nKey {
 
 const esPdf = (f: File) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf");
 
-function Dropzone({ onArchivo, error }: { onArchivo: (f: File) => void; error?: string }) {
+export function Dropzone({ onArchivo, error }: { onArchivo: (f: File) => void; error?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [encima, setEncima] = useState(false);
   const [rechazado, setRechazado] = useState(false);
@@ -108,7 +108,7 @@ function Dropzone({ onArchivo, error }: { onArchivo: (f: File) => void; error?: 
   );
 }
 
-function ArchivoCargado({ nombre, url, onQuitar }: { nombre: string; url?: string | null; onQuitar: () => void }) {
+export function ArchivoCargado({ nombre, url, onQuitar }: { nombre: string; url?: string | null; onQuitar: () => void }) {
   return (
     <Input.Wrapper label={t("vehiculos.upload.file")}>
       <div className={classes.archivo}>

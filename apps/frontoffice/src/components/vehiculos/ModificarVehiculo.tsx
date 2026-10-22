@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Skeleton, Stack, TextInput, Title } from "@mantine/core";
+import { Alert, Button, Skeleton, Stack, TextInput, Text } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { IconArrowLeft, IconDeviceFloppy, IconX } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconX } from "@tabler/icons-react";
 import {
   useModificarVehiculoMutation,
   useObtenerVehiculoQuery,
@@ -83,12 +83,7 @@ export function ModificarVehiculo({ id }: { id: string }) {
 
   return (
     <Stack gap="md" mt="md">
-      <Link href={rutaDetalle} className={classes.volver}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <IconArrowLeft size={18} />
-          {t("vehiculos.modify.cancel")}
-        </span>
-      </Link>
+      <Text c="dimmed">{t("vehiculos.modify.subtitle")}</Text>
 
       {isError && (
         <Alert color="red" variant="light" radius="md" role="alert">
@@ -114,13 +109,6 @@ export function ModificarVehiculo({ id }: { id: string }) {
             if (!("error" in res)) router.push(rutaDetalle);
           })}
         >
-          <header className={classes.header}>
-            <Title order={1} size="h2" className={classes.titulo}>
-              {t("vehiculos.modify.title")}
-            </Title>
-            <p className={classes.subtitulo}>{t("vehiculos.modify.subtitle")}</p>
-          </header>
-
           <section className={classes.section} aria-labelledby="datos-vehiculo">
             <h2 id="datos-vehiculo" className={classes.sectionTitle}>
               {t("vehiculos.create.vehicleSection")}
