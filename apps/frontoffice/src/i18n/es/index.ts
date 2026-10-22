@@ -3,6 +3,7 @@ import { empresas } from "./empresas";
 import { guias } from "./guias";
 import { layout } from "./layout";
 import { login } from "./login";
+import { perfil } from "./perfil";
 import { vehiculos } from "./vehiculos";
 
 export const es = {
@@ -10,6 +11,7 @@ export const es = {
   empresas,
   layout,
   login,
+  perfil,
   guias,
   vehiculos,
 } as const;

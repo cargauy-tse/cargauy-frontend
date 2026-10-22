@@ -9,11 +9,6 @@ export const layout = {
     nodes: { title: "Nodos periféricos" },
     rules: { title: "Reglas de fiscalización" },
     audit: { title: "Auditoría" },
-    profile: {
-      title: "Perfil de usuario",
-      ci: "Cédula de identidad",
-      name: "Nombre y apellido",
-      role: "Rol",
-    },
+    profile: { title: "Perfil de usuario" },
   },
 } as const;
