@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ActionIcon, Box, Container, Group, Select, Tooltip } from "@mantine/core";
 import { IconBell, IconBuildings } from "@tabler/icons-react";
 import { t } from "../../i18n";
-import { seleccionarEmpresa } from "../../features/empresas/empresaActivaSlice";
+import { seleccionarEmpresa, selectEmpresaRehidratada } from "../../features/empresas/empresaActivaSlice";
 import { useEmpresaActiva } from "../../features/empresas/useEmpresaActiva";
 import { selectSesion } from "../../features/auth/authSlice";
 import { useAppDispatch, useAppSelector } from "../../lib/hooks";
@@ -14,11 +14,12 @@ import classes from "./BarraEmpresa.module.css";
 export function BarraEmpresa() {
   const dispatch = useAppDispatch();
   const esEncargado = useAppSelector(selectSesion)?.rol === "ENCARGADO_EMPRESA";
+  const rehidratada = useAppSelector(selectEmpresaRehidratada);
   const { activas, empresa } = useEmpresaActiva({ skip: !esEncargado });
 
   useEffect(() => {
-    if (!empresa && activas.length > 0) dispatch(seleccionarEmpresa(activas[0].id));
-  }, [empresa, activas, dispatch]);
+    if (rehidratada && !empresa && activas.length > 0) dispatch(seleccionarEmpresa(activas[0].id));
+  }, [rehidratada, empresa, activas, dispatch]);
 
   if (!esEncargado || activas.length === 0) return null;
 

@@ -24,3 +24,4 @@ export const { seleccionarEmpresa } = empresaActivaSlice.actions;
 export const empresaActivaReducer = empresaActivaSlice.reducer;
 
 export const selectEmpresaActivaId = (state: RootState) => state.empresaActiva.id;
+export const selectEmpresaRehidratada = (state: RootState) => state.empresaActiva._persist?.rehydrated ?? false;
