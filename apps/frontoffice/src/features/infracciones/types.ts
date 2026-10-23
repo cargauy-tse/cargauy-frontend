@@ -41,6 +41,7 @@ export type DetalleInfraccion = ResumenInfraccion & {
 export type ResumenNotificacion = {
   id: string;
   infraccionId: string;
+  empresaId: string;
   leida: boolean;
 };
 
