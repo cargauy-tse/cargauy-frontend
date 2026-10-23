@@ -14,11 +14,10 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
 } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
-import { IconArrowLeft, IconFile, IconUpload, IconX, IconCalendar } from "@tabler/icons-react";
+import { IconFile, IconUpload, IconX, IconCalendar } from "@tabler/icons-react";
 import {
   useObtenerVehiculoQuery,
   useReemplazarItvMutation,
@@ -186,16 +185,13 @@ function Formulario({ id, tipo }: { id: string; tipo: TipoDocumento }) {
 
   const errorApi = normalizarError(error);
   const hayActual = !!actual && !quitado;
-  const titulo = tipo === "pnc" ? t("vehiculos.upload.pncTitle") : t("vehiculos.upload.itvTitle");
 
   return (
     <Stack gap="md" mt="md">
-      <Link href={rutaDetalle} className={crear.volver}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <IconArrowLeft size={18} />
-          {t("vehiculos.upload.cancel")}
-        </span>
-      </Link>
+      <Text c="dimmed">
+        {vehiculo ? `${vehiculo.matricula} · ` : ""}
+        {tipo === "pnc" ? t("vehiculos.upload.pncSubtitle") : t("vehiculos.upload.itvSubtitle")}
+      </Text>
 
       {isError && (
         <Alert color="red" variant="light" radius="md" role="alert">
@@ -218,15 +214,6 @@ function Formulario({ id, tipo }: { id: string; tipo: TipoDocumento }) {
             if (!("error" in res)) router.push(rutaDetalle);
           })}
         >
-          <header className={crear.header}>
-            <Title order={1} size="h2" className={crear.titulo}>
-              {titulo}
-            </Title>
-            <p className={crear.subtitulo}>
-              {vehiculo.matricula} · {tipo === "pnc" ? t("vehiculos.upload.pncSubtitle") : t("vehiculos.upload.itvSubtitle")}
-            </p>
-          </header>
-
           <section className={crear.section}>
             <Stack gap="lg">
               {errorApi && (

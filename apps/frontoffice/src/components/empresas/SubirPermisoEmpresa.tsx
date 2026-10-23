@@ -3,10 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Group, Modal, Skeleton, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Button, Group, Modal, Skeleton, Stack, Text, TextInput } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
-import { IconArrowLeft, IconCalendar, IconUpload, IconX } from "@tabler/icons-react";
+import { IconCalendar, IconUpload, IconX } from "@tabler/icons-react";
 import { useObtenerEmpresaQuery, useReemplazarPermisoMutation } from "../../features/empresas/empresasApi";
 import { useEmpresaActiva } from "../../features/empresas/useEmpresaActiva";
 import { normalizarError, type ErrorNormalizado } from "../../lib/errores";
@@ -79,12 +79,10 @@ function Formulario({ id }: { id: string }) {
 
   return (
     <Stack gap="md" mt="md">
-      <Link href={RUTA_DETALLE} className={crear.volver}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <IconArrowLeft size={18} />
-          {t("empresas.permiso.cancel")}
-        </span>
-      </Link>
+      <Text c="dimmed">
+        {empresa ? `${empresa.nombre} · ` : ""}
+        {t("empresas.permiso.subtitle")}
+      </Text>
 
       {isError && (
         <Alert color="red" variant="light" radius="md" role="alert">
@@ -108,15 +106,6 @@ function Formulario({ id }: { id: string }) {
             if (!("error" in res)) router.push(RUTA_DETALLE);
           })}
         >
-          <header className={crear.header}>
-            <Title order={1} size="h2" className={crear.titulo}>
-              {t("empresas.permiso.title")}
-            </Title>
-            <p className={crear.subtitulo}>
-              {empresa.nombre} · {t("empresas.permiso.subtitle")}
-            </p>
-          </header>
-
           <section className={crear.section}>
             <Stack gap="lg">
               {errorApi && (
