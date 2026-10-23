@@ -63,7 +63,13 @@ export function Header() {
       ? [
           { label: t("layout.nav.guides"), href: "/guias" },
           { label: t("layout.nav.vehicles"), href: "/vehiculos" },
-          { label: t("layout.nav.drivers"), href: "/choferes" },
+          {
+            label: t("layout.nav.employees"),
+            children: [
+              { label: t("layout.nav.drivers"), href: "/choferes" },
+              { label: t("layout.nav.managers"), href: "/encargados" },
+            ],
+          },
           { label: t("layout.nav.infractions"), href: "/infracciones" },
         ]
       : []),

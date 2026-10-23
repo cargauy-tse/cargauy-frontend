@@ -1,6 +1,8 @@
 import { choferes } from "./choferes";
+import { encargados } from "./encargados";
 import { empresas } from "./empresas";
 import { guias } from "./guias";
+import { infracciones } from "./infracciones";
 import { layout } from "./layout";
 import { login } from "./login";
 import { perfil } from "./perfil";
@@ -9,10 +11,12 @@ import { vehiculos } from "./vehiculos";
 export const es = {
   choferes,
   empresas,
+  encargados,
   layout,
   login,
   perfil,
   guias,
+  infracciones,
   vehiculos,
 } as const;
 

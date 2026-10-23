@@ -81,14 +81,16 @@ export function TablaPaginada<T>({
     <>
       <div className={classes.toolbar}>
         <div className={classes.left}>
-          <TextInput
-            className={classes.search}
-            aria-label={tx.buscar}
-            placeholder={tx.buscar}
-            value={busqueda}
-            onChange={onCambiarBusqueda && ((e) => onCambiarBusqueda(e.currentTarget.value))}
-            leftSection={<IconSearch size={16} />}
-          />
+          {onCambiarBusqueda && (
+            <TextInput
+              className={classes.search}
+              aria-label={tx.buscar}
+              placeholder={tx.buscar}
+              value={busqueda}
+              onChange={(e) => onCambiarBusqueda(e.currentTarget.value)}
+              leftSection={<IconSearch size={16} />}
+            />
+          )}
           {filtros}
         </div>
         {accionCrear &&

@@ -160,6 +160,19 @@ export function hoyEnMontevideo(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Montevideo" }).format(new Date());
 }
 
+const formatoSoloFecha = new Intl.DateTimeFormat("es-UY", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "America/Montevideo",
+});
+
+/** Instante ISO-8601 → fecha de Uruguay (dd/MM/yyyy), sin la hora. */
+export function formatearFechaDeInstante(instante: string): string {
+  const fecha = new Date(instante);
+  return Number.isNaN(fecha.getTime()) ? instante : formatoSoloFecha.format(fecha);
+}
+
 /** yyyy-MM-dd → dd/MM/yyyy, sin pasar por Date (que la tomaría en UTC). */
 export function formatearFecha(iso: string): string {
   const [anio, mes, dia] = iso.split("-");
