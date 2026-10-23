@@ -1,14 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Select, Stack, Text, TextInput, ThemeIcon, Title } from "@mantine/core";
+import { Alert, Button, Select, Stack, Text, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { IconBuildingPlus, IconCircleCheck, IconHome, IconX } from "@tabler/icons-react";
+import { IconBuildingPlus, IconX } from "@tabler/icons-react";
 import { useCrearEmpresaMutation } from "../../features/empresas/empresasApi";
-import { nombreRubro, opcionesRubros, type Rubro } from "../../features/empresas/rubros";
-import type { DetalleEmpresa } from "../../features/empresas/types";
+import { opcionesRubros, type Rubro } from "../../features/empresas/rubros";
 import { normalizarError, type ErrorNormalizado } from "../../lib/errores";
 import { t, type I18nKey } from "../../i18n";
 import { es } from "../../i18n/es";
@@ -73,14 +71,12 @@ function claveDeError(error: ErrorNormalizado): I18nKey {
  */
 export function AltaEmpresa() {
   const { bfcacheId } = useRouter();
-  const [intento, setIntento] = useState(0);
-  return <FormularioAltaEmpresa key={`${bfcacheId}-${intento}`} onOtra={() => setIntento((n) => n + 1)} />;
+  return <FormularioAltaEmpresa key={bfcacheId} />;
 }
 
-function FormularioAltaEmpresa({ onOtra }: { onOtra: () => void }) {
+function FormularioAltaEmpresa() {
+  const router = useRouter();
   const [crear, { isLoading: guardando, error, reset }] = useCrearEmpresaMutation();
-  const [creada, setCreada] = useState<DetalleEmpresa | null>(null);
-  const [ciCreada, setCiCreada] = useState("");
 
   const form = useForm<Valores>({
     initialValues: VALORES_INICIALES,
@@ -112,14 +108,6 @@ function FormularioAltaEmpresa({ onOtra }: { onOtra: () => void }) {
     return campoConError === campo && !props.error ? { ...props, error: mensajeError } : props;
   };
 
-  if (creada) {
-    return (
-      <Stack gap="md" mt="md">
-        <AltaExitosa empresa={creada} ciEncargado={ciCreada} onOtra={onOtra} />
-      </Stack>
-    );
-  }
-
   return (
     <Stack gap="md" mt="md">
       <Text c="dimmed">{t("empresas.alta.subtitle")}</Text>
@@ -138,9 +126,7 @@ function FormularioAltaEmpresa({ onOtra }: { onOtra: () => void }) {
             ciEncargado: ci,
           });
           if ("data" in res && res.data) {
-            setCiCreada(ci);
-            setCreada(res.data);
-            window.scrollTo({ top: 0 });
+            router.push(`/empresas/${res.data.id}`);
           }
         })}
       >
@@ -224,62 +210,5 @@ function FormularioAltaEmpresa({ onOtra }: { onOtra: () => void }) {
         </footer>
       </form>
     </Stack>
-  );
-}
-
-function AltaExitosa({
-  empresa,
-  ciEncargado,
-  onOtra,
-}: {
-  empresa: DetalleEmpresa;
-  ciEncargado: string;
-  onOtra: () => void;
-}) {
-  const filas: [I18nKey, string][] = [
-    ["empresas.alta.name", empresa.nombre],
-    ["empresas.alta.businessName", empresa.razonSocial],
-    ["empresas.alta.number", empresa.numero],
-    ["empresas.alta.sector", nombreRubro(empresa.rubro)],
-    ["empresas.alta.address", empresa.direccion],
-    ["empresas.alta.managerCi", ciEncargado],
-  ];
-
-  return (
-    <div className={classes.card} role="status" aria-live="polite">
-      <header className={classes.successHeader}>
-        <ThemeIcon color="green" variant="light" size={48} radius="xl" aria-hidden>
-          <IconCircleCheck size={30} />
-        </ThemeIcon>
-        <div>
-          <Title order={2} size="h3" className={classes.successTitle}>
-            {t("empresas.alta.success.title")}
-          </Title>
-          <Text size="sm" c="dimmed">
-            {t("empresas.alta.success.body")}
-          </Text>
-        </div>
-      </header>
-
-      <section className={classes.section}>
-        <dl className={classes.datos}>
-          {filas.map(([etiqueta, valor]) => (
-            <div key={etiqueta} className={classes.dato}>
-              <dt>{t(etiqueta)}</dt>
-              <dd>{valor}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <footer className={classes.footer}>
-        <Button component={Link} href="/" variant="default" leftSection={<IconHome size={16} />}>
-          {t("empresas.alta.success.home")}
-        </Button>
-        <Button onClick={onOtra} leftSection={<IconBuildingPlus size={16} />}>
-          {t("empresas.alta.success.another")}
-        </Button>
-      </footer>
-    </div>
   );
 }
