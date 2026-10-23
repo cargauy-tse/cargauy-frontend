@@ -5,8 +5,10 @@ import { authApi } from "../features/auth/authApi";
 import { authReducer } from "../features/auth/authSlice";
 import { empresaActivaReducer } from "../features/empresas/empresaActivaSlice";
 import { choferesApi } from "../features/choferes/choferesApi";
+import { encargadosApi } from "../features/encargados/encargadosApi";
 import { empresasApi } from "../features/empresas/empresasApi";
 import { guiasApi } from "../features/guias/guiasApi";
+import { infraccionesApi } from "../features/infracciones/infraccionesApi";
 import { perfilApi } from "../features/perfil/perfilApi";
 import { vehiculosApi } from "../features/vehiculos/vehiculosApi";
 
@@ -29,9 +31,11 @@ export const makeStore = () =>
       empresaActiva: empresaActivaPersistida,
       [authApi.reducerPath]: authApi.reducer,
       [guiasApi.reducerPath]: guiasApi.reducer,
+      [infraccionesApi.reducerPath]: infraccionesApi.reducer,
       [empresasApi.reducerPath]: empresasApi.reducer,
       [vehiculosApi.reducerPath]: vehiculosApi.reducer,
       [choferesApi.reducerPath]: choferesApi.reducer,
+      [encargadosApi.reducerPath]: encargadosApi.reducer,
       [perfilApi.reducerPath]: perfilApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
@@ -40,9 +44,11 @@ export const makeStore = () =>
       }).concat(
         authApi.middleware,
         guiasApi.middleware,
+        infraccionesApi.middleware,
         empresasApi.middleware,
         vehiculosApi.middleware,
         choferesApi.middleware,
+        encargadosApi.middleware,
         perfilApi.middleware,
       ),
   });
