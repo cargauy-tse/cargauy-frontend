@@ -166,10 +166,12 @@ export function nombreChofer(guia: AsignacionGuia): string | null {
 const formatoFechaHora = new Intl.DateTimeFormat("es-UY", {
   dateStyle: "short",
   timeStyle: "short",
+  // es-UY usa 12 horas ("3:05 p. m.") por defecto
+  hourCycle: "h23",
   timeZone: "America/Montevideo",
 });
 
-/** Instante ISO-8601 → fecha y hora de Uruguay. */
+/** Instante ISO-8601 → fecha y hora de Uruguay, en 24 horas. */
 export function formatearFechaHora(instante: string): string {
   const fecha = new Date(instante);
   return Number.isNaN(fecha.getTime()) ? instante : formatoFechaHora.format(fecha);
