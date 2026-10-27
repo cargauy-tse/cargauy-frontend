@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     optimizePackageImports: ["@mantine/core", "@mantine/hooks"],
+    agentUpgrade: "security",
   },
 };
 
