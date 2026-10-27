@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { authApi } from "../features/auth/authApi";
 import { authReducer } from "../features/auth/authSlice";
 import { configuracionApi } from "../features/configuracion/configuracionApi";
+import { dashboardApi } from "../features/dashboard/dashboardApi";
 import { perfilApi } from "../features/perfil/perfilApi";
 import { usuariosApi } from "../features/usuarios/usuariosApi";
 
@@ -14,6 +15,7 @@ export const makeStore = () =>
       [configuracionApi.reducerPath]: configuracionApi.reducer,
       [usuariosApi.reducerPath]: usuariosApi.reducer,
       [perfilApi.reducerPath]: perfilApi.reducer,
+      [dashboardApi.reducerPath]: dashboardApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware().concat(
@@ -21,6 +23,7 @@ export const makeStore = () =>
         configuracionApi.middleware,
         usuariosApi.middleware,
         perfilApi.middleware,
+        dashboardApi.middleware,
       ),
   });
 

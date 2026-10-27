@@ -6,6 +6,7 @@ import { t } from "../../i18n";
 import { RUTAS_ADMIN, RUTAS_CONFIGURACION, rutaInicio } from "../../features/auth/types";
 import { authApi, useLogoutMutation } from "../../features/auth/authApi";
 import { cerrarSesion, selectSesion } from "../../features/auth/authSlice";
+import { dashboardApi } from "../../features/dashboard/dashboardApi";
 import { perfilApi } from "../../features/perfil/perfilApi";
 import { useAppDispatch, useAppSelector } from "../../lib/hooks";
 
@@ -27,6 +28,7 @@ export function Header() {
     dispatch(authApi.util.resetApiState());
     // el perfil es del usuario que se fue: no puede quedar para el próximo
     dispatch(perfilApi.util.resetApiState());
+    dispatch(dashboardApi.util.resetApiState());
     router.push("/login");
   };
 

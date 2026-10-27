@@ -1,0 +1,107 @@
+.filtros {
+  background-color: var(--mantine-color-gray-0);
+}
+
+.campoPeriodo {
+  flex: 1 1 240px;
+  min-width: 220px;
+  max-width: 300px;
+}
+
+.campoTipo {
+  flex: 1 1 220px;
+  min-width: 200px;
+  max-width: 340px;
+}
+
+.inputChips.inputChips {
+  height: var(--input-height-sm);
+  padding-block: 0;
+  display: flex;
+  align-items: center;
+}
+
+.listaChips.listaChips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.listaChips > * {
+  flex-shrink: 0;
+}
+
+.listaChips::-webkit-scrollbar {
+  height: 4px;
+}
+
+.listaChips::-webkit-scrollbar-thumb {
+  background-color: var(--mantine-color-default-border);
+  border-radius: 4px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .listaChips.listaChips {
+    scrollbar-width: thin;
+  }
+}
+
+.campoBusquedaChips.campoBusquedaChips {
+  min-width: 40px;
+}
+
+.campoZona {
+  flex: 1 1 260px;
+  min-width: 220px;
+  max-width: 320px;
+}
+
+.botonZona {
+  font-weight: 400;
+}
+
+.textoZona {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mapa {
+  height: 380px;
+}
+
+.indicador {
+  border-top: 4px solid var(--mantine-color-primary-6);
+}
+
+.icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-primary-0);
+  color: var(--mantine-color-primary-6);
+}
+
+.valor {
+  margin-top: 4px;
+  font-family: var(--font-sora), var(--mantine-font-family);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--mantine-color-primary-8);
+  font-variant-numeric: tabular-nums;
+}
+
+.notaIcono {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--mantine-color-dimmed);
+}
+
+.filaTotal th {
+  border-top: 2px solid var(--mantine-color-gray-3);
+}
