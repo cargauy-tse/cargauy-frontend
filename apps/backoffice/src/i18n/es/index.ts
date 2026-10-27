@@ -1,9 +1,11 @@
+import { dashboard } from "./dashboard";
 import { layout } from "./layout";
 import { login } from "./login";
 import { reglas } from "./reglas";
 import { usuarios } from "./usuarios";
 
 export const es = {
+  dashboard,
   layout,
   login,
   reglas,

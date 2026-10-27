@@ -2,6 +2,7 @@
 
 import { Paper } from "@mantine/core";
 import { Map, type MapMouseEvent } from "@vis.gl/react-google-maps";
+import { EditableCircle, type MapCircle } from "./EditableCircle";
 import type { Location } from "./location";
 import { MapMarker, type MapMarkerItem } from "./MapMarker";
 import { SuggestedRoute, type SuggestedRouteProps } from "./SuggestedRoute";
@@ -18,6 +19,10 @@ export interface GoogleMapProps {
   selectedMarkerId?: string | null;
   className?: string;
   route?: SuggestedRouteProps;
+  circles?: MapCircle[];
+  /** Centro y zoom iniciales; por defecto, Montevideo a nivel ciudad. */
+  defaultCenter?: Location;
+  defaultZoom?: number;
   onMapClick?: (location: Location) => void;
   onMarkerClick?: (markerId: string) => void;
   onMarkerDragEnd?: (markerId: string, location: Location) => void;
@@ -28,6 +33,9 @@ export function GoogleMap({
   selectedMarkerId,
   className,
   route,
+  circles = [],
+  defaultCenter,
+  defaultZoom = DEFAULT_ZOOM,
   onMapClick,
   onMarkerClick,
   onMarkerDragEnd,
@@ -49,8 +57,8 @@ export function GoogleMap({
       className={[classes.mapContainer, className].filter(Boolean).join(" ")}
     >
       <Map
-        defaultCenter={DEFAULT_CENTER}
-        defaultZoom={DEFAULT_ZOOM}
+        defaultCenter={toLatLng(defaultCenter) ?? DEFAULT_CENTER}
+        defaultZoom={defaultZoom}
         mapId={MAP_ID}
         style={{ width: "100%", height: "100%" }}
         streetViewControl={false}
@@ -73,6 +81,9 @@ export function GoogleMap({
           />
         ))}
         {route ? <SuggestedRoute {...route} /> : null}
+        {circles.map((circle) => (
+          <EditableCircle key={circle.id} {...circle} />
+        ))}
       </Map>
     </Paper>
   );
