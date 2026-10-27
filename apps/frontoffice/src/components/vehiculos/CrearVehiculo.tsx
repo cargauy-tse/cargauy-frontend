@@ -44,12 +44,19 @@ function requerido(clave: "plate" | "brand" | "model") {
   };
 }
 
+/** Campo del formulario al que corresponde un error del backend, si es de un campo puntual. */
+const CAMPO_DE_ERROR: Partial<Record<string, keyof Valores>> = {
+  MATRICULA_EN_USO: "matricula",
+};
+
 function claveDeError(error: ErrorNormalizado): I18nKey {
   if (error.estado === null) return "vehiculos.create.errors.SIN_CONEXION";
   const codigo = error.codigo?.toUpperCase();
   if (codigo && codigo in es.vehiculos.create.errors) {
     return `vehiculos.create.errors.${codigo}` as I18nKey;
   }
+  // el único valor único del vehículo es la matrícula: un 409 sin código conocido es eso
+  if (error.estado === 409) return "vehiculos.create.errors.MATRICULA_EN_USO";
   if (error.estado === 403) return "vehiculos.create.errors.OPERACION_NO_PERMITIDA";
   return "vehiculos.create.errors.DESCONOCIDO";
 }
@@ -79,7 +86,16 @@ function FormularioCrearVehiculo() {
   });
 
   const errorApi = normalizarError(error);
-  const mensajeError = errorApi ? t(claveDeError(errorApi)) : null;
+  const claveError = errorApi ? claveDeError(errorApi) : null;
+  // por la clave y no por el código: también cubre el 409 sin código
+  const campoConError = claveError ? CAMPO_DE_ERROR[claveError.split(".").pop() ?? ""] : undefined;
+  const mensajeError = claveError ? t(claveError) : null;
+
+  /** Props del input con el error del backend en el campo que corresponde. */
+  const inputProps = (campo: keyof Valores) => {
+    const props = form.getInputProps(campo);
+    return campoConError === campo && !props.error ? { ...props, error: mensajeError } : props;
+  };
 
   return (
     <Stack gap="md" mt="md">
@@ -106,7 +122,7 @@ function FormularioCrearVehiculo() {
             {t("vehiculos.create.vehicleSection")}
           </h2>
           <Stack gap="lg">
-            {(mensajeError || !empresa) && (
+            {((mensajeError && !campoConError) || !empresa) && (
               <Alert color="red" title={t("vehiculos.create.errorTitle")} role="alert">
                 {mensajeError ?? t("vehiculos.create.noCompany")}
               </Alert>
@@ -117,35 +133,35 @@ function FormularioCrearVehiculo() {
                 withAsterisk
                 autoComplete="off"
                 maxLength={LARGO_MAXIMO}
-                {...form.getInputProps("matricula")}
+                {...inputProps("matricula")}
               />
               <TextInput
                 label={t("vehiculos.create.brand")}
                 withAsterisk
                 autoComplete="off"
                 maxLength={LARGO_MAXIMO}
-                {...form.getInputProps("marca")}
+                {...inputProps("marca")}
               />
               <TextInput
                 label={t("vehiculos.create.model")}
                 withAsterisk
                 autoComplete="off"
                 maxLength={LARGO_MAXIMO}
-                {...form.getInputProps("modelo")}
+                {...inputProps("modelo")}
               />
               <TextInput
                 label={t("vehiculos.create.weight")}
                 withAsterisk
                 inputMode="decimal"
                 autoComplete="off"
-                {...form.getInputProps("peso")}
+                {...inputProps("peso")}
               />
               <TextInput
                 label={t("vehiculos.create.capacity")}
                 withAsterisk
                 inputMode="decimal"
                 autoComplete="off"
-                {...form.getInputProps("capacidad")}
+                {...inputProps("capacidad")}
               />
             </div>
           </Stack>
