@@ -29,6 +29,7 @@ export const guias = {
       unexpectedError: "Ocurrió un error inesperado",
       placeDetailsError: "No se pudo obtener la dirección elegida. Probá de nuevo.",
       addressNotFound: "No se pudo obtener la dirección de ese punto; se usaron sus coordenadas.",
+      estimate: "Ruta estimada: {distancia} · {duracion}",
     },
     fields: {
       rubroCliente: {
@@ -81,6 +82,7 @@ export const guias = {
       latitud: "Ingresá una latitud entre -90 y 90",
       longitud: "Ingresá una longitud entre -180 y 180",
       mismoLugar: "El destino no puede coincidir con el origen",
+      rutaPendiente: "No se pudo calcular la ruta entre el origen y el destino. Probá con otros puntos.",
     },
     assignment: {
       vehicles: "Vehículo",
@@ -142,6 +144,7 @@ export const guias = {
       TIPO_CARGA_INVALIDO: "El tipo de carga elegido no es válido.",
       FECHA_INVALIDA: "La fecha no tiene un formato válido.",
       DATOS_INVALIDOS: "Hay datos inválidos. Revisá el formulario.",
+      RUTA_INVALIDA: "La ruta no coincide con el origen y el destino. Volvé al paso del recorrido para recalcularla.",
       DESCONOCIDO: "Ocurrió un error inesperado. Intentá nuevamente.",
     },
   },
@@ -194,6 +197,8 @@ export const guias = {
     destino: "Destino",
     map: "Mapa del recorrido, de origen a destino",
     coordinates: "{latitud}, {longitud}",
+    route: "Ruta esperada",
+    routeEstimate: "{distancia} · {duracion} estimadas",
     rubroCliente: "Rubro del cliente",
     tipoCarga: "Tipo de carga",
     pesoCarga: "Peso declarado",

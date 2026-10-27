@@ -2,7 +2,7 @@ import type { FormRulesRecord, UseFormReturnType } from "@mantine/form";
 import type { ResolvedPlaceAddress } from "@cargauy/google-maps";
 import type { ErrorApi } from "../../features/auth/types";
 import { RUBROS, TIPOS_CARGA } from "../../features/guias/types";
-import type { AsignacionGuia, DetalleGuia, Rubro, TipoCarga } from "../../features/guias/types";
+import type { AsignacionGuia, DetalleGuia, Rubro, RutaGuia, TipoCarga } from "../../features/guias/types";
 import { t, type I18nKey } from "../../i18n";
 import { guias } from "../../i18n/es/guias";
 
@@ -21,6 +21,8 @@ export type ValoresGuia = {
   destinoEnvio: string;
   destinoLatitud: number | "";
   destinoLongitud: number | "";
+  /** Ruta calculada entre origen y destino; null mientras se calcula o si no se pudo. */
+  rutaEsperada: RutaGuia | null;
 };
 
 export type FormGuia = UseFormReturnType<ValoresGuia>;
@@ -38,10 +40,22 @@ export const VALORES_INICIALES: ValoresGuia = {
   destinoEnvio: "",
   destinoLatitud: "",
   destinoLongitud: "",
+  rutaEsperada: null,
 };
 
 /** Campos del primer paso del alta (carga y fecha)*/
 export const CAMPOS_DATOS_VIAJE = ["rubroCliente", "tipoCarga", "pesoCarga", "fecha"] as const;
+
+/** Campos del paso del recorrido */
+export const CAMPOS_RECORRIDO = [
+  "origen",
+  "destino",
+  "origenLatitud",
+  "origenLongitud",
+  "destinoLatitud",
+  "destinoLongitud",
+  "rutaEsperada",
+] as const;
 
 function requerido(v: string | number) {
   return String(v).trim() ? null : t("guias.alta.validation.required");
@@ -81,6 +95,9 @@ export const VALIDACION_GUIA: FormRulesRecord<ValoresGuia> = {
       valores.origenLatitud === valores.destinoLatitud && valores.origenLongitud === valores.destinoLongitud;
     return mismoLugar ? t("guias.alta.validation.mismoLugar") : null;
   },
+  // sin origen o destino ya hay un error en esos campos
+  rutaEsperada: (v, valores) =>
+    v || !valores.origen.trim() || !valores.destino.trim() ? null : t("guias.alta.validation.rutaPendiente"),
 };
 
 /** Valores del formulario a partir de una guía guardada (para modificarla). */
@@ -100,6 +117,8 @@ export function valoresDeGuia(guia: DetalleGuia): ValoresGuia {
     destinoEnvio: "",
     destinoLatitud: guia.ubicacionDestino.latitud,
     destinoLongitud: guia.ubicacionDestino.longitud,
+    // se vuelve a calcular al mostrar el paso del recorrido
+    rutaEsperada: null,
   };
 }
 
@@ -127,6 +146,8 @@ export function cuerpoGuia(v: ValoresGuia, vehiculoId: string | null, choferId: 
     destino: (v.destinoEnvio || v.destino).trim(),
     ubicacionOrigen: { latitud: Number(v.origenLatitud), longitud: Number(v.origenLongitud) },
     ubicacionDestino: { latitud: Number(v.destinoLatitud), longitud: Number(v.destinoLongitud) },
+    // el paso del recorrido no deja avanzar sin ruta
+    rutaEsperada: v.rutaEsperada as RutaGuia,
     vehiculoId,
     choferId,
   };
@@ -183,6 +204,19 @@ const formatoKg = new Intl.NumberFormat("es-UY", { maximumFractionDigits: 3 });
 
 export function formatearKg(valor: number): string {
   return formatoKg.format(valor);
+}
+
+const formatoKm = new Intl.NumberFormat("es-UY", { maximumFractionDigits: 1 });
+
+export function formatearKm(valor: number): string {
+  return `${formatoKm.format(valor)} km`;
+}
+
+/** Segundos → "5 h 9 min" (o "45 min"). */
+export function formatearDuracion(segundos: number): string {
+  const minutos = Math.round(segundos / 60);
+  const horas = Math.floor(minutos / 60);
+  return horas ? `${horas} h ${minutos % 60} min` : `${minutos} min`;
 }
 
 export function reemplazar(texto: string, valores: Record<string, string>): string {

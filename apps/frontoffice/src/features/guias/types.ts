@@ -56,6 +56,19 @@ export type ChoferDisponible = {
   viajesEseDia: number;
 };
 
+/**
+ * RutaGuiaDto: ruta esperada calculada con Google Routes API al crear o
+ * modificar la guía (GET /guias/{id}/ruta devuelve la guardada).
+ */
+export type RutaGuia = {
+  /** Trazado en formato Encoded Polyline de Google (precisión 5). */
+  polilinea: string;
+  /** Distancia de manejo según Google. */
+  distanciaKm: number;
+  /** Duración estimada de manejo según Google. */
+  duracionSegundos: number;
+};
+
 /** CrearGuiaDto (POST /guias). */
 export type CrearGuia = {
   empresaId: string;
@@ -68,6 +81,7 @@ export type CrearGuia = {
   destino: string;
   ubicacionOrigen: Coordenada;
   ubicacionDestino: Coordenada;
+  rutaEsperada: RutaGuia;
   vehiculoId: string | null;
   choferId: string | null;
 };
@@ -80,7 +94,7 @@ export type AsignacionGuia = {
 };
 
 /** DetalleGuiaDto. */
-export type DetalleGuia = Omit<CrearGuia, "rubroCliente" | "tipoCarga"> &
+export type DetalleGuia = Omit<CrearGuia, "rubroCliente" | "tipoCarga" | "rutaEsperada"> &
   AsignacionGuia & {
     id: string;
     rubroCliente: string;

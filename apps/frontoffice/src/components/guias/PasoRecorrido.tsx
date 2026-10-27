@@ -13,18 +13,24 @@ import {
   Title,
   useMantineTheme,
 } from "@mantine/core";
-import { IconAlertTriangle, IconMapPin } from "@tabler/icons-react";
+import { IconAlertTriangle, IconMapPin, IconRoute } from "@tabler/icons-react";
 import {
   GoogleMap,
   GoogleMapsProvider,
   PlaceAutocompleteInput,
   useReverseGeocode,
+  type ComputedRoute,
   type Location,
   type MapMarkerItem,
   type ResolvedPlaceAddress,
 } from "@cargauy/google-maps";
 import { t, type I18nKey } from "../../i18n";
-import { direccionParaGuia, type FormGuia } from "./formulario";
+import {
+  direccionParaGuia,
+  formatearDuracion,
+  formatearKm,
+  type FormGuia,
+} from "./formulario";
 import classes from "./AltaGuia.module.css";
 
 type Punto = "origen" | "destino";
@@ -89,6 +95,18 @@ function Recorrido({ form }: { form: FormGuia }) {
     );
   };
 
+  const alCalcularRuta = (ruta: ComputedRoute | null) => {
+    form.setFieldValue(
+      "rutaEsperada",
+      ruta && {
+        polilinea: ruta.encodedPath,
+        distanciaKm: ruta.distanceKm,
+        duracionSegundos: ruta.durationSeconds,
+      },
+    );
+    if (ruta) form.clearFieldError("rutaEsperada");
+  };
+
   const valores = form.values;
   const marcadores: MapMarkerItem[] = PUNTOS.flatMap((punto) => {
     const latitude = valores[`${punto}Latitud`];
@@ -109,8 +127,14 @@ function Recorrido({ form }: { form: FormGuia }) {
   const destino = marcadores.find((m) => m.id === "destino");
   const ruta =
     origen && destino
-      ? { origin: origen.location, destination: destino.location, color }
+      ? {
+          origin: origen.location,
+          destination: destino.location,
+          color,
+          onRouteComputed: alCalcularRuta,
+        }
       : undefined;
+  const rutaEsperada = valores.rutaEsperada;
 
   return (
     <Stack gap={0}>
@@ -162,6 +186,24 @@ function Recorrido({ form }: { form: FormGuia }) {
             </Stack>,
           ])}
         </Group>
+
+        {rutaEsperada && (
+          <Group gap="xs" mt="md" c="dimmed">
+            <IconRoute size={18} aria-hidden />
+            <Text size="sm">
+              {t("guias.alta.route.estimate", {
+                distancia: formatearKm(rutaEsperada.distanciaKm),
+                duracion: formatearDuracion(rutaEsperada.duracionSegundos),
+              })}
+            </Text>
+          </Group>
+        )}
+
+        {form.errors.rutaEsperada && (
+          <Alert color="red" icon={<IconAlertTriangle />} role="alert" mt="md">
+            <Text size="sm">{form.errors.rutaEsperada}</Text>
+          </Alert>
+        )}
 
         {aviso && (
           <Alert

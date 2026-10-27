@@ -46,6 +46,7 @@ import { useObtenerEmpresaQuery } from "../../features/empresas/empresasApi";
 import {
   useEventosGuiaQuery,
   useObtenerGuiaQuery,
+  useRutaGuiaQuery,
 } from "../../features/guias/guiasApi";
 import type {
   DetalleGuia as Guia,
@@ -57,9 +58,11 @@ import { EstadoGuiaBadge } from "./EstadoGuiaBadge";
 import {
   esModificable,
   esNoEncontrada,
+  formatearDuracion,
   formatearFecha,
   formatearFechaHora,
   formatearKg,
+  formatearKm,
   nombreChofer,
 } from "./formulario";
 import classes from "./DetalleGuia.module.css";
@@ -128,6 +131,13 @@ function MapaRecorrido({ guia }: { guia: Guia }) {
     { id: "origen", location: origen, color, title: guia.origen },
     { id: "destino", location: destino, color, title: guia.destino },
   ];
+  const ruta = useRutaGuiaQuery(guia.id);
+  // la guardada; las guías anteriores a que se guardaran las rutas (404) la calculan acá
+  const recorrido = ruta.data
+    ? { encodedPath: ruta.data.polilinea, color }
+    : ruta.isError
+      ? { origin: origen, destination: destino, color }
+      : undefined;
 
   return (
     <GoogleMapsProvider>
@@ -139,10 +149,24 @@ function MapaRecorrido({ guia }: { guia: Guia }) {
         <GoogleMap
           className={classes.mapaInterno}
           markers={marcadores}
-          route={{ origin: origen, destination: destino, color }}
+          route={recorrido}
         />
       </div>
     </GoogleMapsProvider>
+  );
+}
+
+/** Distancia y duración de la ruta guardada; nada si la guía no tiene. */
+function RutaEsperada({ guiaId }: { guiaId: string }) {
+  const { data: ruta } = useRutaGuiaQuery(guiaId);
+  if (!ruta) return null;
+  return (
+    <Dato icono={<IconRoute size={16} />} etiqueta={t("guias.detalle.route")}>
+      {t("guias.detalle.routeEstimate", {
+        distancia: formatearKm(ruta.distanciaKm),
+        duracion: formatearDuracion(ruta.duracionSegundos),
+      })}
+    </Dato>
   );
 }
 
@@ -399,6 +423,7 @@ export function DetalleGuia({
                 {guia.destino}
                 <Coordenadas {...guia.ubicacionDestino} />
               </Dato>
+              <RutaEsperada guiaId={guia.id} />
             </dl>
           </section>
 
