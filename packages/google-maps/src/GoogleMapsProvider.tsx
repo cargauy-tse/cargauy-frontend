@@ -7,7 +7,7 @@ export function GoogleMapsProvider({ children }: { children: ReactNode }) {
   return (
     <APIProvider
       apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? ""}
-      libraries={["places", "geocoding", "routes"]}
+      libraries={["places", "geocoding", "routes", "geometry"]}
     >
       {children}
     </APIProvider>

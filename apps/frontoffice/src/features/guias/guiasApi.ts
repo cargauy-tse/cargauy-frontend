@@ -12,6 +12,7 @@ import type {
   ListarTodasGuiasArgs,
   ModificarGuia,
   ResumenGuia,
+  RutaGuia,
   VehiculoDisponible,
 } from "./types";
 
@@ -52,6 +53,10 @@ export const guiasApi = createApi({
       query: (id) => `/guias/${encodeURIComponent(id)}`,
       providesTags: (_res, _err, id) => [{ type: "Guia", id }],
     }),
+    rutaGuia: build.query<RutaGuia, string>({
+      query: (id) => `/guias/${encodeURIComponent(id)}/ruta`,
+      providesTags: (_res, _err, id) => [{ type: "Guia", id: `ruta-${id}` }],
+    }),
     eventosGuia: build.query<EventoViaje[], string>({
       query: (id) => `/guias/${encodeURIComponent(id)}/eventos`,
       providesTags: (_res, _err, id) => [{ type: "Guia", id: `eventos-${id}` }],
@@ -78,7 +83,14 @@ export const guiasApi = createApi({
     modificarGuia: build.mutation<DetalleGuia, ModificarGuia>({
       query: ({ id, ...body }) => ({ url: `/guias/${encodeURIComponent(id)}`, method: "PUT", body }),
       invalidatesTags: (_res, error, { id }) => {
-        if (!error) return ["Disponibilidad", { type: "Guia", id: "LISTA" }, { type: "Guia", id }];
+        if (!error) {
+          return [
+            "Disponibilidad",
+            { type: "Guia", id: "LISTA" },
+            { type: "Guia", id },
+            { type: "Guia", id: `ruta-${id}` },
+          ];
+        }
         // si ya no se puede modificar (el viaje empezó), el estado que se muestra quedó viejo
         const codigo = (error as { data?: { codigo?: string } }).data?.codigo;
         return codigo === "GUIA_NO_MODIFICABLE" ? [{ type: "Guia", id: "LISTA" }, { type: "Guia", id }] : [];
@@ -92,6 +104,7 @@ export const {
   useListarGuiasQuery,
   useListarTodasGuiasQuery,
   useObtenerGuiaQuery,
+  useRutaGuiaQuery,
   useEventosGuiaQuery,
   useVehiculosDisponiblesQuery,
   useChoferesDisponiblesQuery,

@@ -37,6 +37,7 @@ import { PasoDatos } from "./PasoDatos";
 import { PasoRecorrido } from "./PasoRecorrido";
 import {
   CAMPOS_DATOS_VIAJE,
+  CAMPOS_RECORRIDO,
   VALIDACION_GUIA,
   codigoDeError,
   cuerpoGuia,
@@ -234,6 +235,10 @@ function FormularioModificarGuia({
   };
 
   const continuarARecorrido = () => {
+    const invalidos = CAMPOS_RECORRIDO.filter(
+      (campo) => form.validateField(campo).hasError,
+    );
+    if (invalidos.length) return;
     limpiarError();
     setPaso(2);
   };
