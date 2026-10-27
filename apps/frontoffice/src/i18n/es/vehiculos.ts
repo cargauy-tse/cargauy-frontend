@@ -88,6 +88,13 @@ export const vehiculos = {
     save: "Guardar cambios",
     errorTitle: "No se pudo modificar el vehículo",
     errorGeneric: "Ocurrió un error al modificar el vehículo. Intentá nuevamente.",
+    errors: {
+      MATRICULA_EN_USO: "Ya existe otro vehículo registrado con esa matrícula.",
+      DATOS_INVALIDOS: "Revisá los datos ingresados: hay campos vacíos o con formato incorrecto.",
+      VEHICULO_NO_ENCONTRADO: "El vehículo no existe.",
+      OPERACION_NO_PERMITIDA: "No tenés permisos para modificar este vehículo.",
+      SIN_CONEXION: "No pudimos conectar con el servidor. Revisá tu conexión e intentá nuevamente.",
+    },
   },
   create: {
     title: "Crear vehículo",
@@ -115,6 +122,7 @@ export const vehiculos = {
       DATOS_INVALIDOS: "Revisá los datos ingresados: hay campos vacíos o con formato incorrecto.",
       EMPRESA_NO_ENCONTRADA: "La empresa no existe.",
       EMPRESA_DADA_DE_BAJA: "La empresa está dada de baja: no puede registrar vehículos.",
+      MATRICULA_EN_USO: "Ya existe un vehículo registrado con esa matrícula.",
       OPERACION_NO_PERMITIDA: "No tenés permisos para crear vehículos.",
       SIN_CONEXION: "No pudimos conectar con el servidor. Revisá tu conexión e intentá nuevamente.",
       DESCONOCIDO: "Ocurrió un error al crear el vehículo. Intentá nuevamente.",

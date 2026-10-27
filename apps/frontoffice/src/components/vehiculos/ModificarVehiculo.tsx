@@ -10,8 +10,9 @@ import {
   useModificarVehiculoMutation,
   useObtenerVehiculoQuery,
 } from "../../features/vehiculos/vehiculosApi";
-import { normalizarError } from "../../lib/errores";
-import { t } from "../../i18n";
+import { normalizarError, type ErrorNormalizado } from "../../lib/errores";
+import { t, type I18nKey } from "../../i18n";
+import { es } from "../../i18n/es";
 import classes from "./CrearVehiculo.module.css";
 
 const LARGO_MAXIMO = 255;
@@ -46,11 +47,29 @@ function requerido(clave: "plate" | "brand" | "model") {
   };
 }
 
+/** Campo del formulario al que corresponde un error del backend, si es de un campo puntual. */
+const CAMPO_DE_ERROR: Partial<Record<string, keyof Valores>> = {
+  MATRICULA_EN_USO: "matricula",
+};
+
+/** Traduce el error del backend al texto para el encargado. */
+function claveDeError(error: ErrorNormalizado): I18nKey {
+  if (error.estado === null) return "vehiculos.modify.errors.SIN_CONEXION";
+  const codigo = error.codigo?.toUpperCase();
+  if (codigo && codigo in es.vehiculos.modify.errors) {
+    return `vehiculos.modify.errors.${codigo}` as I18nKey;
+  }
+  // el único valor único del vehículo es la matrícula: un 409 sin código conocido es eso
+  if (error.estado === 409) return "vehiculos.modify.errors.MATRICULA_EN_USO";
+  if (error.estado === 403) return "vehiculos.modify.errors.OPERACION_NO_PERMITIDA";
+  return "vehiculos.modify.errorGeneric";
+}
+
 export function ModificarVehiculo({ id }: { id: string }) {
   const router = useRouter();
   const rutaDetalle = `/vehiculos/${encodeURIComponent(id)}`;
   const { data: vehiculo, isLoading, isError, error: errorCarga } = useObtenerVehiculoQuery(id);
-  const [modificar, { isLoading: guardando, error: errorGuardado }] = useModificarVehiculoMutation();
+  const [modificar, { isLoading: guardando, error: errorGuardado, reset }] = useModificarVehiculoMutation();
   const noEncontrado = isError && "status" in errorCarga && errorCarga.status === 404;
 
   const form = useForm<Valores>({
@@ -61,6 +80,9 @@ export function ModificarVehiculo({ id }: { id: string }) {
       modelo: requerido("model"),
       peso: numeroPositivo("weight"),
       capacidad: numeroPositivo("capacity"),
+    },
+    onValuesChange: () => {
+      if (errorGuardado) reset();
     },
   });
 
@@ -79,7 +101,16 @@ export function ModificarVehiculo({ id }: { id: string }) {
   }, [vehiculo, setValues, resetDirty]);
 
   const errorApi = normalizarError(errorGuardado);
-  const mensajeError = errorApi ? t("vehiculos.modify.errorGeneric") : null;
+  const claveError = errorApi ? claveDeError(errorApi) : null;
+  // por la clave y no por el código: también cubre el 409 sin código
+  const campoConError = claveError ? CAMPO_DE_ERROR[claveError.split(".").pop() ?? ""] : undefined;
+  const mensajeError = claveError ? t(claveError) : null;
+
+  /** Props del input con el error del backend en el campo que corresponde. */
+  const inputProps = (campo: keyof Valores) => {
+    const props = form.getInputProps(campo);
+    return campoConError === campo && !props.error ? { ...props, error: mensajeError } : props;
+  };
 
   return (
     <Stack gap="md" mt="md">
@@ -114,7 +145,7 @@ export function ModificarVehiculo({ id }: { id: string }) {
               {t("vehiculos.create.vehicleSection")}
             </h2>
             <Stack gap="lg">
-              {mensajeError && (
+              {mensajeError && !campoConError && (
                 <Alert color="red" title={t("vehiculos.modify.errorTitle")} role="alert">
                   {mensajeError}
                 </Alert>
@@ -125,35 +156,35 @@ export function ModificarVehiculo({ id }: { id: string }) {
                   withAsterisk
                   autoComplete="off"
                   maxLength={LARGO_MAXIMO}
-                  {...form.getInputProps("matricula")}
+                  {...inputProps("matricula")}
                 />
                 <TextInput
                   label={t("vehiculos.create.brand")}
                   withAsterisk
                   autoComplete="off"
                   maxLength={LARGO_MAXIMO}
-                  {...form.getInputProps("marca")}
+                  {...inputProps("marca")}
                 />
                 <TextInput
                   label={t("vehiculos.create.model")}
                   withAsterisk
                   autoComplete="off"
                   maxLength={LARGO_MAXIMO}
-                  {...form.getInputProps("modelo")}
+                  {...inputProps("modelo")}
                 />
                 <TextInput
                   label={t("vehiculos.create.weight")}
                   withAsterisk
                   inputMode="decimal"
                   autoComplete="off"
-                  {...form.getInputProps("peso")}
+                  {...inputProps("peso")}
                 />
                 <TextInput
                   label={t("vehiculos.create.capacity")}
                   withAsterisk
                   inputMode="decimal"
                   autoComplete="off"
-                  {...form.getInputProps("capacidad")}
+                  {...inputProps("capacidad")}
                 />
               </div>
             </Stack>
