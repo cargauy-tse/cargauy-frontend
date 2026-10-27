@@ -55,7 +55,7 @@ export function ModificarUsuario({ id }: { id: string }) {
       ci: usuario.ci,
       nombre: usuario.nombre,
       apellido: usuario.apellido,
-      email: usuario.email,
+      email: usuario.email ?? "",
       fechaNacimiento: usuario.fechaNacimiento?.slice(0, 10) ?? "",
     };
     setValues(valores);

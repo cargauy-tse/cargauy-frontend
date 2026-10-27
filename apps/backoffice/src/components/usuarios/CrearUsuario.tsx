@@ -18,10 +18,6 @@ function mensajeDeError(error: unknown): string {
   return data?.mensaje ?? t("usuarios.create.errorGeneric");
 }
 
-/** Códigos de conflicto del backend cuando el usuario ya tenía el rol: se muestran como aviso, no como error. */
-const esAviso = (error: unknown) =>
-  ((error as { data?: Partial<ErrorApi> } | undefined)?.data?.codigo ?? "").startsWith("YA_ES_");
-
 /**
  * Con cacheComponents, Next mantiene la página montada (oculta) al salir de ella: la key
  * remonta el formulario vacío en cada navegación nueva, pero lo conserva al volver con atrás/adelante.
@@ -75,11 +71,7 @@ function FormularioCrearGubuy() {
           </h2>
           <Stack gap="lg">
             {errorGuardado && (
-              <Alert
-                color={esAviso(errorGuardado) ? "yellow" : "red"}
-                title={t(esAviso(errorGuardado) ? "usuarios.create.avisoTitle" : "usuarios.create.errorTitle")}
-                role="alert"
-              >
+              <Alert color="red" title={t("usuarios.create.errorTitle")} role="alert">
                 {mensajeDeError(errorGuardado)}
               </Alert>
             )}

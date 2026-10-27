@@ -30,7 +30,7 @@ const columnas: ColumnaTabla<ResumenUsuario>[] = [
     encabezado: t("usuarios.columns.roles"),
     render: (u) =>
       u.roles?.length ? (
-        <BadgesRoles roles={u.roles} gap={4} />
+        <BadgesRoles roles={u.roles} gap={4} max={1} />
       ) : (
         "-"
       ),

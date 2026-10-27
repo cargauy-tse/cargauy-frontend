@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Title } from "@mantine/core";
 import { selectCargandoSesion, selectSesion } from "../../features/auth/authSlice";
@@ -14,17 +14,23 @@ type Props = {
   children?: ReactNode;
 };
 
+const sinSuscripcion = () => () => { };
+
+const useHidratado = () =>
+  useSyncExternalStore(sinSuscripcion, () => true, () => false);
+
 export function PaginaProtegida({ rol, titleKey, children }: Props) {
   const router = useRouter();
   const sesion = useAppSelector(selectSesion);
   const cargando = useAppSelector(selectCargandoSesion);
   const permitido = sesion?.rol === rol;
+  const hidratado = useHidratado();
 
   useEffect(() => {
     if (!cargando && !permitido) router.replace(rutaInicio(sesion?.rol));
   }, [cargando, permitido, sesion, router]);
 
-  if (cargando || !permitido) return null;
+  if (!hidratado || cargando || !permitido) return null;
 
   return (
     <>
