@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   Alert,
@@ -69,8 +69,9 @@ import classes from "./DetalleGuia.module.css";
 
 const ICONOS_EVENTO: Record<TipoEventoViaje, { icono: Icon; color: string }> = {
   INICIO: { icono: IconPlayerPlay, color: "teal" },
-  CARGA: { icono: IconPackageImport, color: "primary" },
-  DESCARGA: { icono: IconPackageExport, color: "primary" },
+  // no "primary": en el mapa se confunden con la ruta
+  CARGA: { icono: IconPackageImport, color: "secondary" },
+  DESCARGA: { icono: IconPackageExport, color: "secondary" },
   INCIDENTE: { icono: IconAlertTriangle, color: "orange" },
   FIN: { icono: IconFlag, color: "gray" },
 };
@@ -116,6 +117,8 @@ function Coordenadas({
   );
 }
 
+const idMarcadorEvento = (eventoId: string) => `evento-${eventoId}`;
+
 function MapaRecorrido({ guia }: { guia: Guia }) {
   const theme = useMantineTheme();
   const color = theme.colors[theme.primaryColor][theme.primaryShade as number];
@@ -127,9 +130,35 @@ function MapaRecorrido({ guia }: { guia: Guia }) {
     latitude: guia.ubicacionDestino.latitud,
     longitude: guia.ubicacionDestino.longitud,
   };
+  // comparte la cache (y el polling) con la línea de tiempo de eventos
+  const { data: eventos = [] } = useEventosGuiaQuery(guia.id);
+  const [eventoAbiertoId, setEventoAbiertoId] = useState<string | null>(null);
+  const eventoAbierto = eventos.find((e) => e.id === eventoAbiertoId);
   const marcadores: MapMarkerItem[] = [
     { id: "origen", location: origen, color, title: guia.origen },
     { id: "destino", location: destino, color, title: guia.destino },
+    // los eventos con ubicación, del color de su tipo en la línea de tiempo
+    ...eventos.flatMap((e) =>
+      e.ubicacion
+        ? [
+            {
+              id: idMarcadorEvento(e.id),
+              location: {
+                latitude: e.ubicacion.latitud,
+                longitude: e.ubicacion.longitud,
+              },
+              color:
+                theme.colors[ICONOS_EVENTO[e.tipo].color][
+                  theme.primaryShade as number
+                ],
+              title: [
+                t(`guias.detalle.events.tipos.${e.tipo}` as I18nKey),
+                formatearFechaHora(e.timestamp),
+              ].join(" · "),
+            },
+          ]
+        : [],
+    ),
   ];
   const ruta = useRutaGuiaQuery(guia.id);
   // la guardada; las guías anteriores a que se guardaran las rutas (404) la calculan acá
@@ -150,6 +179,24 @@ function MapaRecorrido({ guia }: { guia: Guia }) {
           className={classes.mapaInterno}
           markers={marcadores}
           route={recorrido}
+          onMarkerClick={(id) => {
+            const evento = eventos.find((e) => idMarcadorEvento(e.id) === id);
+            if (evento) setEventoAbiertoId(evento.id);
+          }}
+          infoWindow={
+            eventoAbierto && {
+              markerId: idMarcadorEvento(eventoAbierto.id),
+              header: (
+                <Text fw={700}>
+                  {t(
+                    `guias.detalle.events.tipos.${eventoAbierto.tipo}` as I18nKey,
+                  )}
+                </Text>
+              ),
+              content: <Evento evento={eventoAbierto} />,
+              onClose: () => setEventoAbiertoId(null),
+            }
+          }
         />
       </div>
     </GoogleMapsProvider>

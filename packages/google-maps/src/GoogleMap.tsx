@@ -1,7 +1,12 @@
 "use client";
 
 import { Paper } from "@mantine/core";
-import { Map, type MapMouseEvent } from "@vis.gl/react-google-maps";
+import {
+  InfoWindow,
+  Map,
+  type MapMouseEvent,
+} from "@vis.gl/react-google-maps";
+import type { ReactNode } from "react";
 import { EditableCircle, type MapCircle } from "./EditableCircle";
 import type { Location } from "./location";
 import { MapMarker, type MapMarkerItem } from "./MapMarker";
@@ -14,6 +19,16 @@ import classes from "./GoogleMap.module.css";
 const MAP_ID = "DEMO_MAP_ID";
 const DEFAULT_CENTER = { lat: -34.86503, lng: -56.160509 };
 const DEFAULT_ZOOM = 13;
+/** Alto del pin de MapMarker: la ventana se abre sobre su punta. */
+const MARKER_HEIGHT = 36;
+
+/** Ventana de información sobre uno de los marcadores. */
+export interface MapInfoWindow {
+  markerId: string;
+  header?: ReactNode;
+  content: ReactNode;
+  onClose: () => void;
+}
 
 export interface GoogleMapProps {
   markers: MapMarkerItem[];
@@ -22,6 +37,7 @@ export interface GoogleMapProps {
   /** Ruta a calcular entre origen y destino, o una ya guardada. */
   route?: SuggestedRouteProps | StoredRouteProps;
   circles?: MapCircle[];
+  infoWindow?: MapInfoWindow | null;
   /** Centro y zoom iniciales; por defecto, Montevideo a nivel ciudad. */
   defaultCenter?: Location;
   defaultZoom?: number;
@@ -36,6 +52,7 @@ export function GoogleMap({
   className,
   route,
   circles = [],
+  infoWindow,
   defaultCenter,
   defaultZoom = DEFAULT_ZOOM,
   onMapClick,
@@ -44,6 +61,9 @@ export function GoogleMap({
 }: GoogleMapProps) {
   const selectedMarker =
     markers.find((marker) => marker.id === selectedMarkerId) ?? null;
+  const infoWindowMarker = infoWindow
+    ? markers.find((marker) => marker.id === infoWindow.markerId)
+    : undefined;
 
   const handleMapClick = (event: MapMouseEvent) => {
     const latLng = event.detail.latLng;
@@ -92,6 +112,16 @@ export function GoogleMap({
         {circles.map((circle) => (
           <EditableCircle key={circle.id} {...circle} />
         ))}
+        {infoWindow && infoWindowMarker ? (
+          <InfoWindow
+            position={toLatLng(infoWindowMarker.location)}
+            pixelOffset={[0, -MARKER_HEIGHT]}
+            headerContent={infoWindow.header}
+            onCloseClick={infoWindow.onClose}
+          >
+            {infoWindow.content}
+          </InfoWindow>
+        ) : null}
       </Map>
     </Paper>
   );

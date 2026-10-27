@@ -160,6 +160,8 @@ export type EventoViaje = {
   archivos: { nombre: string | null; url: string }[] | null;
   /** Solo en FIN: lo registró el sistema al vencer el plazo del viaje. */
   autogenerado: boolean | null;
+  /** Dónde ocurrió, según el dispositivo; null si no la informó. */
+  ubicacion: Coordenada | null;
   creado: string;
 };
 
