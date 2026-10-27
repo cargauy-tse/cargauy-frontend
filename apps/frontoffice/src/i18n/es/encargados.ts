@@ -42,6 +42,7 @@ export const encargados = {
       CI_INVALIDA: "La cédula ingresada no tiene un formato válido.",
       PERSONA_NO_ENCONTRADA: "La Plataforma de Interoperabilidad no tiene registrada esa cédula.",
       MENOR_DE_EDAD: "La persona es menor de edad: no puede ser encargado.",
+      CI_EN_USO: "Ya existe un usuario con esa cédula.",
       PDI_NO_DISPONIBLE: "No pudimos consultar la Plataforma de Interoperabilidad. Intentá más tarde.",
       USUARIO_DADO_DE_BAJA: "El usuario con esa cédula está dado de baja.",
       OPERACION_NO_PERMITIDA: "No tenés permisos para invitar encargados a esta empresa.",

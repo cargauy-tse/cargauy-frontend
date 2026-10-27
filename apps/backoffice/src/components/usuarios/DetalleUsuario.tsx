@@ -8,6 +8,7 @@ import {
   IconCalendar,
   IconDotsVertical,
   IconId,
+  IconKey,
   IconMail,
   IconPencil,
   IconShield,
@@ -84,7 +85,6 @@ export function DetalleUsuario({ id }: { id: string }) {
                 </Badge>
               </Group>
             </div>
-            {/* TODO: asignar roles todavía no tiene comportamiento. */}
             <Menu position="bottom-end" width={200} withinPortal>
               <Menu.Target>
                 <ActionIcon
@@ -114,7 +114,11 @@ export function DetalleUsuario({ id }: { id: string }) {
                 >
                   {t("usuarios.detail.modify")}
                 </Menu.Item>
-                <Menu.Item leftSection={<IconShieldPlus size={16} />}>
+                <Menu.Item
+                  component={Link}
+                  href={`/usuarios/${encodeURIComponent(usuario.id)}/roles`}
+                  leftSection={<IconShieldPlus size={16} />}
+                >
                   {t("usuarios.detail.assignRoles")}
                 </Menu.Item>
               </Menu.Dropdown>
@@ -156,6 +160,11 @@ export function DetalleUsuario({ id }: { id: string }) {
                     <BadgesRoles roles={usuario.roles} />
                   ) : t("usuarios.detail.noRoles")
                 }
+              />
+              <Dato
+                icono={<IconKey size={16} />}
+                etiqueta={t("usuarios.detail.access")}
+                valor={usuario.tieneContrasenia ? t("usuarios.detail.accessPassword") : t("usuarios.detail.accessGubuy")}
               />
               <Dato
                 icono={<IconCalendar size={16} />}

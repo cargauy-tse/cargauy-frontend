@@ -1,6 +1,6 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQueryAutenticada } from "../../lib/api";
-import type { CrearUsuarioArgs, CrearUsuarioGubuyArgs, EmpresaResumen, DetalleUsuario, ListarUsuariosArgs, ModificarUsuarioArgs, Pagina, ResumenUsuario } from "./types";
+import type { AsignarRolArgs, CrearUsuarioArgs, CrearUsuarioGubuyArgs, EmpresaResumen, DetalleUsuario, ListarUsuariosArgs, ModificarUsuarioArgs, Pagina, ResumenUsuario } from "./types";
 
 export const usuariosApi = createApi({
   reducerPath: "usuariosApi",
@@ -40,6 +40,14 @@ export const usuariosApi = createApi({
       }),
       invalidatesTags: (_res, _err, { id }) => ["Usuario", { type: "Usuario", id }],
     }),
+    asignarRol: builder.mutation<DetalleUsuario, AsignarRolArgs>({
+      query: ({ id, ...cuerpo }) => ({
+        url: `/usuarios/${encodeURIComponent(id)}/roles`,
+        method: "POST",
+        body: cuerpo,
+      }),
+      invalidatesTags: (_res, _err, { id }) => ["Usuario", { type: "Usuario", id }],
+    }),
     darDeBajaUsuario: builder.mutation<DetalleUsuario, string>({
       query: (id) => ({ url: `/usuarios/${encodeURIComponent(id)}/baja`, method: "PUT" }),
       invalidatesTags: (_res, _err, id) => ["Usuario", { type: "Usuario", id }],
@@ -58,6 +66,7 @@ export const {
   useCrearUsuarioGubuyMutation,
   useListarEmpresasActivasQuery,
   useModificarUsuarioMutation,
+  useAsignarRolMutation,
   useDarDeBajaUsuarioMutation,
   useDarDeAltaUsuarioMutation,
 } = usuariosApi;

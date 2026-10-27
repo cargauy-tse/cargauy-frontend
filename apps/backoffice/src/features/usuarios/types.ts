@@ -12,7 +12,8 @@ export type DetalleUsuario = {
   ci: string;
   nombre: string;
   apellido: string;
-  email: string;
+  email: string | null;
+  tieneContrasenia: boolean;
   fechaNacimiento: string;
   fechaBaja: string | null;
   roles?: string[];
@@ -42,6 +43,15 @@ export type CrearUsuarioGubuyArgs = {
   rol: RolGubuy;
   ci: string;
   empresaId?: string;
+};
+
+export type Rol = "ADMINISTRADOR" | "AUTORIDAD" | RolGubuy;
+
+export type AsignarRolArgs = {
+  id: string;
+  rol: Rol;
+  empresaId?: string;
+  contrasenia?: string;
 };
 
 export type EmpresaResumen = {
