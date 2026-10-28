@@ -1,10 +1,6 @@
-import { Title } from "@mantine/core";
-import { I18nText } from "../components/I18nText";
+import { InicioPublico } from "../components/publico/InicioPublico";
 
+/** Página de inicio: información pública agregada (no requiere sesión). */
 export default function Home() {
-  return (
-    <Title order={1}>
-      <I18nText k="layout.pages.home.title" />
-    </Title>
-  );
+  return <InicioPublico />;
 }
