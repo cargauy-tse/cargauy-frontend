@@ -30,6 +30,28 @@ export const infracciones = {
       error: "No se pudo registrar la resolución. Intentá nuevamente.",
     },
   },
+  recurrentes: {
+    tableLabel: "Infracciones recurrentes",
+    empty: "No hay infracciones recurrentes.",
+    noResults: "No hay infracciones recurrentes que coincidan con los filtros.",
+    error: "No se pudieron cargar las infracciones recurrentes. Intentá nuevamente.",
+    columns: {
+      fecha: "Fecha de detección",
+      empresa: "Empresa",
+      tipo: "Tipo",
+      infracciones: "Infracciones detectadas",
+    },
+    verInfracciones: "Ver infracciones",
+    infraccion: "Infracción {numero}",
+    tipos: {
+      EXCESO_DE_CARGA_RECURRENTE: "Exceso de carga recurrente",
+      VEHICULO_SIN_HABILITACION_VIGENTE_RECURRENTE: "Vehículo sin habilitación vigente recurrente",
+      VIAJE_SIN_GUIA_RECURRENTE: "Viaje sin guía recurrente",
+      DESVIO_DE_RUTA_RECURRENTE: "Desvío de ruta recurrente",
+      EVENTO_NO_NOTIFICADO_RECURRENTE: "Evento no notificado recurrente",
+      SECUENCIA_DE_EVENTOS_IMPOSIBLE_RECURRENTE: "Secuencia de eventos imposible recurrente",
+    },
+  },
   unseen: "Infracción no vista",
   detalle: {
     back: "Volver al listado",

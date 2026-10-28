@@ -56,25 +56,35 @@ function formatearFecha(iso?: string | null) {
       });
 }
 
-export function DetalleEncargado({ id }: { id: string }) {
-  const { empresa } = useEmpresaActiva();
+type Props = {
+  id: string;
+  empresaId?: string;
+};
+
+export function DetalleEncargado({ id, empresaId }: Props) {
+  const comoFuncionario = empresaId !== undefined;
+  const { empresa } = useEmpresaActiva({ skip: comoFuncionario });
+  const idEmpresa = empresaId ?? empresa?.id;
   const {
     data: encargado,
     isLoading,
     isError,
     error,
   } = useObtenerEncargadoQuery(
-    { empresaId: empresa?.id ?? "", encargadoId: id },
-    { skip: !empresa },
+    { empresaId: idEmpresa ?? "", encargadoId: id },
+    { skip: !idEmpresa },
   );
   const noEncontrado = isError && "status" in error && error.status === 404;
 
   return (
     <Stack gap="md" mt="md">
-      <Link href="/encargados" className={classes.volver}>
+      <Link
+        href={comoFuncionario ? `/empresas/${encodeURIComponent(empresaId)}` : "/encargados"}
+        className={classes.volver}
+      >
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <IconArrowLeft size={18} />
-          {t("encargados.detail.back")}
+          {comoFuncionario ? t("encargados.detail.backToCompany") : t("encargados.detail.back")}
         </span>
       </Link>
 
@@ -86,7 +96,7 @@ export function DetalleEncargado({ id }: { id: string }) {
         </Alert>
       )}
 
-      {(isLoading || !empresa) && !isError && (
+      {(isLoading || !idEmpresa) && !isError && (
         <Skeleton height={240} radius="md" />
       )}
 

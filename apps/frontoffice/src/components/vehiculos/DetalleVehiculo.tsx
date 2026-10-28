@@ -115,7 +115,14 @@ function Archivo({
   );
 }
 
-export function DetalleVehiculo({ id }: { id: string }) {
+type Props = {
+  id: string;
+  /** Vista de solo lectura del funcionario: vuelve a esta empresa y no ofrece acciones. */
+  empresaId?: string;
+};
+
+export function DetalleVehiculo({ id, empresaId }: Props) {
+  const comoFuncionario = empresaId !== undefined;
   const {
     data: vehiculo,
     isLoading,
@@ -142,10 +149,13 @@ export function DetalleVehiculo({ id }: { id: string }) {
 
   return (
     <Stack gap="md" mt="md">
-      <Link href="/vehiculos" className={classes.volver}>
+      <Link
+        href={comoFuncionario ? `/empresas/${encodeURIComponent(empresaId)}` : "/vehiculos"}
+        className={classes.volver}
+      >
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <IconArrowLeft size={18} />
-          {t("vehiculos.detail.back")}
+          {comoFuncionario ? t("vehiculos.detail.backToCompany") : t("vehiculos.detail.back")}
         </span>
       </Link>
 
@@ -174,53 +184,55 @@ export function DetalleVehiculo({ id }: { id: string }) {
                   {vehiculo.marca} {vehiculo.modelo}
                 </p>
               </div>
-              <Menu position="bottom-end" width={200} withinPortal>
-                <Menu.Target>
-                  <ActionIcon
-                    variant="subtle"
-                    color="primary"
-                    size="lg"
-                    className={classes.menu}
-                    aria-label={t("vehiculos.detail.actionsMenu")}
-                  >
-                    <IconDotsVertical size={22} />
-                  </ActionIcon>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item
-                    component={Link}
-                    href={`/vehiculos/${encodeURIComponent(vehiculo.id)}/modificar`}
-                    leftSection={<IconPencil size={16} />}
-                  >
-                    {t("vehiculos.detail.modify")}
-                  </Menu.Item>
-                  <Menu.Item
-                    component={Link}
-                    href={`/vehiculos/${encodeURIComponent(vehiculo.id)}/itv`}
-                    leftSection={<IconUpload size={16} />}
-                  >
-                    {t("vehiculos.detail.uploadItv")}
-                  </Menu.Item>
-                  <Menu.Item
-                    component={Link}
-                    href={`/vehiculos/${encodeURIComponent(vehiculo.id)}/pnc`}
-                    leftSection={<IconUpload size={16} />}
-                  >
-                    {t("vehiculos.detail.uploadPnc")}
-                  </Menu.Item>
-                  <Menu.Divider />
-                  <Menu.Item
-                    c="red"
-                    leftSection={<IconTrash size={16} />}
-                    onClick={() => {
-                      setErrorEliminar(false);
-                      setConfirmando(true);
-                    }}
-                  >
-                    {t("vehiculos.detail.delete")}
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
+              {!comoFuncionario && (
+                <Menu position="bottom-end" width={200} withinPortal>
+                  <Menu.Target>
+                    <ActionIcon
+                      variant="subtle"
+                      color="primary"
+                      size="lg"
+                      className={classes.menu}
+                      aria-label={t("vehiculos.detail.actionsMenu")}
+                    >
+                      <IconDotsVertical size={22} />
+                    </ActionIcon>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item
+                      component={Link}
+                      href={`/vehiculos/${encodeURIComponent(vehiculo.id)}/modificar`}
+                      leftSection={<IconPencil size={16} />}
+                    >
+                      {t("vehiculos.detail.modify")}
+                    </Menu.Item>
+                    <Menu.Item
+                      component={Link}
+                      href={`/vehiculos/${encodeURIComponent(vehiculo.id)}/itv`}
+                      leftSection={<IconUpload size={16} />}
+                    >
+                      {t("vehiculos.detail.uploadItv")}
+                    </Menu.Item>
+                    <Menu.Item
+                      component={Link}
+                      href={`/vehiculos/${encodeURIComponent(vehiculo.id)}/pnc`}
+                      leftSection={<IconUpload size={16} />}
+                    >
+                      {t("vehiculos.detail.uploadPnc")}
+                    </Menu.Item>
+                    <Menu.Divider />
+                    <Menu.Item
+                      c="red"
+                      leftSection={<IconTrash size={16} />}
+                      onClick={() => {
+                        setErrorEliminar(false);
+                        setConfirmando(true);
+                      }}
+                    >
+                      {t("vehiculos.detail.delete")}
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              )}
             </header>
 
             <section
@@ -330,6 +342,7 @@ export function DetalleVehiculo({ id }: { id: string }) {
             </Title>
             <TablaGuiasAsignadas
               guias={vehiculo.guias}
+              rutaGuias={comoFuncionario ? "/funcionario/guias" : undefined}
               columnasEncabezados={{
                 rubro: t("vehiculos.detail.guideColumns.industry"),
                 tipoCarga: t("vehiculos.detail.guideColumns.cargoType"),

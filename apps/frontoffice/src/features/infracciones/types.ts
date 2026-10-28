@@ -10,6 +10,16 @@ export const TIPOS_INFRACCION = [
 ] as const;
 export type TipoInfraccion = (typeof TIPOS_INFRACCION)[number];
 
+export const TIPOS_INFRACCION_RECURRENTE = [
+  "EXCESO_DE_CARGA_RECURRENTE",
+  "VEHICULO_SIN_HABILITACION_VIGENTE_RECURRENTE",
+  "VIAJE_SIN_GUIA_RECURRENTE",
+  "DESVIO_DE_RUTA_RECURRENTE",
+  "EVENTO_NO_NOTIFICADO_RECURRENTE",
+  "SECUENCIA_DE_EVENTOS_IMPOSIBLE_RECURRENTE",
+] as const;
+export type TipoInfraccionRecurrente = (typeof TIPOS_INFRACCION_RECURRENTE)[number];
+
 /** Valores del enum EstadoInfraccion del backend. */
 export const ESTADOS_INFRACCION = ["NOTIFICADA", "EN_DESCARGO", "DESESTIMADA", "CONFIRMADA"] as const;
 export type EstadoInfraccion = (typeof ESTADOS_INFRACCION)[number];
@@ -35,6 +45,15 @@ export type DetalleInfraccion = ResumenInfraccion & {
   descargo: { descripcion: string; presentado: string } | null;
   resolucion: { decision: "CONFIRMAR" | "DESESTIMAR"; fundamento: string; resuelto: string } | null;
   puedePresentarDescargo: boolean;
+};
+
+export type ResumenInfraccionRecurrente = {
+  id: string;
+  tipo: TipoInfraccionRecurrente;
+  empresaId: string;
+  empresaNombre: string;
+  fecha: string;
+  infracciones: string[];
 };
 
 /** ResumenNotificacionDto (GET /notificaciones). */

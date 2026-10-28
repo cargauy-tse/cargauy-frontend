@@ -57,25 +57,36 @@ function formatearFecha(iso?: string | null) {
       });
 }
 
-export function DetalleChofer({ id }: { id: string }) {
-  const { empresa } = useEmpresaActiva();
+type Props = {
+  id: string;
+  /** Vista de solo lectura del funcionario: la empresa viene de la ruta, no de la activa. */
+  empresaId?: string;
+};
+
+export function DetalleChofer({ id, empresaId }: Props) {
+  const comoFuncionario = empresaId !== undefined;
+  const { empresa } = useEmpresaActiva({ skip: comoFuncionario });
+  const idEmpresa = empresaId ?? empresa?.id;
   const {
     data: chofer,
     isLoading,
     isError,
     error,
   } = useObtenerChoferQuery(
-    { empresaId: empresa?.id ?? "", choferId: id },
-    { skip: !empresa },
+    { empresaId: idEmpresa ?? "", choferId: id },
+    { skip: !idEmpresa },
   );
   const noEncontrado = isError && "status" in error && error.status === 404;
 
   return (
     <Stack gap="md" mt="md">
-      <Link href="/choferes" className={classes.volver}>
+      <Link
+        href={comoFuncionario ? `/empresas/${encodeURIComponent(empresaId)}` : "/choferes"}
+        className={classes.volver}
+      >
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <IconArrowLeft size={18} />
-          {t("choferes.detail.back")}
+          {comoFuncionario ? t("choferes.detail.backToCompany") : t("choferes.detail.back")}
         </span>
       </Link>
 
@@ -87,7 +98,7 @@ export function DetalleChofer({ id }: { id: string }) {
         </Alert>
       )}
 
-      {(isLoading || !empresa) && !isError && (
+      {(isLoading || !idEmpresa) && !isError && (
         <Skeleton height={240} radius="md" />
       )}
 
@@ -150,6 +161,7 @@ export function DetalleChofer({ id }: { id: string }) {
             </Title>
             <TablaGuiasAsignadas
               guias={chofer.guias}
+              rutaGuias={comoFuncionario ? "/funcionario/guias" : undefined}
               columnasEncabezados={{
                 rubro: t("choferes.detail.guideColumns.industry"),
                 tipoCarga: t("choferes.detail.guideColumns.cargoType"),

@@ -16,6 +16,7 @@ export const choferes = {
   },
   detail: {
     back: "Volver a choferes",
+    backToCompany: "Volver a la empresa",
     personalData: "Datos de usuario",
     ci: "Cédula de identidad",
     name: "Nombre",

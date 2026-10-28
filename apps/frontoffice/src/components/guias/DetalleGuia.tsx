@@ -301,7 +301,8 @@ function EventosDelViaje({ guia }: { guia: Guia }) {
 
 /**
  * Detalle de una guía, con sus eventos si el viaje ya empezó. El funcionario la
- * ve de solo lectura, con un acceso a la empresa dueña.
+ * ve de solo lectura, con un acceso a la empresa dueña; sus enlaces al vehículo
+ * y al chofer van a las vistas de la empresa.
  */
 export function DetalleGuia({
   id,
@@ -325,6 +326,9 @@ export function DetalleGuia({
   });
   const rutaListado = comoFuncionario ? "/funcionario/guias" : "/guias";
   const rutaModificar = `/guias/${encodeURIComponent(id)}/modificar`;
+  const rutaEmpresa = comoFuncionario && guia
+    ? `/empresas/${encodeURIComponent(guia.empresaId)}`
+    : "";
   const modificable = guia ? esModificable(guia) : false;
   const chofer = guia ? nombreChofer(guia) : null;
   const conEventos =
@@ -517,17 +521,13 @@ export function DetalleGuia({
                     <span className={classes.plate}>
                       {guia.vehiculoMatricula ?? "—"}
                     </span>
-                    {!comoFuncionario && (
-                      <>
-                        <br />
-                        <Link
-                          href={`/vehiculos/${encodeURIComponent(guia.vehiculoId)}`}
-                          className={classes.enlace}
-                        >
-                          {t("guias.detalle.viewVehicle")}
-                        </Link>
-                      </>
-                    )}
+                    <br />
+                    <Link
+                      href={`${rutaEmpresa}/vehiculos/${encodeURIComponent(guia.vehiculoId)}`}
+                      className={classes.enlace}
+                    >
+                      {t("guias.detalle.viewVehicle")}
+                    </Link>
                   </>
                 )}
               </Dato>
@@ -538,17 +538,13 @@ export function DetalleGuia({
                 {chofer && guia.choferId && (
                   <>
                     {chofer}
-                    {!comoFuncionario && (
-                      <>
-                        <br />
-                        <Link
-                          href={`/choferes/${encodeURIComponent(guia.choferId)}`}
-                          className={classes.enlace}
-                        >
-                          {t("guias.detalle.viewDriver")}
-                        </Link>
-                      </>
-                    )}
+                    <br />
+                    <Link
+                      href={`${rutaEmpresa}/choferes/${encodeURIComponent(guia.choferId)}`}
+                      className={classes.enlace}
+                    >
+                      {t("guias.detalle.viewDriver")}
+                    </Link>
                   </>
                 )}
               </Dato>
