@@ -36,13 +36,15 @@ const tipoCarga = (g: GuiaAsignada) => traducir(`guias.alta.tiposCarga.${g.tipoC
 type Props = {
   guias: GuiaAsignada[];
   columnasEncabezados: { rubro: string; tipoCarga: string; fecha: string; estado: string };
+  /** Ruta del detalle de las guías: la del funcionario es otra. */
+  rutaGuias?: string;
 };
 
 /**
  * Guías ya cargadas en el detalle de un vehículo o chofer: la página y la
  * búsqueda se resuelven acá, sin pedirle nada más al backend.
  */
-export function TablaGuiasAsignadas({ guias, columnasEncabezados: enc }: Props) {
+export function TablaGuiasAsignadas({ guias, columnasEncabezados: enc, rutaGuias = "/guias" }: Props) {
   const router = useRouter();
   const [pagina, setPagina] = useState(1);
   const [tamanio, setTamanio] = useState(TAMANIO_INICIAL);
@@ -57,7 +59,7 @@ export function TablaGuiasAsignadas({ guias, columnasEncabezados: enc }: Props) 
       encabezado: enc.fecha,
       render: (g) => (
         <Link
-          href={`/guias/${encodeURIComponent(g.id)}`}
+          href={`${rutaGuias}/${encodeURIComponent(g.id)}`}
           onClick={(e) => e.stopPropagation()}
           style={{ color: "inherit", textDecoration: "none" }}
         >
@@ -119,7 +121,7 @@ export function TablaGuiasAsignadas({ guias, columnasEncabezados: enc }: Props) 
         </>
       }
       filtrosActivos={estado !== null || filtroRubro !== null || filtroTipoCarga !== null}
-      onClickFila={(g) => router.push(`/guias/${encodeURIComponent(g.id)}`)}
+      onClickFila={(g) => router.push(`${rutaGuias}/${encodeURIComponent(g.id)}`)}
       textos={{
         vacio: t("guias.listado.table.empty"),
         sinResultados: t("guias.listado.table.noResults"),

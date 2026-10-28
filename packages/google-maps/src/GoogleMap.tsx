@@ -1,11 +1,7 @@
 "use client";
 
 import { Paper } from "@mantine/core";
-import {
-  InfoWindow,
-  Map,
-  type MapMouseEvent,
-} from "@vis.gl/react-google-maps";
+import { InfoWindow, Map, type MapMouseEvent } from "@vis.gl/react-google-maps";
 import type { ReactNode } from "react";
 import { EditableCircle, type MapCircle } from "./EditableCircle";
 import type { Location } from "./location";
@@ -21,6 +17,29 @@ const DEFAULT_CENTER = { lat: -34.86503, lng: -56.160509 };
 const DEFAULT_ZOOM = 13;
 /** Alto del pin de MapMarker: la ventana se abre sobre su punta. */
 const MARKER_HEIGHT = 36;
+/** Inclinación entre pines que caen en el mismo punto, y la máxima del abanico. */
+const TILT_STEP = 30;
+const MAX_TILT_SPREAD = 120;
+
+/**
+ * Inclinación de cada marcador: los que comparten ubicación se abren en abanico
+ * sobre la punta, así se ven todos sin perder el punto exacto.
+ */
+function markerTilts(markers: MapMarkerItem[]): ReadonlyMap<string, number> {
+  const groups = new globalThis.Map<string, MapMarkerItem[]>();
+  for (const marker of markers) {
+    const key = `${marker.location.latitude},${marker.location.longitude}`;
+    groups.set(key, [...(groups.get(key) ?? []), marker]);
+  }
+  const tilts = new globalThis.Map<string, number>();
+  for (const group of groups.values()) {
+    const step = Math.min(TILT_STEP, MAX_TILT_SPREAD / (group.length - 1 || 1));
+    group.forEach((marker, i) =>
+      tilts.set(marker.id, (i - (group.length - 1) / 2) * step),
+    );
+  }
+  return tilts;
+}
 
 /** Ventana de información sobre uno de los marcadores. */
 export interface MapInfoWindow {
@@ -64,6 +83,11 @@ export function GoogleMap({
   const infoWindowMarker = infoWindow
     ? markers.find((marker) => marker.id === infoWindow.markerId)
     : undefined;
+  const tilts = markerTilts(markers);
+  // la ventana se abre sobre la cabeza del pin, aunque esté inclinado
+  const infoWindowTilt =
+    ((infoWindowMarker ? (tilts.get(infoWindowMarker.id) ?? 0) : 0) * Math.PI) /
+    180;
 
   const handleMapClick = (event: MapMouseEvent) => {
     const latLng = event.detail.latLng;
@@ -94,6 +118,7 @@ export function GoogleMap({
           <MapMarker
             key={marker.id}
             {...marker}
+            tilt={tilts.get(marker.id)}
             onClick={onMarkerClick ? () => onMarkerClick(marker.id) : undefined}
             onDragEnd={
               onMarkerDragEnd
@@ -115,7 +140,10 @@ export function GoogleMap({
         {infoWindow && infoWindowMarker ? (
           <InfoWindow
             position={toLatLng(infoWindowMarker.location)}
-            pixelOffset={[0, -MARKER_HEIGHT]}
+            pixelOffset={[
+              MARKER_HEIGHT * Math.sin(infoWindowTilt),
+              -MARKER_HEIGHT * Math.cos(infoWindowTilt),
+            ]}
             headerContent={infoWindow.header}
             onCloseClick={infoWindow.onClose}
           >

@@ -1,7 +1,7 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQueryAutenticada } from "../../lib/api";
 import type { Pagina } from "../vehiculos/types";
-import type { DetalleInfraccion, ResumenInfraccion, ResumenNotificacion } from "./types";
+import type { DetalleInfraccion, ResumenInfraccion, ResumenInfraccionRecurrente, ResumenNotificacion } from "./types";
 
 const TAMANIO_PAGINA = 100;
 
@@ -48,6 +48,26 @@ export const infraccionesApi = createApi({
           });
           if (error) return { error };
           const pagina = data as Pagina<ResumenInfraccion>;
+          todas.push(...pagina.contenido);
+          totalPaginas = pagina.totalPaginas;
+          page++;
+        }
+        return { data: todas };
+      },
+      providesTags: ["Infraccion"],
+    }),
+    listarRecurrentes: build.query<ResumenInfraccionRecurrente[], void>({
+      queryFn: async (_arg, _api, _extra, baseQuery) => {
+        const todas: ResumenInfraccionRecurrente[] = [];
+        let page = 1;
+        let totalPaginas = 1;
+        while (page <= totalPaginas) {
+          const { data, error } = await baseQuery({
+            url: "/infracciones-recurrentes",
+            params: { page, size: TAMANIO_PAGINA },
+          });
+          if (error) return { error };
+          const pagina = data as Pagina<ResumenInfraccionRecurrente>;
           todas.push(...pagina.contenido);
           totalPaginas = pagina.totalPaginas;
           page++;
@@ -110,6 +130,7 @@ export const infraccionesApi = createApi({
 export const {
   useListarInfraccionesQuery,
   useListarBandejaQuery,
+  useListarRecurrentesQuery,
   useObtenerInfraccionQuery,
   useResolverInfraccionMutation,
   useListarNotificacionesNoLeidasQuery,

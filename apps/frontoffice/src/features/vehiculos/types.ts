@@ -9,6 +9,8 @@ export type ResumenVehiculo = {
   /** kg */
   capacidad: number;
   empresaId: string;
+  vencimientoItv: string | null;
+  vencimientoPnc: string | null;
 };
 
 /** DetalleItvDto. */

@@ -6,9 +6,17 @@ export const vehiculos = {
     brand: "Marca",
     model: "Modelo",
     capacity: "Capacidad (kg)",
+    itv: "ITV",
+    pnc: "PNC",
+  },
+  validity: {
+    valid: "Vigente",
+    expired: "Vencido",
+    notLoaded: "Sin cargar",
   },
   detail: {
     back: "Volver al listado",
+    backToCompany: "Volver a la empresa",
     vehicleData: "Datos del vehículo",
     plate: "Matrícula",
     brand: "Marca",

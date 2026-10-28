@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useDebouncedValue } from "@mantine/hooks";
 import { TablaPaginada, type ColumnaTabla } from "@cargauy/tabla-paginada";
 import { useListarChoferesQuery } from "../../features/choferes/choferesApi";
@@ -8,12 +9,14 @@ import { useListarEncargadosQuery } from "../../features/empresas/empresasApi";
 import type { ResumenEncargado } from "../../features/empresas/types";
 import { useListarGuiasQuery } from "../../features/guias/guiasApi";
 import type { EstadoGuia } from "../../features/guias/types";
+import type { ResumenVehiculo } from "../../features/vehiculos/types";
 import { useListarVehiculosQuery } from "../../features/vehiculos/vehiculosApi";
 import { t } from "../../i18n";
 import { columnas as columnasChoferes } from "../choferes/GestionChoferes";
 import { FiltroEstadoGuia } from "../guias/FiltroEstadoGuia";
 import { columnas as columnasGuias } from "../guias/GestionGuias";
-import { columnas as columnasVehiculos } from "../vehiculos/GestionVehiculos";
+import { columnas as columnasVehiculosBase } from "../vehiculos/GestionVehiculos";
+import { VigenciaBadge } from "../vehiculos/VigenciaBadge";
 
 const TAMANIO_INICIAL = 10;
 
@@ -42,6 +45,9 @@ function useConsultaPaginada() {
 
 type Props = { empresaId: string };
 
+const rutaDetalle = (empresaId: string, recurso: string, id: string) =>
+  `/empresas/${encodeURIComponent(empresaId)}/${recurso}/${encodeURIComponent(id)}`;
+
 const columnasEncargados: ColumnaTabla<ResumenEncargado>[] = [
   { clave: "ci", encabezado: t("choferes.columns.ci"), render: (e) => e.ci },
   { clave: "nombre", encabezado: t("choferes.columns.firstName"), render: (e) => e.nombre },
@@ -49,6 +55,7 @@ const columnasEncargados: ColumnaTabla<ResumenEncargado>[] = [
 ];
 
 export function TablaEncargadosEmpresa({ empresaId }: Props) {
+  const router = useRouter();
   const q = useConsultaPaginada();
   const { data, isFetching, isError } = useListarEncargadosQuery({
     empresaId,
@@ -63,6 +70,7 @@ export function TablaEncargadosEmpresa({ empresaId }: Props) {
       columnas={columnasEncargados}
       filas={data?.contenido ?? []}
       obtenerClave={(e) => e.id}
+      onClickFila={(e) => router.push(rutaDetalle(empresaId, "encargados", e.id))}
       pagina={q.pagina}
       tamanio={q.tamanio}
       totalElementos={data?.totalElementos ?? 0}
@@ -85,7 +93,22 @@ export function TablaEncargadosEmpresa({ empresaId }: Props) {
   );
 }
 
+const columnasVehiculos: ColumnaTabla<ResumenVehiculo>[] = [
+  ...columnasVehiculosBase,
+  {
+    clave: "itv",
+    encabezado: t("vehiculos.columns.itv"),
+    render: (v) => <VigenciaBadge vencimiento={v.vencimientoItv} />,
+  },
+  {
+    clave: "pnc",
+    encabezado: t("vehiculos.columns.pnc"),
+    render: (v) => <VigenciaBadge vencimiento={v.vencimientoPnc} />,
+  },
+];
+
 export function TablaVehiculosEmpresa({ empresaId }: Props) {
+  const router = useRouter();
   const q = useConsultaPaginada();
   const { data, isFetching, isError } = useListarVehiculosQuery({
     empresaId,
@@ -100,6 +123,7 @@ export function TablaVehiculosEmpresa({ empresaId }: Props) {
       columnas={columnasVehiculos}
       filas={data?.contenido ?? []}
       obtenerClave={(v) => v.id}
+      onClickFila={(v) => router.push(rutaDetalle(empresaId, "vehiculos", v.id))}
       pagina={q.pagina}
       tamanio={q.tamanio}
       totalElementos={data?.totalElementos ?? 0}
@@ -123,6 +147,7 @@ export function TablaVehiculosEmpresa({ empresaId }: Props) {
 }
 
 export function TablaChoferesEmpresa({ empresaId }: Props) {
+  const router = useRouter();
   const q = useConsultaPaginada();
   const { data, isFetching, isError } = useListarChoferesQuery({
     empresaId,
@@ -137,6 +162,7 @@ export function TablaChoferesEmpresa({ empresaId }: Props) {
       columnas={columnasChoferes}
       filas={data?.contenido ?? []}
       obtenerClave={(c) => c.id}
+      onClickFila={(c) => router.push(rutaDetalle(empresaId, "choferes", c.id))}
       pagina={q.pagina}
       tamanio={q.tamanio}
       totalElementos={data?.totalElementos ?? 0}
@@ -160,6 +186,7 @@ export function TablaChoferesEmpresa({ empresaId }: Props) {
 }
 
 export function TablaGuiasEmpresa({ empresaId }: Props) {
+  const router = useRouter();
   const q = useConsultaPaginada();
   const [filtro, setFiltro] = useState<EstadoGuia | null>(null);
   const { data, isFetching, isError } = useListarGuiasQuery({
@@ -177,6 +204,7 @@ export function TablaGuiasEmpresa({ empresaId }: Props) {
       columnas={columnasGuias}
       filas={data?.contenido ?? []}
       obtenerClave={(g) => g.id}
+      onClickFila={(g) => router.push(`/funcionario/guias/${encodeURIComponent(g.id)}`)}
       pagina={q.pagina}
       tamanio={q.tamanio}
       totalElementos={data?.totalElementos ?? 0}
