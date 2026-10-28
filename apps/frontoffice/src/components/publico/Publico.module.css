@@ -1,0 +1,316 @@
+/* ---------- Portada ---------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 2.5rem 2rem;
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-white);
+  background:
+    radial-gradient(circle at 85% 20%, rgba(0, 153, 255, 0.35), transparent 45%),
+    linear-gradient(135deg, var(--mantine-color-primary-7), var(--mantine-color-primary-9));
+}
+
+/* Trazo de ruta: una línea punteada que cruza la portada */
+.hero::after {
+  content: "";
+  position: absolute;
+  right: -4rem;
+  bottom: -6rem;
+  width: 26rem;
+  height: 14rem;
+  border: 2px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--mantine-color-secondary-2);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.heroTitle {
+  max-width: 38rem;
+  color: var(--mantine-color-white);
+  line-height: 1.15;
+}
+
+.heroText {
+  max-width: 40rem;
+  margin: 0.75rem 0 1.5rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.periodo {
+  color: var(--mantine-color-gray-7);
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* ---------- Indicadores ---------- */
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indicador {
+  padding: 1rem 1.25rem;
+  background-color: var(--mantine-color-white);
+  border: 1px solid var(--mantine-color-gray-2);
+  border-radius: var(--mantine-radius-md);
+  box-shadow: 0 1px 3px rgba(22, 39, 85, 0.06);
+}
+
+.indicadorIcono {
+  color: var(--mantine-color-primary-6);
+}
+
+.indicadorEtiqueta {
+  margin-top: 0.5rem;
+  color: var(--mantine-color-gray-7);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.indicadorValor {
+  margin-top: 0.15rem;
+  color: var(--mantine-color-primary-8);
+  font-family: var(--font-sora), sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicadorPista {
+  color: var(--mantine-color-gray-6);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* ---------- Tarjetas de secciones ---------- */
+
+.secciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ancha {
+  grid-column: 1 / -1;
+}
+
+.card {
+  min-width: 0;
+  padding: 1.25rem 1.5rem 1.5rem;
+  background-color: var(--mantine-color-white);
+  border: 1px solid var(--mantine-color-gray-2);
+  border-top: 3px solid var(--mantine-color-primary-6);
+  border-radius: var(--mantine-radius-md);
+  box-shadow: 0 1px 3px rgba(22, 39, 85, 0.08), 0 8px 24px rgba(22, 39, 85, 0.04);
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--mantine-color-primary-8);
+  font-family: var(--font-sora), sans-serif;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+}
+
+.cardHint {
+  margin: 0.15rem 0 1rem;
+  color: var(--mantine-color-gray-7);
+  font-size: var(--mantine-font-size-sm);
+}
+
+@media (max-width: 62em) {
+  .secciones {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Barras horizontales ---------- */
+
+.barras {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barraFila {
+  display: grid;
+  grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.barraEtiqueta {
+  color: var(--mantine-color-black);
+  font-size: var(--mantine-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.barraPista {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.barra {
+  flex: none;
+  height: 0.75rem;
+  min-width: 2px;
+  background-color: var(--mantine-color-primary-6);
+  /* el extremo de datos redondeado; el lado del eje queda recto */
+  border-radius: 0 4px 4px 0;
+  transition: background-color 120ms ease;
+}
+
+.barraFila:hover .barra,
+.barraFila:focus-visible .barra {
+  background-color: var(--mantine-color-primary-8);
+}
+
+.barraFila:focus-visible {
+  outline: 2px solid var(--mantine-color-secondary-6);
+  outline-offset: 2px;
+}
+
+.barraValor {
+  flex: none;
+  color: var(--mantine-color-black);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Columnas por mes ---------- */
+
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  height: 13rem;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  list-style: none;
+  border-bottom: 1px solid var(--mantine-color-gray-3);
+  background-image: linear-gradient(
+    to top,
+    var(--mantine-color-gray-1) 1px,
+    transparent 1px
+  );
+  background-size: 100% 25%;
+}
+
+.columna {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+  padding: 0 2px;
+  border-radius: var(--mantine-radius-sm) var(--mantine-radius-sm) 0 0;
+}
+
+.columna:focus-visible {
+  outline: 2px solid var(--mantine-color-secondary-6);
+  outline-offset: 2px;
+}
+
+.columnaValor {
+  margin-bottom: 0.2rem;
+  color: var(--mantine-color-gray-8);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.columnaBarra {
+  width: 100%;
+  max-width: 2.25rem;
+  min-height: 2px;
+  background-color: var(--mantine-color-primary-6);
+  border-radius: 4px 4px 0 0;
+  transition: background-color 120ms ease;
+}
+
+.columna:hover .columnaBarra,
+.columna:focus-visible .columnaBarra {
+  background-color: var(--mantine-color-primary-8);
+}
+
+.meses {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 0.35rem;
+  color: var(--mantine-color-gray-7);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+@media (max-width: 36em) {
+  .indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .indicador {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .indicadorValor {
+    font-size: 1.35rem;
+  }
+
+  .card {
+    padding: 1rem 1rem 1.25rem;
+  }
+
+  /* la etiqueta arriba y la barra debajo, con todo el ancho */
+  .barraFila {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
+  .columnaValor {
+    display: none;
+  }
+
+  .meses span:nth-child(even) {
+    visibility: hidden;
+  }
+
+  .hero {
+    padding: 2rem 1.25rem;
+  }
+}
+
+/* ---------- Tabla de rubros ---------- */
+
+.tabla td,
+.tabla th {
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla tfoot td {
+  font-weight: 700;
+  border-top: 2px solid var(--mantine-color-gray-3);
+}

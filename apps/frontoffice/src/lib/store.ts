@@ -10,6 +10,7 @@ import { empresasApi } from "../features/empresas/empresasApi";
 import { guiasApi } from "../features/guias/guiasApi";
 import { infraccionesApi } from "../features/infracciones/infraccionesApi";
 import { perfilApi } from "../features/perfil/perfilApi";
+import { publicoApi } from "../features/publico/publicoApi";
 import { vehiculosApi } from "../features/vehiculos/vehiculosApi";
 
 // localStorage solo existe en el navegador; en el servidor se usa un storage vacío.
@@ -37,6 +38,7 @@ export const makeStore = () =>
       [choferesApi.reducerPath]: choferesApi.reducer,
       [encargadosApi.reducerPath]: encargadosApi.reducer,
       [perfilApi.reducerPath]: perfilApi.reducer,
+      [publicoApi.reducerPath]: publicoApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
@@ -50,6 +52,7 @@ export const makeStore = () =>
         choferesApi.middleware,
         encargadosApi.middleware,
         perfilApi.middleware,
+        publicoApi.middleware,
       ),
   });
 

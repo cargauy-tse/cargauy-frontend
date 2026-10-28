@@ -6,6 +6,7 @@ import { infracciones } from "./infracciones";
 import { layout } from "./layout";
 import { login } from "./login";
 import { perfil } from "./perfil";
+import { publico } from "./publico";
 import { vehiculos } from "./vehiculos";
 
 export const es = {
@@ -15,6 +16,7 @@ export const es = {
   layout,
   login,
   perfil,
+  publico,
   guias,
   infracciones,
   vehiculos,

@@ -1,0 +1,87 @@
+.resultado {
+  background-color: var(--mantine-color-white);
+  border: 1px solid var(--mantine-color-gray-2);
+  border-radius: var(--mantine-radius-md);
+  box-shadow: 0 1px 3px rgba(22, 39, 85, 0.08), 0 8px 24px rgba(22, 39, 85, 0.04);
+  overflow: hidden;
+  animation: aparecer 180ms ease-out;
+}
+
+.resultado[data-resultado="VIGENTE"] {
+  border-top: 3px solid var(--mantine-color-green-6);
+}
+
+.resultado[data-resultado="VENCIDO"] {
+  border-top: 3px solid var(--mantine-color-yellow-6);
+}
+
+.resultado[data-resultado="EMPRESA_DADA_DE_BAJA"] {
+  border-top: 3px solid var(--mantine-color-red-6);
+}
+
+.resultado[data-resultado="NO_ENCONTRADO"] {
+  border-top: 3px solid var(--mantine-color-gray-5);
+}
+
+.resultadoHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--mantine-color-gray-2);
+}
+
+.resultadoTitulo {
+  color: var(--mantine-color-primary-8);
+  line-height: 1.2;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem 2rem;
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+}
+
+.dato dt {
+  color: var(--mantine-color-gray-7);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.dato dd {
+  margin: 0.2rem 0 0;
+  color: var(--mantine-color-black);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.resultadoPie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background-color: var(--mantine-color-gray-0);
+  border-top: 1px solid var(--mantine-color-gray-2);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resultado {
+    animation: none;
+  }
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
