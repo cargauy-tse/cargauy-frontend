@@ -76,6 +76,8 @@ export interface GoogleMapProps {
   defaultZoom?: number;
   /** Encuadra la cámara para que se vean todos los marcadores. */
   fitMarkers?: boolean;
+  /** Abre en abanico los marcadores que comparten ubicación; si no, quedan apilados. */
+  spreadOverlapping?: boolean;
   onMapClick?: (location: Location) => void;
   onMarkerClick?: (markerId: string) => void;
   onMarkerDragEnd?: (markerId: string, location: Location) => void;
@@ -92,6 +94,7 @@ export function GoogleMap({
   defaultCenter,
   defaultZoom = DEFAULT_ZOOM,
   fitMarkers = false,
+  spreadOverlapping = true,
   onMapClick,
   onMarkerClick,
   onMarkerDragEnd,
@@ -101,7 +104,9 @@ export function GoogleMap({
   const infoWindowMarker = infoWindow
     ? markers.find((marker) => marker.id === infoWindow.markerId)
     : undefined;
-  const tilts = markerTilts(markers);
+  const tilts: ReadonlyMap<string, number> = spreadOverlapping
+    ? markerTilts(markers)
+    : new globalThis.Map();
   // la ventana se abre sobre la cabeza del pin, aunque esté inclinado
   const infoWindowTilt =
     ((infoWindowMarker ? (tilts.get(infoWindowMarker.id) ?? 0) : 0) * Math.PI) /

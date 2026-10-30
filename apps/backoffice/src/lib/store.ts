@@ -1,8 +1,10 @@
 import { configureStore } from "@reduxjs/toolkit";
+import { auditoriaApi } from "../features/auditoria/auditoriaApi";
 import { authApi } from "../features/auth/authApi";
 import { authReducer } from "../features/auth/authSlice";
 import { configuracionApi } from "../features/configuracion/configuracionApi";
 import { dashboardApi } from "../features/dashboard/dashboardApi";
+import { infraccionesApi } from "../features/infracciones/infraccionesApi";
 import { perfilApi } from "../features/perfil/perfilApi";
 import { usuariosApi } from "../features/usuarios/usuariosApi";
 
@@ -12,18 +14,22 @@ export const makeStore = () =>
     reducer: {
       auth: authReducer,
       [authApi.reducerPath]: authApi.reducer,
+      [auditoriaApi.reducerPath]: auditoriaApi.reducer,
       [configuracionApi.reducerPath]: configuracionApi.reducer,
       [usuariosApi.reducerPath]: usuariosApi.reducer,
       [perfilApi.reducerPath]: perfilApi.reducer,
       [dashboardApi.reducerPath]: dashboardApi.reducer,
+      [infraccionesApi.reducerPath]: infraccionesApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware().concat(
         authApi.middleware,
+        auditoriaApi.middleware,
         configuracionApi.middleware,
         usuariosApi.middleware,
         perfilApi.middleware,
         dashboardApi.middleware,
+        infraccionesApi.middleware,
       ),
   });
 

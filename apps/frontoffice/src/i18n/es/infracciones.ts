@@ -129,6 +129,7 @@ export const infracciones = {
     sinElementos: "Sin elementos",
     mapaTracking: "Los eventos se muestran en el siguiente mapa.",
     mapaTrackingLabel: "Mapa de los eventos de tracking",
+    mapaTrackingGrupo: "{desde} – {hasta} · {cantidad} eventos",
     viajeSinGuia: {
       resumen:
         "El {fecha} se detectó actividad del vehículo de matrícula {matricula}, que no tenía una guía para ese día. Se registraron {cantidad} eventos de tracking.",

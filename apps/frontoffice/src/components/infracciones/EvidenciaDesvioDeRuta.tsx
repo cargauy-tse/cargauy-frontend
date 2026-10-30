@@ -102,6 +102,8 @@ export function EvidenciaDesvioDeRuta({
                   : []
               }
               fitMarkers
+              // un pin por lugar alcanza: el abanico haría parecer que hay más posiciones
+              spreadOverlapping={false}
             />
           </div>
           <Group gap="lg" mt="xs">
