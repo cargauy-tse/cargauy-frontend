@@ -42,7 +42,7 @@ export const layout = {
     newDriver: { title: "Agregar chofer" },
     driverDetail: { title: "Detalle del chofer" },
     managers: { title: "Encargados" },
-    newManager: { title: "Invitar encargado" },
+    newManager: { title: "Agregar encargado" },
     managerDetail: { title: "Detalle del encargado" },
     infractions: { title: "Infracciones" },
     infractionDetail: { title: "Detalle de la infracción" },

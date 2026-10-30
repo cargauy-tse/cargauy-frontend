@@ -8,7 +8,6 @@ import {
   IconCalendar,
   IconDotsVertical,
   IconId,
-  IconKey,
   IconMail,
   IconPencil,
   IconShield,
@@ -160,11 +159,6 @@ export function DetalleUsuario({ id }: { id: string }) {
                     <BadgesRoles roles={usuario.roles} />
                   ) : t("usuarios.detail.noRoles")
                 }
-              />
-              <Dato
-                icono={<IconKey size={16} />}
-                etiqueta={t("usuarios.detail.access")}
-                valor={usuario.tieneContrasenia ? t("usuarios.detail.accessPassword") : t("usuarios.detail.accessGubuy")}
               />
               <Dato
                 icono={<IconCalendar size={16} />}

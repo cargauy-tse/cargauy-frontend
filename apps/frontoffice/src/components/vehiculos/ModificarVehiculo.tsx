@@ -86,19 +86,17 @@ export function ModificarVehiculo({ id }: { id: string }) {
     },
   });
 
-  const { setValues, resetDirty } = form;
+  const { initialize } = form;
   useEffect(() => {
     if (!vehiculo) return;
-    const valores = {
+    initialize({
       matricula: vehiculo.matricula,
       marca: vehiculo.marca,
       modelo: vehiculo.modelo,
       peso: String(vehiculo.peso),
       capacidad: String(vehiculo.capacidad),
-    };
-    setValues(valores);
-    resetDirty(valores);
-  }, [vehiculo, setValues, resetDirty]);
+    });
+  }, [vehiculo, initialize]);
 
   const errorApi = normalizarError(errorGuardado);
   const claveError = errorApi ? claveDeError(errorApi) : null;

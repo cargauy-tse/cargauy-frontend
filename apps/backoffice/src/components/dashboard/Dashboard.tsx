@@ -5,6 +5,7 @@ import {
   Alert,
   Box,
   Button,
+  ColorSwatch,
   Group,
   LoadingOverlay,
   Paper,
@@ -17,6 +18,7 @@ import {
   Title,
 } from "@mantine/core";
 import { BarChart, ChartTooltip } from "@mantine/charts";
+import { useMediaQuery } from "@mantine/hooks";
 import {
   IconAlertTriangle,
   IconBuildingWarehouse,
@@ -45,9 +47,7 @@ import { FiltrosDashboard } from "./FiltrosDashboard";
 import classes from "./Dashboard.module.css";
 
 // Paleta categórica validada (contraste y daltonismo) para los estados de las
-// infracciones, en este orden; una sola serie usa el primer color. La leyenda
-// de recharts ordena por nombre: las series van en ese mismo orden para que
-// coincida con el apilado.
+// infracciones, en este orden; una sola serie usa el primer color.
 const COLOR_SERIE = "#2a78d6";
 const COLORES_ESTADO = {
   confirmadas: "#2a78d6",
@@ -371,6 +371,7 @@ function GraficoRubros({ datos }: { datos: DatosDashboard }) {
 }
 
 function GraficoInfracciones({ datos }: { datos: DatosDashboard }) {
+  const angosto = useMediaQuery("(max-width: 36em)");
   const filas = [...datos.infraccionesPorTipo]
     .sort((a, b) => b.detectadas - a.detectadas)
     .map((i) => ({
@@ -379,6 +380,11 @@ function GraficoInfracciones({ datos }: { datos: DatosDashboard }) {
       enProceso: i.enProceso,
       desestimadas: i.desestimadas,
     }));
+  const series = [
+    { name: "confirmadas", label: t("dashboard.infractions.confirmed"), color: COLORES_ESTADO.confirmadas },
+    { name: "desestimadas", label: t("dashboard.infractions.dismissed"), color: COLORES_ESTADO.desestimadas },
+    { name: "enProceso", label: t("dashboard.infractions.inProgress"), color: COLORES_ESTADO.enProceso },
+  ];
   return (
     <Seccion titulo={t("dashboard.infractions.title")} subtitulo={t("dashboard.infractions.subtitle")}>
       <BarChart
@@ -387,13 +393,7 @@ function GraficoInfracciones({ datos }: { datos: DatosDashboard }) {
         dataKey="tipo"
         type="stacked"
         orientation="vertical"
-        withLegend
-        legendProps={{ verticalAlign: "bottom", height: 40 }}
-        series={[
-          { name: "confirmadas", label: t("dashboard.infractions.confirmed"), color: COLORES_ESTADO.confirmadas },
-          { name: "desestimadas", label: t("dashboard.infractions.dismissed"), color: COLORES_ESTADO.desestimadas },
-          { name: "enProceso", label: t("dashboard.infractions.inProgress"), color: COLORES_ESTADO.enProceso },
-        ]}
+        series={series}
         valueFormatter={formatearEntero}
         gridAxis="x"
         tickLine="none"
@@ -401,9 +401,17 @@ function GraficoInfracciones({ datos }: { datos: DatosDashboard }) {
         maxBarWidth={22}
         // separa los segmentos apilados con el color de la superficie
         barProps={{ stroke: "var(--mantine-color-body)", strokeWidth: 2 }}
-        yAxisProps={{ width: 190 }}
+        yAxisProps={{ width: angosto ? 120 : 190 }}
         xAxisProps={{ allowDecimals: false }}
       />
+      <Group justify="center" gap="md" mt="xs" wrap="wrap">
+        {series.map((s) => (
+          <Group key={s.name} gap={6} wrap="nowrap">
+            <ColorSwatch color={s.color} size={12} withShadow={false} />
+            <Text size="sm">{s.label}</Text>
+          </Group>
+        ))}
+      </Group>
       {datos.infracciones.soloConGuia && (
         <Group gap={6} mt="sm" wrap="nowrap" align="flex-start">
           <IconInfoCircle size={16} stroke={1.6} className={classes.notaIcono} />

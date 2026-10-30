@@ -15,8 +15,10 @@ import {
   Stack,
   Text,
   Title,
+  Tooltip,
 } from "@mantine/core";
 import {
+  IconAlertTriangle,
   IconArrowLeft,
   IconCalendar,
   IconDotsVertical,
@@ -33,9 +35,22 @@ import {
   useEliminarVehiculoMutation,
   useObtenerVehiculoQuery,
 } from "../../features/vehiculos/vehiculosApi";
-import { t } from "../../i18n";
+import { normalizarError, type ErrorNormalizado } from "../../lib/errores";
+import { t, type I18nKey } from "../../i18n";
+import { es } from "../../i18n/es";
 import { TablaGuiasAsignadas } from "../guias/TablaGuiasAsignadas";
 import classes from "./DetalleVehiculo.module.css";
+
+const EN_USO: I18nKey = "vehiculos.detail.deleteErrors.VEHICULO_EN_USO";
+
+function claveDeErrorEliminar(error: ErrorNormalizado): I18nKey {
+  if (error.estado === null) return "vehiculos.detail.deleteErrors.SIN_CONEXION";
+  const codigo = error.codigo?.toUpperCase();
+  if (codigo && codigo in es.vehiculos.detail.deleteErrors) {
+    return `vehiculos.detail.deleteErrors.${codigo}` as I18nKey;
+  }
+  return "vehiculos.detail.deleteError";
+}
 
 function IconMatricula({ size = 24 }: { size?: number }) {
   return (
@@ -133,19 +148,21 @@ export function DetalleVehiculo({ id, empresaId }: Props) {
   const [eliminarVehiculo, { isLoading: eliminando }] =
     useEliminarVehiculoMutation();
   const [confirmando, setConfirmando] = useState(false);
-  const [errorEliminar, setErrorEliminar] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState<I18nKey | null>(null);
 
   const confirmarEliminar = async () => {
-    setErrorEliminar(false);
+    setErrorEliminar(null);
     const res = await eliminarVehiculo(id);
     if ("error" in res) {
-      setErrorEliminar(true);
+      const errorApi = normalizarError(res.error);
+      setErrorEliminar(errorApi ? claveDeErrorEliminar(errorApi) : "vehiculos.detail.deleteError");
       return;
     }
     setConfirmando(false);
     router.push("/vehiculos");
   };
   const noEncontrado = isError && "status" in error && error.status === 404;
+  const tieneGuias = (vehiculo?.guias.length ?? 0) > 0;
 
   return (
     <Stack gap="md" mt="md">
@@ -220,16 +237,34 @@ export function DetalleVehiculo({ id, empresaId }: Props) {
                       {t("vehiculos.detail.uploadPnc")}
                     </Menu.Item>
                     <Menu.Divider />
-                    <Menu.Item
-                      c="red"
-                      leftSection={<IconTrash size={16} />}
-                      onClick={() => {
-                        setErrorEliminar(false);
-                        setConfirmando(true);
-                      }}
+                    {/* con guías el backend rechaza la baja (VEHICULO_EN_USO):
+                        se avisa antes. Las infracciones sin guía no llegan
+                        al detalle, esas las sigue avisando el modal. El div
+                        es porque un botón deshabilitado no dispara los
+                        eventos del mouse que abren el tooltip */}
+                    <Tooltip
+                      label={t("vehiculos.detail.deleteDisabled")}
+                      disabled={!tieneGuias}
+                      events={{ hover: true, focus: false, touch: true }}
+                      multiline
+                      w={220}
+                      position="bottom"
+                      withArrow
                     >
-                      {t("vehiculos.detail.delete")}
-                    </Menu.Item>
+                      <div>
+                        <Menu.Item
+                          c={tieneGuias ? undefined : "red"}
+                          leftSection={<IconTrash size={16} />}
+                          disabled={tieneGuias}
+                          onClick={() => {
+                            setErrorEliminar(null);
+                            setConfirmando(true);
+                          }}
+                        >
+                          {t("vehiculos.detail.delete")}
+                        </Menu.Item>
+                      </div>
+                    </Tooltip>
                   </Menu.Dropdown>
                 </Menu>
               )}
@@ -363,8 +398,14 @@ export function DetalleVehiculo({ id, empresaId }: Props) {
         <Stack gap="md">
           <Text size="sm">{t("vehiculos.detail.deleteBody")}</Text>
           {errorEliminar && (
-            <Alert color="red" variant="light" radius="md" role="alert">
-              {t("vehiculos.detail.deleteError")}
+            <Alert
+              color={errorEliminar === EN_USO ? "yellow" : "red"}
+              variant="light"
+              radius="md"
+              role="alert"
+              icon={errorEliminar === EN_USO ? <IconAlertTriangle /> : undefined}
+            >
+              {t(errorEliminar)}
             </Alert>
           )}
           <Group justify="flex-end" gap="sm">
