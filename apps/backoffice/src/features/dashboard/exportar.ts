@@ -124,12 +124,7 @@ export async function exportarPdf(dashboard: Dashboard) {
     startY: siguiente(),
     head: [[t("dashboard.pdf.indicator"), t("dashboard.pdf.value")]],
     body: [
-      [
-        t("dashboard.kpi.companies"),
-        `${formatearEntero(empresas.habilitados)} ${t("dashboard.kpi.companiesDetail", {
-          total: formatearEntero(empresas.registrados),
-        })}`,
-      ],
+      [t("dashboard.kpi.companies"), formatearEntero(empresas)],
       [
         t("dashboard.kpi.vehicles"),
         `${formatearEntero(vehiculos.habilitados)} ${t("dashboard.kpi.vehiclesDetail", {

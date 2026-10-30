@@ -19,7 +19,6 @@ export const publico = {
       viajes: "Viajes finalizados",
       viajesHint: "Últimos 12 meses",
       carga: "Carga transportada",
-      permisos: "Empresas con permiso vigente",
     },
     secciones: {
       rubros: "Empresas por rubro",
@@ -28,8 +27,6 @@ export const publico = {
       mesesHint: "Cantidad de viajes de los últimos 12 meses.",
       tiposCarga: "Viajes por tipo de carga",
       tiposCargaHint: "Viajes finalizados de los últimos 12 meses.",
-      permisos: "Estado de los permisos",
-      permisosHint: "Empresas activas según el permiso que cargaron.",
       infracciones: "Infracciones confirmadas",
       infraccionesHint: "Por tipo, en los últimos 12 meses.",
     },
@@ -44,15 +41,9 @@ export const publico = {
       toneladas: "{valor} t",
       viajes: "{valor} viajes",
       unViaje: "1 viaje",
-      empresas: "{valor} empresas",
       infracciones: "{valor} infracciones",
       unaInfraccion: "1 infracción",
       carga: "{valor} t de carga",
-    },
-    permisos: {
-      VIGENTE: "Vigente",
-      VENCIDO: "Vencido",
-      SIN_PERMISO: "Sin permiso cargado",
     },
     infracciones: {
       EXCESO_DE_CARGA_EXPLICITO: "Exceso de carga (pesaje)",
@@ -84,15 +75,15 @@ export const publico = {
     resultados: {
       VIGENTE: {
         title: "Permiso vigente",
-        body: "El permiso es auténtico y la empresa está habilitada hasta el {fecha} inclusive.",
+        body: "El permiso es auténtico y está vigente hasta el {fecha} inclusive.",
       },
       VENCIDO: {
         title: "Permiso vencido",
-        body: "El permiso es auténtico, pero venció el {fecha}. La empresa no está habilitada hasta que cargue uno nuevo.",
+        body: "El permiso es auténtico, pero venció el {fecha}.",
       },
       EMPRESA_DADA_DE_BAJA: {
         title: "Empresa dada de baja",
-        body: "El permiso es auténtico, pero la empresa fue dada de baja en carga.uy: no está habilitada para operar.",
+        body: "El permiso es auténtico, pero la empresa fue dada de baja en carga.uy.",
       },
       NO_ENCONTRADO: {
         title: "No encontramos ese permiso",
