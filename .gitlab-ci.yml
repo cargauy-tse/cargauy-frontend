@@ -1,0 +1,63 @@
+# Pipeline del monorepo: lint, chequeo de tipos y build de frontoffice y backoffice.
+
+workflow:
+  rules:
+    # Corre en merge requests y en main, sin duplicar pipelines cuando la rama tiene una MR abierta.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages:
+  - check
+  - build
+
+default:
+  image: node:24-alpine
+  interruptible: true
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+    policy: pull-push
+  before_script:
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+
+.por-app:
+  parallel:
+    matrix:
+      - APP: [frontoffice, backoffice]
+
+lint:
+  stage: check
+  extends: .por-app
+  script:
+    - npm run lint -w $APP
+
+typecheck:
+  stage: check
+  extends: .por-app
+  script:
+    - cd apps/$APP
+    # next-env.d.ts y los tipos de rutas no se versionan; los genera Next.
+    - npx next typegen
+    - npx tsc --noEmit
+
+build:
+  stage: build
+  extends: .por-app
+  variables:
+    NEXT_TELEMETRY_DISABLED: "1"
+  cache:
+    - key:
+        files:
+          - package-lock.json
+      paths:
+        - .npm/
+    - key: next-$APP-$CI_COMMIT_REF_SLUG
+      paths:
+        - apps/$APP/.next/cache/
+  script:
+    - npm run build -w $APP
