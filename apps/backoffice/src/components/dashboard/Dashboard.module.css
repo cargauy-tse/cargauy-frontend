@@ -8,6 +8,23 @@
   max-width: 300px;
 }
 
+@media (max-width: $mantine-breakpoint-xs) {
+  .calendarioPeriodo {
+    flex-direction: column;
+  }
+
+  .atajosPeriodo.atajosPeriodo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--mantine-color-gray-2);
+    padding-inline-end: 0;
+    margin-inline-end: 0;
+    padding-bottom: 0.5em;
+    margin-bottom: 0.5em;
+  }
+}
+
 .campoTipo {
   flex: 1 1 220px;
   min-width: 200px;

@@ -52,6 +52,14 @@ export const vehiculos = {
     deleteCancel: "Cancelar",
     deleteConfirm: "Eliminar",
     deleteError: "No se pudo eliminar el vehículo. Intentá nuevamente.",
+    deleteDisabled: "No se puede eliminar porque tiene guías asociadas.",
+    deleteErrors: {
+      VEHICULO_EN_USO:
+        "No se puede eliminar el vehículo porque tiene guías o infracciones asociadas.",
+      VEHICULO_NO_ENCONTRADO: "El vehículo no existe.",
+      OPERACION_NO_PERMITIDA: "No tenés permisos para eliminar este vehículo.",
+      SIN_CONEXION: "No pudimos conectar con el servidor. Revisá tu conexión e intentá nuevamente.",
+    },
   },
   upload: {
     itvTitle: "Subir ITV",

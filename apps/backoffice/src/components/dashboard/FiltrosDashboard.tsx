@@ -92,6 +92,7 @@ export function FiltrosDashboard({ filtros, onChange }: Props) {
           allowSingleDateInRange
           clearable
           className={classes.campoPeriodo}
+          classNames={{ datePickerRoot: classes.calendarioPeriodo, presetsList: classes.atajosPeriodo }}
         />
         <MultiSelect
           label={t("dashboard.filters.cargoType")}
@@ -115,11 +116,13 @@ export function FiltrosDashboard({ filtros, onChange }: Props) {
           return (
             <Input.Wrapper
               key={extremo}
+              id={`filtro-zona-${extremo}`}
               label={t(extremo === "origen" ? "dashboard.filters.origin" : "dashboard.filters.destination")}
               className={classes.campoZona}
             >
               <Group gap={4} wrap="nowrap">
                 <Button
+                  id={`filtro-zona-${extremo}`}
                   variant="default"
                   fullWidth
                   justify="flex-start"

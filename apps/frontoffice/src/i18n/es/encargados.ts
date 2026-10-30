@@ -1,6 +1,6 @@
 export const encargados = {
   tableLabel: "Listado de encargados",
-  newManager: "Invitar encargado",
+  newManager: "Agregar encargado",
   columns: {
     ci: "Cédula",
     firstName: "Nombre",
@@ -33,7 +33,7 @@ export const encargados = {
     section: "Datos del encargado",
     ci: "Cédula de identidad",
     cancel: "Cancelar",
-    save: "Invitar encargado",
+    save: "Agregar encargado",
     required: "Ingresá la cédula del encargado.",
     ciInvalid: "La cédula debe tener entre 6 y 8 dígitos.",
     noCompany: "Seleccioná una empresa para invitar encargados.",

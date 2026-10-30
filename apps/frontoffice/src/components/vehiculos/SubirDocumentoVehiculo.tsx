@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type DragEvent } from "react";
+import { useId, useRef, useState, type DragEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -52,6 +52,7 @@ const esPdf = (f: File) => f.type === "application/pdf" || f.name.toLowerCase().
 
 export function Dropzone({ onArchivo, error }: { onArchivo: (f: File) => void; error?: string }) {
   const input = useRef<HTMLInputElement>(null);
+  const idInput = useId();
   const [encima, setEncima] = useState(false);
   const [rechazado, setRechazado] = useState(false);
 
@@ -68,7 +69,7 @@ export function Dropzone({ onArchivo, error }: { onArchivo: (f: File) => void; e
   const mensaje = rechazado ? t("vehiculos.upload.notPdf") : error;
 
   return (
-    <Input.Wrapper label={t("vehiculos.upload.file")} withAsterisk error={mensaje}>
+    <Input.Wrapper id={idInput} label={t("vehiculos.upload.file")} withAsterisk error={mensaje}>
       <div
         className={classes.dropzone}
         role="button"
@@ -94,6 +95,7 @@ export function Dropzone({ onArchivo, error }: { onArchivo: (f: File) => void; e
         <Text size="sm">{t("vehiculos.upload.dropOr")}</Text>
         <input
           ref={input}
+          id={idInput}
           type="file"
           accept="application/pdf"
           hidden
@@ -109,7 +111,7 @@ export function Dropzone({ onArchivo, error }: { onArchivo: (f: File) => void; e
 
 export function ArchivoCargado({ nombre, url, onQuitar }: { nombre: string; url?: string | null; onQuitar: () => void }) {
   return (
-    <Input.Wrapper label={t("vehiculos.upload.file")}>
+    <Input.Wrapper label={t("vehiculos.upload.file")} labelElement="div">
       <div className={classes.archivo}>
         <IconFile size={20} />
         <span className={classes.archivoNombre}>

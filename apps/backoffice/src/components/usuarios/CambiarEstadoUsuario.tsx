@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Skeleton, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { IconAlertTriangle, IconArrowLeft, IconInfoCircle, IconUserCheck, IconUserOff, IconX } from "@tabler/icons-react";
+import { IconAlertTriangle, IconInfoCircle, IconUserCheck, IconUserOff, IconX } from "@tabler/icons-react";
 import {
   useDarDeAltaUsuarioMutation,
   useDarDeBajaUsuarioMutation,
@@ -40,94 +40,96 @@ export function CambiarEstadoUsuario({ id }: { id: string }) {
   });
 
   return (
-    <Stack gap="md" mt="md">
-      <Link href={rutaDetalle} className={classes.volver}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <IconArrowLeft size={18} />
-          {t("usuarios.status.cancel")}
-        </span>
-      </Link>
+    <>
+      <Title order={1}>
+        {!usuario
+          ? t("usuarios.status.title")
+          : deBaja
+            ? t("usuarios.status.activateTitle")
+            : t("usuarios.status.deactivateTitle")}
+      </Title>
 
-      {isError && (
-        <Alert color="red" variant="light" radius="md" role="alert">
-          {noEncontrado ? t("usuarios.detail.notFound") : t("usuarios.detail.error")}
-        </Alert>
-      )}
+      <Stack gap="md" mt="md">
+        {usuario && (
+          <Text c="dimmed">
+            {t(deBaja ? "usuarios.status.activateSubtitle" : "usuarios.status.deactivateSubtitle", {
+              nombre: `${usuario.nombre} ${usuario.apellido}`,
+            })}
+          </Text>
+        )}
 
-      {isLoading && <Skeleton height={380} radius="md" />}
+        {isError && (
+          <Alert color="red" variant="light" radius="md" role="alert">
+            {noEncontrado ? t("usuarios.detail.notFound") : t("usuarios.detail.error")}
+          </Alert>
+        )}
 
-      {usuario && (
-        <form
-          className={classes.card}
-          noValidate
-          onSubmit={form.onSubmit(async () => {
-            const res = await (deBaja ? darDeAlta(id) : darDeBaja(id));
-            if (!("error" in res)) router.push(rutaDetalle);
-          })}
-        >
-          <header className={classes.header}>
-            <Title order={1} size="h2" className={classes.titulo}>
-              {deBaja ? t("usuarios.status.activateTitle") : t("usuarios.status.deactivateTitle")}
-            </Title>
-            <p className={classes.subtitulo}>
-              {usuario.nombre} {usuario.apellido} · {t("usuarios.detail.ci")} {usuario.ci}
-            </p>
-          </header>
+        {isLoading && <Skeleton height={320} radius="md" />}
 
-          <section className={classes.section} aria-labelledby="confirmar-estado">
-            <h2 id="confirmar-estado" className={classes.sectionTitle}>
-              {t("usuarios.status.confirmSection")}
-            </h2>
-            <Stack gap="lg">
-              {errorGuardado && (
-                <Alert color="red" title={t("usuarios.status.errorTitle")} role="alert">
-                  {mensajeDeError(errorGuardado)}
+        {usuario && (
+          <form
+            className={classes.card}
+            noValidate
+            onSubmit={form.onSubmit(async () => {
+              const res = await (deBaja ? darDeAlta(id) : darDeBaja(id));
+              if (!("error" in res)) router.push(rutaDetalle);
+            })}
+          >
+            <section className={classes.section} aria-labelledby="confirmar-estado">
+              <h2 id="confirmar-estado" className={classes.sectionTitle}>
+                {t("usuarios.status.confirmSection")}
+              </h2>
+              <Stack gap="lg">
+                {errorGuardado && (
+                  <Alert color="red" title={t("usuarios.status.errorTitle")} role="alert">
+                    {mensajeDeError(errorGuardado)}
+                  </Alert>
+                )}
+
+                <Alert
+                  color="yellow"
+                  variant="light"
+                  radius="md"
+                  className={classes.aviso}
+                  icon={deBaja ? <IconInfoCircle size={20} /> : <IconAlertTriangle size={20} />}
+                  title={t("usuarios.status.noticeTitle")}
+                >
+                  {deBaja ? t("usuarios.status.activateNotice") : t("usuarios.status.deactivateNotice")}
                 </Alert>
-              )}
 
-              <Alert
-                color="yellow"
-                variant="light"
-                radius="md"
-                className={classes.aviso}
-                icon={deBaja ? <IconInfoCircle size={20} /> : <IconAlertTriangle size={20} />}
-                title={t("usuarios.status.noticeTitle")}
+                <div>
+                  <Text size="sm" mb="xs">
+                    {t("usuarios.status.typeWordPrefix")} <span className={classes.palabra}>{palabra}</span>{" "}
+                    {t("usuarios.status.typeWordSuffix")}
+                  </Text>
+                  <TextInput
+                    aria-label={t("usuarios.status.wordLabel")}
+                    placeholder={palabra}
+                    withAsterisk
+                    autoComplete="off"
+                    maw={320}
+                    {...form.getInputProps("confirmacion")}
+                  />
+                </div>
+              </Stack>
+            </section>
+
+            <footer className={classes.footer}>
+              <Button component={Link} href={rutaDetalle} variant="default" leftSection={<IconX size={16} />}>
+                {t("usuarios.status.cancel")}
+              </Button>
+              <Button
+                type="submit"
+                color={deBaja ? undefined : "red"}
+                loading={dandoDeBaja || dandoDeAlta}
+                leftSection={deBaja ? <IconUserCheck size={16} /> : <IconUserOff size={16} />}
               >
-                {deBaja ? t("usuarios.status.activateNotice") : t("usuarios.status.deactivateNotice")}
-              </Alert>
-
-              <div>
-                <Text size="sm" mb="xs">
-                  {t("usuarios.status.typeWordPrefix")} <span className={classes.palabra}>{palabra}</span>{" "}
-                  {t("usuarios.status.typeWordSuffix")}
-                </Text>
-                <TextInput
-                  aria-label={t("usuarios.status.wordLabel")}
-                  placeholder={palabra}
-                  withAsterisk
-                  autoComplete="off"
-                  maw={320}
-                  {...form.getInputProps("confirmacion")}
-                />
-              </div>
-            </Stack>
-          </section>
-
-          <footer className={classes.footer}>
-            <Button component={Link} href={rutaDetalle} variant="default" leftSection={<IconX size={16} />}>
-              {t("usuarios.status.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              color="red"
-              loading={dandoDeBaja || dandoDeAlta}
-              leftSection={deBaja ? <IconUserCheck size={16} /> : <IconUserOff size={16} />}
-            >
-              {t("usuarios.status.confirm")}
-            </Button>
-          </footer>
-        </form>
-      )}
-    </Stack>
+                {deBaja ? t("usuarios.status.activateConfirm") : t("usuarios.status.deactivateConfirm")}
+              </Button>
+            </footer>
+          </form>
+        )}
+      </Stack>
+    </>
   );
 }
