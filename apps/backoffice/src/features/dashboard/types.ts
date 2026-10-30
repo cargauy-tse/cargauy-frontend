@@ -67,7 +67,8 @@ export type Dashboard = {
   };
   generado: string;
   fechaHabilitacion: string;
-  empresas: Habilitacion;
+  /** Empresas registradas, sin las dadas de baja. */
+  empresas: number;
   vehiculos: Habilitacion;
   granularidad: Granularidad;
   viajesPorPeriodo: ViajesPeriodo[];

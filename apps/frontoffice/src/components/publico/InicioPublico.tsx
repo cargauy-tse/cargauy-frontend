@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Alert, Button, Group, Skeleton, Stack, Table, Text, Title } from "@mantine/core";
 import {
   IconBuildingWarehouse,
-  IconCertificate,
   IconContainer,
   IconPackage,
   IconRoute,
@@ -33,8 +32,6 @@ import classes from "./Publico.module.css";
 const cantidad = (c?: CeldaEstadistica) => (!c || c.suprimida ? null : c.cantidad);
 const valor = (c?: CeldaEstadistica) => (!c || c.suprimida ? null : c.valor);
 const empresas = (c?: CeldaEstadistica) => (!c || c.suprimida ? null : c.empresas);
-
-const fila = (tabla: TablaEstadistica, clave: string) => tabla.filas.find((f) => f.clave === clave);
 
 /**
  * Una tabla se muestra solo si el backend publicó todos sus valores y hay
@@ -110,10 +107,9 @@ function Estadisticas({ datos }: { datos: EstadisticasPublicas }) {
   const meses = completa(datos.viajesPorMes);
   const rubros = completa(datos.empresasPorRubro);
   const tiposCarga = completa(datos.viajesPorTipoCarga);
-  const permisos = completa(datos.empresasPorPermiso);
   const infracciones = completa(datos.infraccionesPorTipo);
   const indicadores = indicadoresVisibles(datos);
-  if (!indicadores.length && !meses && !rubros && !tiposCarga && !permisos && !infracciones) return null;
+  if (!indicadores.length && !meses && !rubros && !tiposCarga && !infracciones) return null;
 
   return (
     <>
@@ -182,25 +178,6 @@ function Estadisticas({ datos }: { datos: EstadisticasPublicas }) {
           </Seccion>
         )}
 
-        {permisos && (
-          <Seccion
-            id="permisos"
-            titulo={t("publico.inicio.secciones.permisos")}
-            pista={t("publico.inicio.secciones.permisosHint")}
-          >
-            <BarrasHorizontales
-              etiqueta={t("publico.inicio.secciones.permisos")}
-              barras={barras(
-                datos.empresasPorPermiso,
-                (clave) => t(`publico.inicio.permisos.${clave}` as I18nKey),
-                undefined,
-                ["publico.inicio.unidades.empresas", "publico.inicio.unidades.empresas"],
-                empresas,
-              )}
-            />
-          </Seccion>
-        )}
-
         {infracciones && (
           <Seccion
             id="infracciones"
@@ -230,12 +207,11 @@ function barras(
   etiqueta: (clave: string) => string,
   detalle: ((f: CeldaEstadistica) => string | undefined) | undefined,
   [uno, varios]: [I18nKey, I18nKey],
-  medida: (c?: CeldaEstadistica) => number | null = cantidad,
 ): Barra[] {
   return tabla.filas
-    .filter((f) => (medida(f) ?? 0) > 0)
+    .filter((f) => (cantidad(f) ?? 0) > 0)
     .map((f) => {
-      const n = medida(f) ?? 0;
+      const n = cantidad(f) ?? 0;
       return {
         clave: f.clave ?? "",
         etiqueta: etiqueta(f.clave ?? ""),
@@ -252,14 +228,6 @@ type DatoIndicador = { icono: ReactNode; etiqueta: string; valor: string; pista?
 function indicadoresVisibles(datos: EstadisticasPublicas): DatoIndicador[] {
   const rubros = datos.empresasPorRubro.total;
   const viajes = datos.viajesPorMes.total;
-  const vigentes = empresas(fila(datos.empresasPorPermiso, "VIGENTE"));
-  const conPermiso = empresas(datos.empresasPorPermiso.total);
-  // el porcentaje se deduce de la tabla de permisos: solo si se publica entera
-  const porcentaje =
-    completa(datos.empresasPorPermiso) && vigentes !== null && conPermiso
-      ? `${Math.round((vigentes / conPermiso) * 100)} %`
-      : null;
-
   const tons = (kg: number | null) => (kg === null ? null : `${formatearToneladas(kg)} t`);
   const entero = (n: number | null) => (n === null ? null : formatearEntero(n));
   const ultimos12 = t("publico.inicio.indicadores.viajesHint");
@@ -270,7 +238,6 @@ function indicadoresVisibles(datos: EstadisticasPublicas): DatoIndicador[] {
     { icono: <IconContainer size={22} />, etiqueta: t("publico.inicio.indicadores.capacidad"), valor: tons(valor(rubros)) },
     { icono: <IconRoute size={22} />, etiqueta: t("publico.inicio.indicadores.viajes"), valor: entero(cantidad(viajes)), pista: ultimos12 },
     { icono: <IconPackage size={22} />, etiqueta: t("publico.inicio.indicadores.carga"), valor: tons(valor(viajes)), pista: ultimos12 },
-    { icono: <IconCertificate size={22} />, etiqueta: t("publico.inicio.indicadores.permisos"), valor: porcentaje },
   ];
   return candidatos.filter((c): c is DatoIndicador => c.valor !== null);
 }

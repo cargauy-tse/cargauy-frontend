@@ -3,14 +3,25 @@ import { baseQueryAutenticada } from "../../lib/api";
 import type { Pagina } from "../vehiculos/types";
 import type {
   CrearEmpresaArgs,
+  CrearPermisoArgs,
   DetalleEmpresa,
   DetallePermiso,
+  EliminarPermisoArgs,
   ListarEmpresasArgs,
   ListarEncargadosArgs,
   ReemplazarPermisoArgs,
   ResumenEmpresa,
   ResumenEncargado,
 } from "./types";
+
+/** Multipart de DatosPermisoDto más el PDF, igual al crear y al reemplazar. */
+function datosPermiso({ codigoValidacion, fechaVencimiento, archivo }: Omit<CrearPermisoArgs, "empresaId">) {
+  const cuerpo = new FormData();
+  cuerpo.append("codigoValidacion", codigoValidacion);
+  cuerpo.append("fechaVencimiento", fechaVencimiento);
+  cuerpo.append("archivo", archivo);
+  return cuerpo;
+}
 
 export const empresasApi = createApi({
   reducerPath: "empresasApi",
@@ -38,15 +49,28 @@ export const empresasApi = createApi({
       }),
       providesTags: (_res, _err, { empresaId }) => [{ type: "Empresa", id: `encargados-${empresaId}` }],
     }),
+    crearPermiso: build.mutation<DetallePermiso, CrearPermisoArgs>({
+      query: ({ empresaId, ...datos }) => ({
+        url: `/empresas/${encodeURIComponent(empresaId)}/permisos`,
+        method: "POST",
+        body: datosPermiso(datos),
+      }),
+      invalidatesTags: (_res, _err, { empresaId }) => [{ type: "Empresa", id: empresaId }],
+    }),
     reemplazarPermiso: build.mutation<DetallePermiso, ReemplazarPermisoArgs>({
-      query: ({ id, codigoValidacion, fechaVencimiento, archivo }) => {
-        const cuerpo = new FormData();
-        cuerpo.append("codigoValidacion", codigoValidacion);
-        cuerpo.append("fechaVencimiento", fechaVencimiento);
-        cuerpo.append("archivo", archivo);
-        return { url: `/empresas/${encodeURIComponent(id)}/permiso`, method: "PUT", body: cuerpo };
-      },
-      invalidatesTags: (_res, _err, { id }) => [{ type: "Empresa", id }],
+      query: ({ empresaId, permisoId, ...datos }) => ({
+        url: `/empresas/${encodeURIComponent(empresaId)}/permisos/${encodeURIComponent(permisoId)}`,
+        method: "PUT",
+        body: datosPermiso(datos),
+      }),
+      invalidatesTags: (_res, _err, { empresaId }) => [{ type: "Empresa", id: empresaId }],
+    }),
+    eliminarPermiso: build.mutation<void, EliminarPermisoArgs>({
+      query: ({ empresaId, permisoId }) => ({
+        url: `/empresas/${encodeURIComponent(empresaId)}/permisos/${encodeURIComponent(permisoId)}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (_res, _err, { empresaId }) => [{ type: "Empresa", id: empresaId }],
     }),
     crearEmpresa: build.mutation<DetalleEmpresa, CrearEmpresaArgs>({
       query: (cuerpo) => ({ url: "/empresas", method: "POST", body: cuerpo }),
@@ -60,5 +84,7 @@ export const {
   useListarEmpresasQuery,
   useObtenerEmpresaQuery,
   useListarEncargadosQuery,
+  useCrearPermisoMutation,
   useReemplazarPermisoMutation,
+  useEliminarPermisoMutation,
 } = empresasApi;

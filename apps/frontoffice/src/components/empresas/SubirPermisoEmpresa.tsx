@@ -7,7 +7,11 @@ import { Alert, Button, Group, Modal, Skeleton, Stack, Text, TextInput } from "@
 import { DateInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
 import { IconCalendar, IconUpload, IconX } from "@tabler/icons-react";
-import { useObtenerEmpresaQuery, useReemplazarPermisoMutation } from "../../features/empresas/empresasApi";
+import {
+  useCrearPermisoMutation,
+  useObtenerEmpresaQuery,
+  useReemplazarPermisoMutation,
+} from "../../features/empresas/empresasApi";
 import { useEmpresaActiva } from "../../features/empresas/useEmpresaActiva";
 import { normalizarError, type ErrorNormalizado } from "../../lib/errores";
 import { t, type I18nKey } from "../../i18n";
@@ -33,22 +37,28 @@ function claveDeError(error: ErrorNormalizado): I18nKey {
   return "empresas.permiso.errors.DESCONOCIDO";
 }
 
-/** Carga o reemplaza el permiso de la empresa activa, para su encargado. */
-export function SubirPermisoEmpresa() {
+/**
+ * Agrega un permiso a la empresa activa o, con permisoId, reemplaza los datos
+ * y el archivo de uno existente. Para su encargado.
+ */
+export function SubirPermisoEmpresa({ permisoId }: { permisoId?: string }) {
   const { bfcacheId } = useRouter();
   const { empresa } = useEmpresaActiva();
   if (!empresa) return <Skeleton height={320} radius="md" mt="md" />;
-  return <Formulario key={`${bfcacheId}-${empresa.id}`} id={empresa.id} />;
+  return <Formulario key={`${bfcacheId}-${empresa.id}-${permisoId ?? ""}`} id={empresa.id} permisoId={permisoId} />;
 }
 
-function Formulario({ id }: { id: string }) {
+function Formulario({ id, permisoId }: { id: string; permisoId?: string }) {
   const router = useRouter();
   const { data: empresa, isLoading, isError } = useObtenerEmpresaQuery(id);
-  const [reemplazar, { isLoading: guardando, error }] = useReemplazarPermisoMutation();
+  const [agregar, { isLoading: creando, error: errorCrear }] = useCrearPermisoMutation();
+  const [reemplazar, { isLoading: reemplazando, error: errorReemplazar }] = useReemplazarPermisoMutation();
+  const guardando = creando || reemplazando;
 
   const [quitado, setQuitado] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
-  const actual = empresa?.permiso;
+  const actual = permisoId ? empresa?.permisos.find((p) => p.id === permisoId) : undefined;
+  const noEncontrado = !!permisoId && !!empresa && !actual;
 
   const form = useForm<Valores>({
     mode: "controlled",
@@ -74,14 +84,14 @@ function Formulario({ id }: { id: string }) {
     }
   }
 
-  const errorApi = normalizarError(error);
+  const errorApi = normalizarError(permisoId ? errorReemplazar : errorCrear);
   const hayActual = !!actual && !quitado;
 
   return (
     <Stack gap="md" mt="md">
       <Text c="dimmed">
         {empresa ? `${empresa.nombre} · ` : ""}
-        {t("empresas.permiso.subtitle")}
+        {t(permisoId ? "empresas.permiso.subtitleReplace" : "empresas.permiso.subtitleNew")}
       </Text>
 
       {isError && (
@@ -90,19 +100,26 @@ function Formulario({ id }: { id: string }) {
         </Alert>
       )}
 
+      {noEncontrado && (
+        <Alert color="red" variant="light" radius="md" role="alert">
+          {t("empresas.permiso.notFound")}
+        </Alert>
+      )}
+
       {isLoading && <Skeleton height={320} radius="md" />}
 
-      {empresa && (
+      {empresa && !noEncontrado && (
         <form
           className={crear.card}
           noValidate
           onSubmit={form.onSubmit(async (v) => {
-            const res = await reemplazar({
-              id,
+            const datos = {
+              empresaId: id,
               codigoValidacion: v.codigoValidacion.trim(),
               fechaVencimiento: v.fechaVencimiento,
               archivo: v.archivo as File,
-            });
+            };
+            const res = permisoId ? await reemplazar({ ...datos, permisoId }) : await agregar(datos);
             if (!("error" in res)) router.push(RUTA_DETALLE);
           })}
         >

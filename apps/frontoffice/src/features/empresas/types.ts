@@ -20,13 +20,22 @@ export type DetallePermiso = {
   urlArchivo: string | null;
 };
 
-/** PUT /empresas/{id}/permiso (multipart). */
-export type ReemplazarPermisoArgs = {
-  id: string;
+/** POST /empresas/{empresaId}/permisos (multipart, DatosPermisoDto + archivo). */
+export type CrearPermisoArgs = {
+  empresaId: string;
   codigoValidacion: string;
   /** yyyy-MM-dd. */
   fechaVencimiento: string;
   archivo: File;
+};
+
+/** PUT /empresas/{empresaId}/permisos/{permisoId}: mismo multipart, el archivo sigue siendo obligatorio. */
+export type ReemplazarPermisoArgs = CrearPermisoArgs & { permisoId: string };
+
+/** DELETE /empresas/{empresaId}/permisos/{permisoId}: borra también el archivo. */
+export type EliminarPermisoArgs = {
+  empresaId: string;
+  permisoId: string;
 };
 
 /** Respuesta de GET/POST /empresas (DetalleEmpresaDto). */
@@ -37,8 +46,8 @@ export type DetalleEmpresa = {
   numero: string;
   direccion: string;
   rubro: string;
-  /** null mientras la empresa no cargue su permiso. */
-  permiso: DetallePermiso | null;
+  /** Del que vence último al que vence primero; vacía si no cargó ninguno. */
+  permisos: DetallePermiso[];
   /** ISO-8601; null si está activa (baja lógica). */
   fechaBaja: string | null;
 };

@@ -29,8 +29,6 @@ export type EstadisticasPublicas = {
   generadoEn: string;
   /** cantidad = vehículos, valor = capacidad de carga (kg). */
   empresasPorRubro: TablaEstadistica;
-  /** Claves VIGENTE, VENCIDO y SIN_PERMISO; cuenta empresas. */
-  empresasPorPermiso: TablaEstadistica;
   /** Claves yyyy-MM; cantidad = viajes finalizados, valor = carga (kg). */
   viajesPorMes: TablaEstadistica;
   viajesPorTipoCarga: TablaEstadistica;

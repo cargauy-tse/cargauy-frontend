@@ -173,8 +173,8 @@ function Contenido({ datos }: { datos: DatosDashboard }) {
         <Indicador
           icon={IconBuildingWarehouse}
           label={t("dashboard.kpi.companies")}
-          valor={formatearEntero(empresas.habilitados)}
-          detalle={t("dashboard.kpi.companiesDetail", { total: formatearEntero(empresas.registrados) })}
+          valor={formatearEntero(empresas)}
+          detalle={t("dashboard.kpi.companiesDetail")}
         />
         <Indicador
           icon={IconTruck}

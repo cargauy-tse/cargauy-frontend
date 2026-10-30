@@ -47,8 +47,8 @@ export const dashboard = {
     error: "No se pudo exportar el reporte. Intentá de nuevo.",
   },
   kpi: {
-    companies: "Empresas habilitadas",
-    companiesDetail: "de {total} empresas activas",
+    companies: "Empresas registradas",
+    companiesDetail: "Sin contar las dadas de baja",
     vehicles: "Vehículos habilitados",
     vehiclesDetail: "de {total} vehículos de empresas activas",
     trips: "Viajes realizados",
