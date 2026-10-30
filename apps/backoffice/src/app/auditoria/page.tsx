@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
-import { PaginaProtegida } from "../../components/auth/PaginaProtegida";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Auditoría - carga.uy Backoffice",
-};
-
+// Por ahora la única auditoría es la de infracciones
 export default function AuditoriaPage() {
-  return <PaginaProtegida rol="ADMINISTRADOR" titleKey="layout.pages.audit.title" />;
+  redirect("/auditoria/infracciones");
 }

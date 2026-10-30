@@ -36,7 +36,10 @@ export type ErrorApi = {
 
 export const RUTAS_ADMIN = [
   { href: "/usuarios", labelKey: "layout.pages.users.title" },
-  { href: "/auditoria", labelKey: "layout.pages.audit.title" },
+] as const;
+
+export const RUTAS_AUDITORIA = [
+  { href: "/auditoria/infracciones", labelKey: "layout.pages.auditInfractions.nav" },
 ] as const;
 
 export const RUTAS_CONFIGURACION = [

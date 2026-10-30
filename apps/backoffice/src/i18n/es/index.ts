@@ -1,11 +1,15 @@
+import { auditoria } from "./auditoria";
 import { dashboard } from "./dashboard";
+import { infracciones } from "./infracciones";
 import { layout } from "./layout";
 import { login } from "./login";
 import { reglas } from "./reglas";
 import { usuarios } from "./usuarios";
 
 export const es = {
+  auditoria,
   dashboard,
+  infracciones,
   layout,
   login,
   reglas,
