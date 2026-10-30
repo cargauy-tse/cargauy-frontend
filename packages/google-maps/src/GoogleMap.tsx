@@ -1,7 +1,12 @@
 "use client";
 
 import { Paper } from "@mantine/core";
-import { InfoWindow, Map, type MapMouseEvent } from "@vis.gl/react-google-maps";
+import {
+  InfoWindow,
+  Map,
+  Polyline,
+  type MapMouseEvent,
+} from "@vis.gl/react-google-maps";
 import type { ReactNode } from "react";
 import { EditableCircle, type MapCircle } from "./EditableCircle";
 import type { Location } from "./location";
@@ -9,6 +14,7 @@ import { MapMarker, type MapMarkerItem } from "./MapMarker";
 import { StoredRoute, type StoredRouteProps } from "./StoredRoute";
 import { SuggestedRoute, type SuggestedRouteProps } from "./SuggestedRoute";
 import { toLatLng } from "./to-lat-lng";
+import { useFitBounds } from "./useFitBounds";
 import { useFlyToCamera } from "./useFlyToCamera";
 import classes from "./GoogleMap.module.css";
 
@@ -41,6 +47,13 @@ function markerTilts(markers: MapMarkerItem[]): ReadonlyMap<string, number> {
   return tilts;
 }
 
+/** Trayecto que une puntos en orden, sin seguir las calles (ej. posiciones GPS). */
+export interface MapPath {
+  id: string;
+  path: Location[];
+  color: string;
+}
+
 /** Ventana de información sobre uno de los marcadores. */
 export interface MapInfoWindow {
   markerId: string;
@@ -55,11 +68,14 @@ export interface GoogleMapProps {
   className?: string;
   /** Ruta a calcular entre origen y destino, o una ya guardada. */
   route?: SuggestedRouteProps | StoredRouteProps;
+  paths?: MapPath[];
   circles?: MapCircle[];
   infoWindow?: MapInfoWindow | null;
   /** Centro y zoom iniciales; por defecto, Montevideo a nivel ciudad. */
   defaultCenter?: Location;
   defaultZoom?: number;
+  /** Encuadra la cámara para que se vean todos los marcadores. */
+  fitMarkers?: boolean;
   onMapClick?: (location: Location) => void;
   onMarkerClick?: (markerId: string) => void;
   onMarkerDragEnd?: (markerId: string, location: Location) => void;
@@ -70,10 +86,12 @@ export function GoogleMap({
   selectedMarkerId,
   className,
   route,
+  paths = [],
   circles = [],
   infoWindow,
   defaultCenter,
   defaultZoom = DEFAULT_ZOOM,
+  fitMarkers = false,
   onMapClick,
   onMarkerClick,
   onMarkerDragEnd,
@@ -96,6 +114,10 @@ export function GoogleMap({
   };
 
   useFlyToCamera(toLatLng(selectedMarker?.location));
+  useFitBounds(
+    markers.map((marker) => marker.location),
+    fitMarkers,
+  );
 
   return (
     <Paper
@@ -134,6 +156,15 @@ export function GoogleMap({
             <SuggestedRoute {...route} />
           )
         ) : null}
+        {paths.map((path) => (
+          <Polyline
+            key={path.id}
+            path={path.path.map((location) => toLatLng(location))}
+            strokeColor={path.color}
+            strokeOpacity={0.8}
+            strokeWeight={3}
+          />
+        ))}
         {circles.map((circle) => (
           <EditableCircle key={circle.id} {...circle} />
         ))}
