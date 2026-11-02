@@ -40,6 +40,7 @@ export const RUTAS_ADMIN = [
 
 export const RUTAS_AUDITORIA = [
   { href: "/auditoria/infracciones", labelKey: "layout.pages.auditInfractions.nav" },
+  { href: "/auditoria/tareas", labelKey: "layout.pages.tasks.title" },
 ] as const;
 
 export const RUTAS_CONFIGURACION = [

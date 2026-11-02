@@ -228,6 +228,7 @@ type DatoIndicador = { icono: ReactNode; etiqueta: string; valor: string; pista?
 function indicadoresVisibles(datos: EstadisticasPublicas): DatoIndicador[] {
   const rubros = datos.empresasPorRubro.total;
   const viajes = datos.viajesPorMes.total;
+
   const tons = (kg: number | null) => (kg === null ? null : `${formatearToneladas(kg)} t`);
   const entero = (n: number | null) => (n === null ? null : formatearEntero(n));
   const ultimos12 = t("publico.inicio.indicadores.viajesHint");

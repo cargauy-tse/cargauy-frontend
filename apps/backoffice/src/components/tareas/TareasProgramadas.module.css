@@ -1,0 +1,40 @@
+.card {
+  overflow: hidden;
+  border-top: 4px solid var(--mantine-color-primary-6);
+}
+
+.header {
+  flex: 1;
+  min-width: 0;
+}
+
+.sectionIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-primary-0);
+  color: var(--mantine-color-primary-6);
+}
+
+.result {
+  margin-top: var(--mantine-spacing-lg);
+  padding-top: var(--mantine-spacing-lg);
+  border-top: 1px solid var(--mantine-color-gray-2);
+}
+
+.stat {
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-gray-0);
+  border: 1px solid var(--mantine-color-gray-2);
+}
+
+.statValue {
+  font-size: var(--mantine-font-size-xl);
+  font-weight: 700;
+  line-height: 1.3;
+}
