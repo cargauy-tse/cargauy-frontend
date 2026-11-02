@@ -3,6 +3,7 @@ import { dashboard } from "./dashboard";
 import { infracciones } from "./infracciones";
 import { layout } from "./layout";
 import { login } from "./login";
+import { nodos } from "./nodos";
 import { metricas } from "./metricas";
 import { reglas } from "./reglas";
 import { tareas } from "./tareas";
@@ -14,6 +15,7 @@ export const es = {
   infracciones,
   layout,
   login,
+  nodos,
   metricas,
   reglas,
   tareas,
