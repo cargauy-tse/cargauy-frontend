@@ -3,12 +3,13 @@
 import { useRouter } from "next/navigation";
 import { Topbar, type TopbarNavItem } from "@cargauy/layout";
 import { t } from "../../i18n";
-import { RUTAS_ADMIN, RUTAS_AUDITORIA, RUTAS_CONFIGURACION, rutaInicio } from "../../features/auth/types";
+import { RUTAS_ADMIN, RUTAS_AUDITORIA, RUTAS_CONFIGURACION, RUTA_METRICAS, rutaInicio } from "../../features/auth/types";
 import { auditoriaApi } from "../../features/auditoria/auditoriaApi";
 import { authApi, useLogoutMutation } from "../../features/auth/authApi";
 import { cerrarSesion, selectSesion } from "../../features/auth/authSlice";
 import { dashboardApi } from "../../features/dashboard/dashboardApi";
 import { infraccionesApi } from "../../features/infracciones/infraccionesApi";
+import { metricasApi } from "../../features/metricas/metricasApi";
 import { perfilApi } from "../../features/perfil/perfilApi";
 import { useAppDispatch, useAppSelector } from "../../lib/hooks";
 
@@ -33,6 +34,7 @@ export function Header() {
     dispatch(dashboardApi.util.resetApiState());
     dispatch(auditoriaApi.util.resetApiState());
     dispatch(infraccionesApi.util.resetApiState());
+    dispatch(metricasApi.util.resetApiState());
     router.push("/login");
   };
 
@@ -48,6 +50,7 @@ export function Header() {
             label: t("layout.nav.settings"),
             children: RUTAS_CONFIGURACION.map((r) => ({ label: t(r.labelKey), href: r.href })),
           },
+          { label: t(RUTA_METRICAS.labelKey), href: RUTA_METRICAS.href },
         ]
       : [];
 

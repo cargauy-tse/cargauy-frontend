@@ -1,0 +1,68 @@
+.tituloSeccion {
+  color: var(--mantine-color-primary-8);
+}
+
+/* Disponibilidad */
+
+.chequeo {
+  border-left: 4px solid var(--mantine-color-gray-4);
+}
+
+.chequeo[data-estado="UP"] {
+  border-left-color: var(--mantine-color-green-6);
+}
+
+.chequeo[data-estado="DOWN"] {
+  border-left-color: var(--mantine-color-red-6);
+  background-color: var(--mantine-color-red-0);
+}
+
+/* Mediciones */
+
+.panel {
+  border-top: 3px solid var(--mantine-color-primary-6);
+}
+
+.panel[data-destacado] {
+  box-shadow: 0 2px 10px rgba(37, 65, 142, 0.06);
+}
+
+.dato {
+  padding-left: var(--mantine-spacing-sm);
+  border-left: 3px solid var(--mantine-color-primary-2);
+}
+
+.dato[data-alerta="yellow"] {
+  border-left-color: var(--mantine-color-yellow-6);
+}
+
+.dato[data-alerta="red"] {
+  border-left-color: var(--mantine-color-red-6);
+}
+
+.etiqueta {
+  letter-spacing: 0.04em;
+}
+
+.valor {
+  font-family: var(--font-sora), var(--mantine-font-family);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--mantine-color-primary-8);
+  font-variant-numeric: tabular-nums;
+}
+
+.dato[data-alerta="red"] .valor {
+  color: var(--mantine-color-red-7);
+}
+
+.latencia {
+  padding-top: var(--mantine-spacing-sm);
+  border-top: 1px solid var(--mantine-color-gray-2);
+}
+
+.percentil {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

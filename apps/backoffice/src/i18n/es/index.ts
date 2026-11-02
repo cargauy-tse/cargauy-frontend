@@ -4,6 +4,7 @@ import { infracciones } from "./infracciones";
 import { layout } from "./layout";
 import { login } from "./login";
 import { nodos } from "./nodos";
+import { metricas } from "./metricas";
 import { reglas } from "./reglas";
 import { usuarios } from "./usuarios";
 
@@ -14,6 +15,7 @@ export const es = {
   layout,
   login,
   nodos,
+  metricas,
   reglas,
   usuarios,
 } as const;

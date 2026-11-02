@@ -6,6 +6,7 @@ import { configuracionApi } from "../features/configuracion/configuracionApi";
 import { dashboardApi } from "../features/dashboard/dashboardApi";
 import { infraccionesApi } from "../features/infracciones/infraccionesApi";
 import { nodosApi } from "../features/nodos/nodosApi";
+import { metricasApi } from "../features/metricas/metricasApi";
 import { perfilApi } from "../features/perfil/perfilApi";
 import { usuariosApi } from "../features/usuarios/usuariosApi";
 
@@ -22,6 +23,7 @@ export const makeStore = () =>
       [dashboardApi.reducerPath]: dashboardApi.reducer,
       [infraccionesApi.reducerPath]: infraccionesApi.reducer,
       [nodosApi.reducerPath]: nodosApi.reducer,
+      [metricasApi.reducerPath]: metricasApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware().concat(
@@ -33,6 +35,7 @@ export const makeStore = () =>
         dashboardApi.middleware,
         infraccionesApi.middleware,
         nodosApi.middleware,
+        metricasApi.middleware,
       ),
   });
 
