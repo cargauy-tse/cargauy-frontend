@@ -47,6 +47,8 @@ export const RUTAS_CONFIGURACION = [
   { href: "/reglas", labelKey: "layout.pages.rules.title" },
 ] as const;
 
+export const RUTA_METRICAS = { href: "/metricas", labelKey: "layout.pages.metrics.nav" } as const;
+
 export function rutaInicio(rol: string | undefined): string {
   if (rol === "ADMINISTRADOR") return RUTAS_ADMIN[0].href;
   if (rol === "AUTORIDAD") return "/dashboard";

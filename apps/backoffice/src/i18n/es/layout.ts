@@ -13,5 +13,6 @@ export const layout = {
     auditDetail: { title: "Detalle de auditoría" },
     infractionDetail: { title: "Detalle de la infracción" },
     profile: { title: "Perfil de usuario" },
+    metrics: { title: "Métricas del sistema", nav: "Métricas" },
   },
 } as const;
