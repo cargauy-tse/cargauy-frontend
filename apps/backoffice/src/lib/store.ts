@@ -7,6 +7,7 @@ import { dashboardApi } from "../features/dashboard/dashboardApi";
 import { infraccionesApi } from "../features/infracciones/infraccionesApi";
 import { metricasApi } from "../features/metricas/metricasApi";
 import { perfilApi } from "../features/perfil/perfilApi";
+import { tareasApi } from "../features/tareas/tareasApi";
 import { usuariosApi } from "../features/usuarios/usuariosApi";
 
 // Store por request: evita compartir estado entre usuarios en el servidor.
@@ -21,6 +22,7 @@ export const makeStore = () =>
       [perfilApi.reducerPath]: perfilApi.reducer,
       [dashboardApi.reducerPath]: dashboardApi.reducer,
       [infraccionesApi.reducerPath]: infraccionesApi.reducer,
+      [tareasApi.reducerPath]: tareasApi.reducer,
       [metricasApi.reducerPath]: metricasApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
@@ -32,6 +34,7 @@ export const makeStore = () =>
         perfilApi.middleware,
         dashboardApi.middleware,
         infraccionesApi.middleware,
+        tareasApi.middleware,
         metricasApi.middleware,
       ),
   });

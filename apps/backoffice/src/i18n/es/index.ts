@@ -5,6 +5,7 @@ import { layout } from "./layout";
 import { login } from "./login";
 import { metricas } from "./metricas";
 import { reglas } from "./reglas";
+import { tareas } from "./tareas";
 import { usuarios } from "./usuarios";
 
 export const es = {
@@ -15,6 +16,7 @@ export const es = {
   login,
   metricas,
   reglas,
+  tareas,
   usuarios,
 } as const;
 

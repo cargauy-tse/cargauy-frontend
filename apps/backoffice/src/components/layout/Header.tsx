@@ -11,6 +11,7 @@ import { dashboardApi } from "../../features/dashboard/dashboardApi";
 import { infraccionesApi } from "../../features/infracciones/infraccionesApi";
 import { metricasApi } from "../../features/metricas/metricasApi";
 import { perfilApi } from "../../features/perfil/perfilApi";
+import { tareasApi } from "../../features/tareas/tareasApi";
 import { useAppDispatch, useAppSelector } from "../../lib/hooks";
 
 export function Header() {
@@ -34,6 +35,8 @@ export function Header() {
     dispatch(dashboardApi.util.resetApiState());
     dispatch(auditoriaApi.util.resetApiState());
     dispatch(infraccionesApi.util.resetApiState());
+    // el resultado de la última corrida no es para el próximo usuario
+    dispatch(tareasApi.util.resetApiState());
     dispatch(metricasApi.util.resetApiState());
     router.push("/login");
   };
