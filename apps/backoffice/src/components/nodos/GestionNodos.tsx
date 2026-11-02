@@ -129,21 +129,6 @@ function AccionesNodo({ nodo, ocupado, onAccion, onEditar, onEliminar }: Accione
   );
 }
 
-// DUMMY-NODO: fila de ejemplo para ver la tabla con datos. Borrar.
-const NODO_DUMMY: DetalleNodo = {
-  id: "dummy-tracking-1",
-  tipo: "TRACKING",
-  nombre: "tracking-montevideo",
-  urlApi: "https://tracking-mvd.ejemplo.com.uy/api/v1",
-  estado: "ENCENDIDO",
-  ultimoChequeo: new Date(Date.now() - 45_000).toISOString(),
-  ultimoError: null,
-  ultimaActividad: new Date(Date.now() - 2 * 60_000).toISOString(),
-  eventosUltimaHora: 1284,
-  creado: "2026-10-15T14:30:00Z",
-};
-// FIN DUMMY-NODO
-
 export function GestionNodos() {
   const [pagina, setPagina] = useState(1);
   const [tamanio, setTamanio] = useState(TAMANIO_INICIAL);
@@ -258,12 +243,12 @@ export function GestionNodos() {
       <TablaPaginada
         etiqueta={t("nodos.tableLabel")}
         columnas={columnas}
-        filas={[NODO_DUMMY, ...(data?.contenido ?? [])] /* DUMMY-NODO */}
+        filas={data?.contenido ?? []}
         obtenerClave={(n) => n.id}
         pagina={pagina}
         tamanio={tamanio}
-        totalElementos={(data?.totalElementos ?? 0) + 1 /* DUMMY-NODO */}
-        totalPaginas={Math.max(data?.totalPaginas ?? 0, 1) /* DUMMY-NODO */}
+        totalElementos={data?.totalElementos ?? 0}
+        totalPaginas={data?.totalPaginas ?? 0}
         onCambiarPagina={setPagina}
         onCambiarTamanio={(nuevo) => {
           setTamanio(nuevo);
@@ -285,8 +270,8 @@ export function GestionNodos() {
           />
         }
         // Solo la primera carga: el refresco periódico no muestra el spinner
-        cargando={false /* DUMMY-NODO: era isFetching && !data */}
-        error={false /* DUMMY-NODO: era isError */}
+        cargando={isFetching && !data}
+        error={isError}
         accionCrear={{
           texto: t("nodos.newNode"),
           onClick: () => setFormulario({ abierto: true, nodo: null }),
