@@ -1,8 +1,8 @@
-export type TipoNodo = "TRACKING" | "BALANZAS" | "PDI";
+export type TipoNodo = "TRACKING" | "BALANZAS";
 
 export type EstadoNodo = "DESCONOCIDO" | "ENCENDIDO" | "APAGADO" | "SIN_RESPUESTA";
 
-export const TIPOS_NODO: TipoNodo[] = ["TRACKING", "BALANZAS", "PDI"];
+export const TIPOS_NODO: TipoNodo[] = ["TRACKING", "BALANZAS"];
 
 /** Por ahora solo los nodos de tracking se pueden encender, apagar y consultar. */
 export const esControlable = (tipo: TipoNodo) => tipo === "TRACKING";

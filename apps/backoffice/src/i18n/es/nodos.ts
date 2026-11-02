@@ -16,7 +16,6 @@ export const nodos = {
   types: {
     TRACKING: "Tracking",
     BALANZAS: "Balanzas",
-    PDI: "PDI",
   },
   states: {
     DESCONOCIDO: "Sin consultar",
