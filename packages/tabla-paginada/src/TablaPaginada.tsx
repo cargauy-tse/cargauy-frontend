@@ -9,6 +9,12 @@ export type ColumnaTabla<T> = {
   clave: string;
   encabezado: ReactNode;
   render: (fila: T) => ReactNode;
+  /**
+   * Ancho fijo de la columna (px o cualquier valor CSS). La tabla usa
+   * table-layout: fixed, así que las columnas sin ancho se reparten lo que sobra
+   * en partes iguales.
+   */
+  ancho?: number | string;
 };
 
 export type AccionCrear = {
@@ -131,7 +137,7 @@ export function TablaPaginada<T>({
             <Table.Thead className={classes.head}>
               <Table.Tr>
                 {columnas.map((col) => (
-                  <Table.Th key={col.clave} scope="col">
+                  <Table.Th key={col.clave} scope="col" w={col.ancho}>
                     {col.encabezado}
                   </Table.Th>
                 ))}
