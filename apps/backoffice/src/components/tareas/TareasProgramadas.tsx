@@ -145,6 +145,16 @@ function ResultadoPesaje({ r }: { r: ResultadoAuditoriaPesaje }) {
           {t("tareas.jobs.pesaje.errors", { cantidad: r.errores })}
         </Alert>
       )}
+      {r.nodosSinRespuesta?.length > 0 && (
+        <Alert
+          mt="md"
+          color="yellow"
+          icon={<IconAlertTriangle />}
+          title={t("tareas.jobs.pesaje.missingNodesTitle")}
+        >
+          {t("tareas.jobs.pesaje.missingNodes", { nodos: r.nodosSinRespuesta.join(", ") })}
+        </Alert>
+      )}
     </Resultado>
   );
 }

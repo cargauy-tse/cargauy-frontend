@@ -1,6 +1,6 @@
 export const nodos = {
   subtitle:
-    "Sistemas externos que se integran con carga.uy. Los nodos de tracking se pueden encender y apagar desde acá; su estado se consulta automáticamente cada cierto intervalo.",
+    "Sistemas externos que se integran con carga.uy. Puede haber varios nodos de tracking y varios de balanzas: todos se pueden encender y apagar desde acá, y su estado se consulta automáticamente cada cierto intervalo.",
   tableLabel: "Listado de nodos periféricos",
   newNode: "Agregar nodo",
   columns: {
@@ -40,18 +40,25 @@ export const nodos = {
     check: "Consultar estado ahora",
     edit: "Editar",
     delete: "Eliminar",
-    notControllable: "Por ahora solo los nodos de tracking se pueden encender y apagar.",
   },
   form: {
     createTitle: "Agregar nodo periférico",
     editTitle: "Editar nodo {nombre}",
     type: "Tipo",
-    typeDescription: "Por ahora solo los de tracking se pueden controlar desde esta página.",
+    typeDescription:
+      "Tracking: publica posiciones; apagado, deja de publicarlas. Balanzas: carga.uy le pide los pesajes; apagado, no responde y las auditorías de pesajes esperan a que vuelva.",
     name: "Nombre",
-    nameDescription:
-      "En un nodo de tracking tiene que ser igual a su variable TRACKING_PROVEEDOR: es el nombre con el que llegan sus eventos.",
+    nameDescription: {
+      TRACKING:
+        "Tiene que ser igual a la variable TRACKING_PROVEEDOR del nodo: es el nombre con el que llegan sus eventos.",
+      BALANZAS:
+        "Identifica la balanza en la evidencia de las infracciones. Conviene que sea igual a la variable NODO_NOMBRE del nodo.",
+    },
     url: "URL de la API",
-    urlDescription: "Dirección base de la API de control, por ejemplo https://tracking-sur.example.com",
+    urlDescription: {
+      TRACKING: "Dirección base de la API de control, por ejemplo https://tracking-sur.example.com",
+      BALANZAS: "Dirección base del nodo (sin /pesajes), por ejemplo https://balanzas-este.example.com",
+    },
     required: "Campo obligatorio.",
     invalidName: "Solo letras, números, punto, guion y guion bajo, empezando por letra o número.",
     invalidUrl: "Tiene que empezar con http:// o https://",
@@ -61,14 +68,14 @@ export const nodos = {
   },
   delete: {
     title: "Eliminar nodo",
-    body: "Se va a eliminar el nodo {nombre} de la tabla. No lo apaga: si está publicando eventos, sigue haciéndolo.",
+    body: "Se va a eliminar el nodo {nombre} de la tabla. No lo apaga: si es de tracking y está publicando eventos, sigue haciéndolo; si es de balanzas, carga.uy deja de pedirle pesajes.",
     cancel: "Cancelar",
     confirm: "Eliminar",
   },
   settings: {
     title: "Chequeo de estado",
     description:
-      "Cada cuánto se consulta el estado de los nodos de tracking. El cambio se aplica en la próxima consulta, sin reiniciar nada.",
+      "Cada cuánto se consulta el estado de los nodos. El cambio se aplica en la próxima consulta, sin reiniciar nada.",
     interval: "Intervalo",
     unit: "segundos",
     outOfRange: "Tiene que estar entre {min} y {max} segundos.",
@@ -82,7 +89,6 @@ export const nodos = {
     NODO_PERIFERICO_DUPLICADO: "Ya hay un nodo de ese tipo con ese nombre.",
     NODO_PERIFERICO_SIN_RESPUESTA:
       "El nodo no respondió. Quedó marcado como «Sin respuesta»; revisá que esté levantado y que la URL y el token sean correctos.",
-    NODO_PERIFERICO_ACCION_NO_SOPORTADA: "Esta acción solo está disponible para nodos de tracking.",
     TIPO_NODO_INVALIDO: "El tipo de nodo no es válido.",
     URL_NODO_INVALIDA: "La URL tiene que ser http(s)://host[:puerto][/ruta], sin parámetros.",
     DATOS_INVALIDOS: "Revisá los datos ingresados.",

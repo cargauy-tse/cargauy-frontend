@@ -28,7 +28,7 @@ export const tareas = {
     pesaje: {
       title: "Auditoría de pesajes",
       description:
-        "Consulta los pesajes del Sistema de Balanzas y los compara con el peso máximo habilitado de cada vehículo. Detecta excesos de carga.",
+        "Consulta los pesajes de los nodos de balanzas y los compara con el peso máximo habilitado de cada vehículo. Detecta excesos de carga.",
       results: {
         pesajes: "Pesajes recibidos",
         sinVehiculo: "Matrículas sin vehículo",
@@ -38,6 +38,9 @@ export const tareas = {
       errorsTitle: "Algunas infracciones no se pudieron registrar",
       errors:
         "{cantidad} exceso(s) de carga no se registraron como infracción. Volvé a ejecutar la auditoría más tarde.",
+      missingNodesTitle: "Algunos nodos de balanzas no respondieron",
+      missingNodes:
+        "No se auditaron los pesajes de: {nodos}. Se van a auditar en una próxima ejecución, cuando vuelvan a responder.",
     },
   },
   errorTitle: "No se pudo ejecutar la auditoría",
@@ -45,7 +48,7 @@ export const tareas = {
     TAREA_EN_EJECUCION:
       "La auditoría ya se está ejecutando. Esperá a que termine y volvé a intentarlo.",
     BALANZAS_NO_DISPONIBLE:
-      "El Sistema de Balanzas no está disponible en este momento. Intentá nuevamente más tarde.",
+      "No hay nodos de balanzas registrados o no respondió ninguno. Intentá nuevamente más tarde.",
   },
   errorGeneric: "Ocurrió un error inesperado. Intentá nuevamente.",
 } as const;

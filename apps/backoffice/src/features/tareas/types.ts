@@ -20,4 +20,6 @@ export type ResultadoAuditoriaPesaje = {
   sinVehiculo: number;
   excesos: number;
   errores: number;
+  /** Nodos de balanzas que no respondieron; sus días se auditan en una próxima ejecución. */
+  nodosSinRespuesta: string[];
 };

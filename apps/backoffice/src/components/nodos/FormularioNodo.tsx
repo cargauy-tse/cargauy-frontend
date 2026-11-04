@@ -83,7 +83,7 @@ export function FormularioNodo({ abierto, onCerrar, nodo }: Props) {
           />
           <TextInput
             label={t("nodos.form.name")}
-            description={t("nodos.form.nameDescription")}
+            description={t(`nodos.form.nameDescription.${form.values.tipo}`)}
             withAsterisk
             maxLength={100}
             autoComplete="off"
@@ -91,7 +91,7 @@ export function FormularioNodo({ abierto, onCerrar, nodo }: Props) {
           />
           <TextInput
             label={t("nodos.form.url")}
-            description={t("nodos.form.urlDescription")}
+            description={t(`nodos.form.urlDescription.${form.values.tipo}`)}
             withAsterisk
             maxLength={500}
             autoComplete="off"
