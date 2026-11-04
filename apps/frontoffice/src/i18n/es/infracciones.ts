@@ -86,6 +86,7 @@ export const infracciones = {
       fechaPesaje: "Fecha del pesaje",
       guiaId: "Guía",
       pesoRegistrado: "Peso registrado",
+      balanza: "Balanza",
       pesoVehiculo: "Peso del vehículo",
       capacidad: "Capacidad",
       toleranciaKg: "Tolerancia",

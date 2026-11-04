@@ -37,7 +37,6 @@ import {
   mensajeDeError,
 } from "../../features/nodos/formato";
 import {
-  esControlable,
   TIPOS_NODO,
   type AccionNodo,
   type DetalleNodo,
@@ -78,8 +77,6 @@ type AccionesProps = {
 };
 
 function AccionesNodo({ nodo, ocupado, onAccion, onEditar, onEliminar }: AccionesProps) {
-  const controlable = esControlable(nodo.tipo);
-  const sinControl = controlable ? undefined : t("nodos.actions.notControllable");
   return (
     <Menu position="bottom-end" withinPortal>
       <Menu.Target>
@@ -95,24 +92,20 @@ function AccionesNodo({ nodo, ocupado, onAccion, onEditar, onEliminar }: Accione
       <Menu.Dropdown>
         <Menu.Item
           leftSection={<IconPlayerPlay size={16} />}
-          disabled={!controlable || nodo.estado === "ENCENDIDO"}
-          title={sinControl}
+          disabled={nodo.estado === "ENCENDIDO"}
           onClick={() => onAccion(nodo, "encender")}
         >
           {t("nodos.actions.turnOn")}
         </Menu.Item>
         <Menu.Item
           leftSection={<IconPlayerStop size={16} />}
-          disabled={!controlable || nodo.estado === "APAGADO"}
-          title={sinControl}
+          disabled={nodo.estado === "APAGADO"}
           onClick={() => onAccion(nodo, "apagar")}
         >
           {t("nodos.actions.turnOff")}
         </Menu.Item>
         <Menu.Item
           leftSection={<IconRefresh size={16} />}
-          disabled={!controlable}
-          title={sinControl}
           onClick={() => onAccion(nodo, "verificar")}
         >
           {t("nodos.actions.check")}
