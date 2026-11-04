@@ -113,3 +113,34 @@ export type ReemplazarItvArgs = {
 export type ReemplazarPncArgs = ReemplazarItvArgs & {
   numero: string;
 };
+
+/** GET /vehiculos/pesajes. */
+export type ObtenerPesajesArgs = {
+  matricula: string;
+  /** yyyy-MM-dd, inclusive. */
+  desde: string;
+  /** yyyy-MM-dd, inclusive. */
+  hasta: string;
+};
+
+/** PesajeVehiculoDto. */
+export type PesajeVehiculo = {
+  /** Instante ISO-8601. */
+  timestamp: string;
+  /** Peso total (vehículo más carga), en kg. */
+  peso: number;
+  /** Nombre del nodo de balanzas que lo informó. */
+  balanza: string;
+};
+
+/** PesajesVehiculoDto. */
+export type PesajesVehiculo = {
+  vehiculoId: string;
+  matricula: string;
+  desde: string;
+  hasta: string;
+  /** Del más viejo al más reciente. */
+  pesajes: PesajeVehiculo[];
+  /** Nodos de balanzas que no respondieron: si hay, puede faltar algún pesaje. */
+  nodosSinRespuesta: string[];
+};

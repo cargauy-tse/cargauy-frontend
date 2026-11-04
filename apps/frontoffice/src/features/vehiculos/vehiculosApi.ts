@@ -7,6 +7,8 @@ import type {
   DetalleVehiculo,
   ListarVehiculosArgs,
   ModificarVehiculoArgs,
+  ObtenerPesajesArgs,
+  PesajesVehiculo,
   ReemplazarItvArgs,
   ReemplazarPncArgs,
   Pagina,
@@ -28,6 +30,9 @@ export const vehiculosApi = createApi({
     obtenerVehiculo: build.query<DetalleVehiculo, string>({
       query: (id) => `/vehiculos/${encodeURIComponent(id)}`,
       providesTags: (_res, _err, id) => [{ type: "Vehiculo", id }],
+    }),
+    obtenerPesajesVehiculo: build.query<PesajesVehiculo, ObtenerPesajesArgs>({
+      query: (params) => ({ url: "/vehiculos/pesajes", params }),
     }),
     crearVehiculo: build.mutation<DetalleVehiculo, CrearVehiculoArgs>({
       query: (cuerpo) => ({ url: "/vehiculos", method: "POST", body: cuerpo }),
@@ -73,6 +78,7 @@ export const vehiculosApi = createApi({
 export const {
   useListarVehiculosQuery,
   useObtenerVehiculoQuery,
+  useObtenerPesajesVehiculoQuery,
   useCrearVehiculoMutation,
   useModificarVehiculoMutation,
   useEliminarVehiculoMutation,
