@@ -31,6 +31,36 @@ export const vehiculos = {
     viewFile: "Ver archivo",
     notLoaded: "Todavía no se cargó.",
     guides: "Guías asignadas",
+    tabs: {
+      label: "Guías y pesajes del vehículo",
+      guides: "Guías asignadas",
+      weighings: "Pesajes",
+    },
+    weighings: {
+      tableLabel: "Pesajes del vehículo",
+      period: "Período",
+      periodPlaceholder: "Elegí el rango de fechas",
+      columns: {
+        dateTime: "Fecha y hora",
+        weight: "Peso total (kg)",
+        scale: "Balanza",
+      },
+      empty: "No hay pesajes del vehículo en el período.",
+      selectPeriod: "Elegí un rango de fechas para ver los pesajes.",
+      error: "No se pudieron cargar los pesajes. Intentá nuevamente.",
+      rowsPerPage: "Filas por página",
+      showing: "Mostrando {from}–{to} de {total}",
+      unavailableTitle: "Sistema de balanzas no disponible",
+      partial:
+        "Algunas balanzas no respondieron ({nodes}): puede faltar algún pesaje.",
+      errors: {
+        BALANZAS_NO_DISPONIBLE:
+          "No pudimos consultar los pesajes porque el sistema de balanzas no responde en este momento. Intentá más tarde.",
+        RANGO_FECHAS_INVALIDO: "El período no es válido (como máximo un año).",
+        VEHICULO_NO_ENCONTRADO: "No se encontró el vehículo.",
+        SIN_CONEXION: "No pudimos conectar con el servidor. Revisá tu conexión e intentá nuevamente.",
+      },
+    },
     noGuides: "El vehículo no tiene guías asignadas.",
     guideColumns: {
       industry: "Rubro",

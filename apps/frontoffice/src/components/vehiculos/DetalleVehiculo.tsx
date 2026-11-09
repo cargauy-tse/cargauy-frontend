@@ -13,6 +13,7 @@ import {
   Modal,
   Skeleton,
   Stack,
+  Tabs,
   Text,
   Title,
   Tooltip,
@@ -39,6 +40,7 @@ import { normalizarError, type ErrorNormalizado } from "../../lib/errores";
 import { t, type I18nKey } from "../../i18n";
 import { es } from "../../i18n/es";
 import { TablaGuiasAsignadas } from "../guias/TablaGuiasAsignadas";
+import { TablaPesajesVehiculo } from "./TablaPesajesVehiculo";
 import classes from "./DetalleVehiculo.module.css";
 
 const EN_USO: I18nKey = "vehiculos.detail.deleteErrors.VEHICULO_EN_USO";
@@ -371,21 +373,31 @@ export function DetalleVehiculo({ id, empresaId }: Props) {
               )}
             </section>
           </article>
-          <div style={{ marginTop: "var(--mantine-spacing-xl)" }}>
-            <Title order={2} size="h3" mb="-0.5rem">
-              {t("vehiculos.detail.guides")}
-            </Title>
-            <TablaGuiasAsignadas
-              guias={vehiculo.guias}
-              rutaGuias={comoFuncionario ? "/funcionario/guias" : undefined}
-              columnasEncabezados={{
-                rubro: t("vehiculos.detail.guideColumns.industry"),
-                tipoCarga: t("vehiculos.detail.guideColumns.cargoType"),
-                fecha: t("vehiculos.detail.guideColumns.date"),
-                estado: t("vehiculos.detail.guideColumns.status"),
-              }}
-            />
-          </div>
+          <Tabs
+            defaultValue="guias"
+            keepMounted={false}
+            style={{ marginTop: "var(--mantine-spacing-xl)" }}
+          >
+            <Tabs.List aria-label={t("vehiculos.detail.tabs.label")}>
+              <Tabs.Tab value="guias">{t("vehiculos.detail.tabs.guides")}</Tabs.Tab>
+              <Tabs.Tab value="pesajes">{t("vehiculos.detail.tabs.weighings")}</Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panel value="guias" pt="md">
+              <TablaGuiasAsignadas
+                guias={vehiculo.guias}
+                rutaGuias={comoFuncionario ? "/funcionario/guias" : undefined}
+                columnasEncabezados={{
+                  rubro: t("vehiculos.detail.guideColumns.industry"),
+                  tipoCarga: t("vehiculos.detail.guideColumns.cargoType"),
+                  fecha: t("vehiculos.detail.guideColumns.date"),
+                  estado: t("vehiculos.detail.guideColumns.status"),
+                }}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value="pesajes" pt="md">
+              <TablaPesajesVehiculo matricula={vehiculo.matricula} />
+            </Tabs.Panel>
+          </Tabs>
         </>
       )}
 
