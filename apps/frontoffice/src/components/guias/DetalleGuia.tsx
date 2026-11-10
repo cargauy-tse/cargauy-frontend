@@ -7,6 +7,7 @@ import {
   ActionIcon,
   Avatar,
   Button,
+  Group,
   Menu,
   Skeleton,
   Stack,
@@ -41,11 +42,13 @@ import {
   GoogleMap,
   GoogleMapsProvider,
   type MapMarkerItem,
+  type MapDot,
 } from "@cargauy/google-maps";
 import { useObtenerEmpresaQuery } from "../../features/empresas/empresasApi";
 import {
   useEventosGuiaQuery,
   useObtenerGuiaQuery,
+  useRecorridoGuiaQuery,
   useRutaGuiaQuery,
 } from "../../features/guias/guiasApi";
 import type {
@@ -162,11 +165,32 @@ function MapaRecorrido({ guia }: { guia: Guia }) {
   ];
   const ruta = useRutaGuiaQuery(guia.id);
   // la guardada; las guías anteriores a que se guardaran las rutas (404) la calculan acá
-  const recorrido = ruta.data
+  const rutaEsperada = ruta.data
     ? { encodedPath: ruta.data.polilinea, color }
     : ruta.isError
       ? { origin: origen, destination: destino, color }
       : undefined;
+  // sin recorrido (404: el viaje no empezó o no hay posiciones) solo se ve la ruta esperada
+  const { data: recorrido } = useRecorridoGuiaQuery(guia.id, {
+    skip: guia.estado !== "EN_CURSO" && guia.estado !== "FINALIZADA",
+    pollingInterval: guia.estado === "EN_CURSO" ? 60_000 : 0,
+  });
+  const shade = theme.primaryShade as number;
+  const colorRecorrido = theme.colors.red[shade];
+  // amarillo: se distingue sobre el rojo del recorrido
+  const colorFueraDeRuta = theme.colors.yellow[shade];
+  // sin unirlas: una recta entre posiciones GPS no sigue las calles
+  const posiciones: MapDot[] = (recorrido?.posiciones ?? []).map((p, i) => ({
+    id: `posicion-${i}`,
+    location: { latitude: p.latitud, longitude: p.longitud },
+    color: p.fueraDeRuta ? colorFueraDeRuta : colorRecorrido,
+    title: [
+      formatearFechaHora(p.timestamp),
+      p.fueraDeRuta && t("guias.detalle.legend.offRoute"),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  }));
 
   return (
     <GoogleMapsProvider>
@@ -178,7 +202,8 @@ function MapaRecorrido({ guia }: { guia: Guia }) {
         <GoogleMap
           className={classes.mapaInterno}
           markers={marcadores}
-          route={recorrido}
+          route={rutaEsperada}
+          dots={posiciones}
           onMarkerClick={(id) => {
             const evento = eventos.find((e) => idMarcadorEvento(e.id) === id);
             if (evento) setEventoAbiertoId(evento.id);
@@ -199,7 +224,46 @@ function MapaRecorrido({ guia }: { guia: Guia }) {
           }
         />
       </div>
+      {recorrido && (
+        <Group gap="lg" mt="xs" pl="md">
+          {rutaEsperada && (
+            <Referencia color={color}>{t("guias.detalle.legend.expected")}</Referencia>
+          )}
+          <Referencia color={colorRecorrido}>{t("guias.detalle.legend.actual")}</Referencia>
+          {recorrido.posiciones.some((p) => p.fueraDeRuta) && (
+            <Referencia color={colorFueraDeRuta}>{t("guias.detalle.legend.offRoute")}</Referencia>
+          )}
+        </Group>
+      )}
     </GoogleMapsProvider>
+  );
+}
+
+function Referencia({ color, children }: { color: string; children: string }) {
+  return (
+    <Group gap={6} wrap="nowrap">
+      <span className={classes.referencia} style={{ backgroundColor: color }} aria-hidden />
+      <Text size="sm">{children}</Text>
+    </Group>
+  );
+}
+
+/** Distancia recorrida según el tracking; nada si el viaje no tiene recorrido. */
+function RecorridoReal({ guia }: { guia: Guia }) {
+  const { data: recorrido } = useRecorridoGuiaQuery(guia.id, {
+    skip: guia.estado !== "EN_CURSO" && guia.estado !== "FINALIZADA",
+    pollingInterval: guia.estado === "EN_CURSO" ? 60_000 : 0,
+  });
+  if (!recorrido) return null;
+  return (
+    <Dato icono={<IconRoute size={16} />} etiqueta={t("guias.detalle.actualRoute")}>
+      {t(
+        recorrido.enCurso
+          ? "guias.detalle.actualRouteDistanceSoFar"
+          : "guias.detalle.actualRouteDistance",
+        { distancia: formatearKm(recorrido.distanciaKm) },
+      )}
+    </Dato>
   );
 }
 
@@ -475,6 +539,7 @@ export function DetalleGuia({
                 <Coordenadas {...guia.ubicacionDestino} />
               </Dato>
               <RutaEsperada guiaId={guia.id} />
+              <RecorridoReal guia={guia} />
             </dl>
           </section>
 

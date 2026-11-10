@@ -69,6 +69,31 @@ export type RutaGuia = {
   duracionSegundos: number;
 };
 
+/**
+ * RecorridoGuiaDto: recorrido real según las posiciones del Sistema de Tracking
+ * (GET /guias/{id}/recorrido). 404 RECORRIDO_NO_ENCONTRADO si el viaje no
+ * empezó o no hay posiciones.
+ */
+export type RecorridoGuia = {
+  /** Distancia recorrida, sumando las rectas entre posiciones consecutivas. */
+  distanciaKm: number;
+  /** Instantes de la primera y la última posición. */
+  desde: string;
+  hasta: string;
+  /** El viaje sigue en curso: van a seguir llegando posiciones. */
+  enCurso: boolean;
+  /** En orden. */
+  posiciones: PosicionRecorrido[];
+};
+
+export type PosicionRecorrido = {
+  timestamp: string;
+  latitud: number;
+  longitud: number;
+  /** Más lejos de la ruta esperada que la tolerancia de desvío. */
+  fueraDeRuta: boolean;
+};
+
 /** CrearGuiaDto (POST /guias). */
 export type CrearGuia = {
   empresaId: string;
