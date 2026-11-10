@@ -1,6 +1,7 @@
 export { GoogleMap } from "./GoogleMap";
 export type { GoogleMapProps, MapInfoWindow, MapPath } from "./GoogleMap";
 export type { MapCircle } from "./EditableCircle";
+export type { MapDot } from "./MapDot";
 export { GoogleMapsProvider } from "./GoogleMapsProvider";
 export type { StoredRouteProps } from "./StoredRoute";
 export type { ComputedRoute, SuggestedRouteProps } from "./SuggestedRoute";

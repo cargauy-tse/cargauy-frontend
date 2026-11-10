@@ -12,6 +12,7 @@ import type {
   ListarTodasGuiasArgs,
   ModificarGuia,
   ResumenGuia,
+  RecorridoGuia,
   RutaGuia,
   VehiculoDisponible,
 } from "./types";
@@ -56,6 +57,10 @@ export const guiasApi = createApi({
     rutaGuia: build.query<RutaGuia, string>({
       query: (id) => `/guias/${encodeURIComponent(id)}/ruta`,
       providesTags: (_res, _err, id) => [{ type: "Guia", id: `ruta-${id}` }],
+    }),
+    recorridoGuia: build.query<RecorridoGuia, string>({
+      query: (id) => `/guias/${encodeURIComponent(id)}/recorrido`,
+      providesTags: (_res, _err, id) => [{ type: "Guia", id: `recorrido-${id}` }],
     }),
     eventosGuia: build.query<EventoViaje[], string>({
       query: (id) => `/guias/${encodeURIComponent(id)}/eventos`,
@@ -105,6 +110,7 @@ export const {
   useListarTodasGuiasQuery,
   useObtenerGuiaQuery,
   useRutaGuiaQuery,
+  useRecorridoGuiaQuery,
   useEventosGuiaQuery,
   useVehiculosDisponiblesQuery,
   useChoferesDisponiblesQuery,

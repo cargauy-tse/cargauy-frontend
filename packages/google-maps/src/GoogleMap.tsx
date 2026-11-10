@@ -9,6 +9,7 @@ import {
 } from "@vis.gl/react-google-maps";
 import type { ReactNode } from "react";
 import { EditableCircle, type MapCircle } from "./EditableCircle";
+import { MapDotMarker, type MapDot } from "./MapDot";
 import type { Location } from "./location";
 import { MapMarker, type MapMarkerItem } from "./MapMarker";
 import { StoredRoute, type StoredRouteProps } from "./StoredRoute";
@@ -69,6 +70,8 @@ export interface GoogleMapProps {
   /** Ruta a calcular entre origen y destino, o una ya guardada. */
   route?: SuggestedRouteProps | StoredRouteProps;
   paths?: MapPath[];
+  /** Puntos sueltos, debajo de los marcadores. */
+  dots?: MapDot[];
   circles?: MapCircle[];
   infoWindow?: MapInfoWindow | null;
   /** Centro y zoom iniciales; por defecto, Montevideo a nivel ciudad. */
@@ -89,6 +92,7 @@ export function GoogleMap({
   className,
   route,
   paths = [],
+  dots = [],
   circles = [],
   infoWindow,
   defaultCenter,
@@ -141,6 +145,9 @@ export function GoogleMap({
         draggableCursor={onMapClick ? "crosshair" : undefined}
         onClick={onMapClick ? handleMapClick : undefined}
       >
+        {dots.map((dot) => (
+          <MapDotMarker key={dot.id} {...dot} />
+        ))}
         {markers.map((marker) => (
           <MapMarker
             key={marker.id}
