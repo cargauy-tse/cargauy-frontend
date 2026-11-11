@@ -1,24 +1,44 @@
 # cargauy-frontend
 
-Aplicaciones web (Next.js) de la plataforma **carga.uy** — Taller de Sistemas Empresariales, Grupo 06, 2026.
+Aplicaciones web (Next.js) de **carga.uy** — Taller de Sistemas Empresariales, Grupo 06, 2026.
 
-Contiene dos aplicaciones independientes, cada una desplegada en su propio contenedor:
+- **`apps/frontoffice/`**: ciudadanos (responsables de empresa transportista) y funcionarios del MTOP.
+- **`apps/backoffice/`**: autoridades y administradores del MTOP.
 
-- **`apps/frontoffice/`**: usada por ciudadanos (responsables de empresa transportista) y funcionarios del MTOP para gestionar empresas, vehículos, guías e infracciones.
-- **`apps/backoffice/`**: usada por autoridades y administradores del MTOP para consultar reportes/dashboards y gestionar usuarios, roles y nodos periféricos.
+## Requisitos
 
-Repos relacionados: [`cargauy-mobile`](https://gitlab.fing.edu.uy/tse-06/cargauy-mobile) (app del chofer) y [`cargauy-backend`](https://gitlab.fing.edu.uy/tse-06/cargauy-backend) (componente central y de ingesta de tracking).
+Node.js 24 o superior y el backend (`cargauy-backend`) levantado.
 
-## Desarrollo
+## Configuración (`.env`)
 
-Monorepo con [npm workspaces](https://docs.npmjs.com/cli/using-npm/workspaces). Stack: Next.js (App Router), React, TypeScript y Mantine.
+Cada app tiene su propio `.env`:
 
-```bash
-npm install
-npm run dev:front   # frontoffice
-npm run dev:back    # backoffice
-npm run build       # build de ambas apps
+```sh
+cp apps/frontoffice/.env.example apps/frontoffice/.env
+cp apps/backoffice/.env.example apps/backoffice/.env
+```
+
+- `NEXT_PUBLIC_API_URL`: URL de la API del backend. El valor por defecto (`http://localhost:8080/api`) sirve con el backend levantado en local.
+- `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`: clave de la API de Google Maps (Maps JavaScript, Places y Geocoding). Sin ella no se muestran los mapas.
+
+## Levantar todo
+
+```sh
+./levantar.sh
+```
+
+Instala las dependencias (`npm ci`) y levanta las dos apps en modo desarrollo, con los logs de ambas en la misma terminal (cada línea lleva el prefijo `[frontoffice]` o `[backoffice]`). Ctrl+C detiene las dos.
+
+- Frontoffice: http://localhost:3000
+- Backoffice: http://localhost:3001
+
+Los puertos tienen que coincidir con `FRONTOFFICE_URL` y `BACKOFFICE_URL` del `.env` del backend (CORS).
+
+## Otros comandos
+
+```sh
+npm run build   # build de ambas apps
 npm run lint
 ```
 
-Los componentes compartidos entre apps deben vivir en paquetes dentro de `packages/` (por ejemplo `packages/ui`) y consumirse como dependencias del workspace.
+Monorepo con npm workspaces. Los componentes compartidos entre apps van en paquetes dentro de `packages/`.
