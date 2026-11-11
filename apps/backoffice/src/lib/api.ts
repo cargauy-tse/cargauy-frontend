@@ -26,10 +26,41 @@ export const baseQueryPublica = fetchBaseQuery({
   },
 });
 
+/** La sesión de esta pestaña, tal como la tiene el store. */
+const sesionLocal = (getState: () => unknown) =>
+  (getState() as { auth: { sesion: { rol: string; ci?: string } | null } }).auth.sesion;
+
 /**
- * Llamadas con sesión: un 401 (venció o la revocaron) la cierra en el cliente
- * y manda al usuario al login. La navegación completa descarta además el caché
- * de RTK Query, así no quedan datos ni errores de la sesión anterior.
+ * Cierra la sesión en el cliente y manda al login. La navegación completa
+ * descarta además el caché de RTK Query, así no quedan datos ni errores de la
+ * sesión anterior.
+ */
+export function expulsarAlLogin(dispatch: (accion: ReturnType<typeof cerrarSesion>) => unknown) {
+  dispatch(cerrarSesion());
+  if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+    window.location.assign("/login");
+  }
+}
+
+/**
+ * La cookie de sesión es una sola por navegador (compartida entre backoffice y
+ * frontoffice): si en otra pestaña se inició sesión con otro usuario o rol, la
+ * sesión que esta pestaña cree tener ya no existe.
+ */
+export function sigueSiendoLaMismaSesion(
+  local: { rol: string; ci?: string } | null,
+  remota: { rol: string; ci?: string },
+): boolean {
+  return local !== null && local.rol === remota.rol && (local.ci ?? null) === (remota.ci ?? null);
+}
+
+/**
+ * Llamadas con sesión:
+ * - un 401 (venció o la revocaron) cierra la sesión y manda al login;
+ * - un 403 puede ser una regla de negocio o que la cookie cambió en otra
+ *   pestaña (p. ej. un admin que después entró al frontoffice como
+ *   funcionario). Se pregunta a /auth/me quién es la sesión real: si ya no es
+ *   la de esta pestaña, se trata igual que una sesión cerrada.
  */
 export const baseQueryAutenticada: BaseQueryFn<
   string | FetchArgs,
@@ -37,10 +68,15 @@ export const baseQueryAutenticada: BaseQueryFn<
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
   const resultado = await baseQueryPublica(args, api, extraOptions);
-  if (resultado.error?.status === 401) {
-    api.dispatch(cerrarSesion());
-    if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
-      window.location.assign("/login");
+  const estado = resultado.error?.status;
+
+  if (estado === 401) {
+    expulsarAlLogin(api.dispatch);
+  } else if (estado === 403) {
+    const actual = await baseQueryPublica("/auth/me", api, extraOptions);
+    const remota = actual.data as { rol: string; ci?: string } | undefined;
+    if (!remota || !sigueSiendoLaMismaSesion(sesionLocal(api.getState), remota)) {
+      expulsarAlLogin(api.dispatch);
     }
   }
   return resultado;
