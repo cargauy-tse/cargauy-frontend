@@ -386,6 +386,7 @@ export function DetalleVehiculo({ id, empresaId }: Props) {
               <TablaGuiasAsignadas
                 guias={vehiculo.guias}
                 rutaGuias={comoFuncionario ? "/funcionario/guias" : undefined}
+                conModificar={!comoFuncionario}
                 columnasEncabezados={{
                   rubro: t("vehiculos.detail.guideColumns.industry"),
                   tipoCarga: t("vehiculos.detail.guideColumns.cargoType"),

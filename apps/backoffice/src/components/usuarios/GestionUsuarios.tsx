@@ -143,6 +143,11 @@ export function GestionUsuarios() {
           setPagina(1);
         }}
         onClickFila={(u) => router.push(`/usuarios/${encodeURIComponent(u.id)}`)}
+        accionModificar={{
+          texto: t("usuarios.detail.modify"),
+          describirFila: (u) => `${u.nombre} ${u.apellido}`,
+          onClick: (u) => router.push(`/usuarios/${encodeURIComponent(u.id)}/modificar`),
+        }}
         cargando={isFetching}
         error={isError}
         accionCrear={{

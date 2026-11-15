@@ -162,6 +162,7 @@ export function DetalleChofer({ id, empresaId }: Props) {
             <TablaGuiasAsignadas
               guias={chofer.guias}
               rutaGuias={comoFuncionario ? "/funcionario/guias" : undefined}
+              conModificar={!comoFuncionario}
               columnasEncabezados={{
                 rubro: t("choferes.detail.guideColumns.industry"),
                 tipoCarga: t("choferes.detail.guideColumns.cargoType"),

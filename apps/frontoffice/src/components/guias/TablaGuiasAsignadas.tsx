@@ -13,6 +13,7 @@ import { FiltroEstadoGuia } from "./FiltroEstadoGuia";
 import { FiltroRubroGuia } from "./FiltroRubroGuia";
 import { FiltroTipoCargaGuia } from "./FiltroTipoCargaGuia";
 import { formatearFecha } from "./formulario";
+import { accionModificarGuia } from "./GestionGuias";
 
 const TAMANIO_INICIAL = 10;
 
@@ -38,13 +39,20 @@ type Props = {
   columnasEncabezados: { rubro: string; tipoCarga: string; fecha: string; estado: string };
   /** Ruta del detalle de las guías: la del funcionario es otra. */
   rutaGuias?: string;
+  /** Muestra el botón de modificar en cada fila (solo el encargado). */
+  conModificar?: boolean;
 };
 
 /**
  * Guías ya cargadas en el detalle de un vehículo o chofer: la página y la
  * búsqueda se resuelven acá, sin pedirle nada más al backend.
  */
-export function TablaGuiasAsignadas({ guias, columnasEncabezados: enc, rutaGuias = "/guias" }: Props) {
+export function TablaGuiasAsignadas({
+  guias,
+  columnasEncabezados: enc,
+  rutaGuias = "/guias",
+  conModificar = false,
+}: Props) {
   const router = useRouter();
   const [pagina, setPagina] = useState(1);
   const [tamanio, setTamanio] = useState(TAMANIO_INICIAL);
@@ -122,6 +130,7 @@ export function TablaGuiasAsignadas({ guias, columnasEncabezados: enc, rutaGuias
       }
       filtrosActivos={estado !== null || filtroRubro !== null || filtroTipoCarga !== null}
       onClickFila={(g) => router.push(`${rutaGuias}/${encodeURIComponent(g.id)}`)}
+      accionModificar={conModificar ? accionModificarGuia(router.push) : undefined}
       textos={{
         vacio: t("guias.listado.table.empty"),
         sinResultados: t("guias.listado.table.noResults"),
