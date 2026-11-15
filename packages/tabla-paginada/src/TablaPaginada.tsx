@@ -1,8 +1,21 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Alert, Button, Menu, Pagination, Select, Skeleton, Table, Text, TextInput } from "@mantine/core";
-import { IconPlus, IconSearch } from "@tabler/icons-react";
+import {
+  ActionIcon,
+  Alert,
+  Button,
+  Menu,
+  Pagination,
+  Select,
+  Skeleton,
+  Table,
+  Text,
+  TextInput,
+  Tooltip,
+  VisuallyHidden,
+} from "@mantine/core";
+import { IconPencil, IconPlus, IconSearch } from "@tabler/icons-react";
 import classes from "./TablaPaginada.module.css";
 
 export type ColumnaTabla<T> = {
@@ -21,6 +34,22 @@ export type AccionCrear = {
   texto: string;
   onClick?: () => void;
   opciones?: { texto: string; onClick: () => void }[];
+};
+
+/**
+ * Botón de modificar al final de cada fila, para ir directo al formulario sin
+ * pasar por el detalle. Solo se pasa si el rol de la sesión puede modificar.
+ */
+export type AccionModificar<T> = {
+  /** Texto del tooltip y del aria-label (se le agrega la fila, si se da). */
+  texto: string;
+  onClick: (fila: T) => void;
+  /** Identifica la fila en el aria-label, ej. la matrícula: "Modificar ABC1234". */
+  describirFila?: (fila: T) => string;
+  /** Filas que el rol podría modificar pero hoy no (ej. una guía ya iniciada). */
+  deshabilitada?: (fila: T) => boolean;
+  /** Tooltip del botón deshabilitado. */
+  motivoDeshabilitada?: string;
 };
 
 export type TextosTabla = {
@@ -49,6 +78,7 @@ export type TablaPaginadaProps<T> = {
   textos: TextosTabla;
   onClickFila?: (fila: T) => void;
   accionCrear?: AccionCrear;
+  accionModificar?: AccionModificar<T>;
   busqueda?: string;
   onCambiarBusqueda?: (busqueda: string) => void;
   filtros?: ReactNode;
@@ -72,6 +102,7 @@ export function TablaPaginada<T>({
   textos,
   onClickFila,
   accionCrear,
+  accionModificar,
   busqueda,
   onCambiarBusqueda,
   filtros,
@@ -82,6 +113,7 @@ export function TablaPaginada<T>({
   const sinFilas = !cargaInicial && !error && filas.length === 0;
   const desde = totalElementos === 0 ? 0 : (pagina - 1) * tamanio + 1;
   const hasta = Math.min(pagina * tamanio, totalElementos);
+  const totalColumnas = columnas.length + (accionModificar ? 1 : 0);
 
   return (
     <>
@@ -141,6 +173,11 @@ export function TablaPaginada<T>({
                     {col.encabezado}
                   </Table.Th>
                 ))}
+                {accionModificar && (
+                  <Table.Th scope="col" w={ANCHO_ACCIONES}>
+                    <VisuallyHidden>{accionModificar.texto}</VisuallyHidden>
+                  </Table.Th>
+                )}
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -152,6 +189,7 @@ export function TablaPaginada<T>({
                           <Skeleton height={16} radius="sm" />
                         </Table.Td>
                       ))}
+                      {accionModificar && <Table.Td />}
                     </Table.Tr>
                   ))
                 : filas.map((fila) => (
@@ -172,11 +210,16 @@ export function TablaPaginada<T>({
                           {col.render(fila)}
                         </Table.Td>
                       ))}
+                      {accionModificar && (
+                        <Table.Td className={classes.acciones}>
+                          <BotonModificar accion={accionModificar} fila={fila} />
+                        </Table.Td>
+                      )}
                     </Table.Tr>
                   ))}
               {sinFilas && (
                 <Table.Tr className={classes.placeholder}>
-                  <Table.Td colSpan={columnas.length} className={classes.emptyCell}>
+                  <Table.Td colSpan={totalColumnas} className={classes.emptyCell}>
                     {Array.from({ length: tamanio }, (_, i) => (
                       <div key={i} aria-hidden="true" className={classes.emptyRow}>
                         &nbsp;
@@ -193,6 +236,7 @@ export function TablaPaginada<T>({
                     {columnas.map((col) => (
                       <Table.Td key={col.clave}>&nbsp;</Table.Td>
                     ))}
+                    {accionModificar && <Table.Td />}
                   </Table.Tr>
                 ))}
             </Table.Tbody>
@@ -231,5 +275,36 @@ export function TablaPaginada<T>({
         </div>
       </div>
     </>
+  );
+}
+
+const ANCHO_ACCIONES = 64;
+
+function BotonModificar<T>({ accion, fila }: { accion: AccionModificar<T>; fila: T }) {
+  const deshabilitada = accion.deshabilitada?.(fila) ?? false;
+  const descripcion = accion.describirFila?.(fila);
+  const etiqueta = descripcion ? `${accion.texto} ${descripcion}` : accion.texto;
+  const tooltip = deshabilitada && accion.motivoDeshabilitada ? accion.motivoDeshabilitada : accion.texto;
+
+  return (
+    <Tooltip label={tooltip} position="left" withinPortal>
+      {/* el span recibe el mouse aunque el botón esté deshabilitado (si no, no
+          aparece el tooltip) y corta el click para que no abra el detalle */}
+      <span
+        className={classes.boton}
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        <ActionIcon
+          variant="subtle"
+          color="primary"
+          aria-label={etiqueta}
+          disabled={deshabilitada}
+          onClick={() => accion.onClick(fila)}
+        >
+          <IconPencil size={18} />
+        </ActionIcon>
+      </span>
+    </Tooltip>
   );
 }

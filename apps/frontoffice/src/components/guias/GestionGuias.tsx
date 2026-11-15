@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Text } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { TablaPaginada, type ColumnaTabla } from "@cargauy/tabla-paginada";
+import { TablaPaginada, type AccionModificar, type ColumnaTabla } from "@cargauy/tabla-paginada";
 import { useEmpresaActiva } from "../../features/empresas/useEmpresaActiva";
 import { useListarGuiasQuery } from "../../features/guias/guiasApi";
 import type { EstadoGuia, ResumenGuia, Rubro, TipoCarga } from "../../features/guias/types";
@@ -15,7 +15,7 @@ import { EstadoGuiaBadge } from "./EstadoGuiaBadge";
 import { FiltroEstadoGuia } from "./FiltroEstadoGuia";
 import { FiltroRubroGuia } from "./FiltroRubroGuia";
 import { FiltroTipoCargaGuia } from "./FiltroTipoCargaGuia";
-import { formatearFecha, nombreChofer } from "./formulario";
+import { esModificable, formatearFecha, nombreChofer } from "./formulario";
 import classes from "./AltaGuia.module.css";
 
 const TAMANIO_INICIAL = 10;
@@ -94,6 +94,22 @@ export const columnas: ColumnaTabla<ResumenGuia>[] = [
   columnaEstado,
 ];
 
+/**
+ * Botón de modificar de las grillas de guías del encargado. Las que ya no se
+ * pueden modificar (DA004) quedan con el botón deshabilitado, igual que en el detalle.
+ */
+export function accionModificarGuia(
+  navegar: (ruta: string) => void,
+): AccionModificar<Pick<ResumenGuia, "id" | "estado" | "fecha">> {
+  return {
+    texto: t("guias.detalle.modify"),
+    describirFila: (g) => formatearFecha(g.fecha),
+    deshabilitada: (g) => !esModificable(g),
+    motivoDeshabilitada: t("guias.detalle.lockedTitle"),
+    onClick: (g) => navegar(`/guias/${encodeURIComponent(g.id)}/modificar`),
+  };
+}
+
 /** Guías de la empresa activa, para el encargado. */
 export function GestionGuias() {
   const router = useRouter();
@@ -144,6 +160,7 @@ export function GestionGuias() {
         setPagina(1);
       }}
       onClickFila={(g) => router.push(`/guias/${encodeURIComponent(g.id)}`)}
+      accionModificar={accionModificarGuia(router.push)}
       busqueda={busqueda}
       onCambiarBusqueda={(valor) => {
         setBusqueda(valor);

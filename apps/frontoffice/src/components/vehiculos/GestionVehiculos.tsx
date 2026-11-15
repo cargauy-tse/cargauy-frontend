@@ -59,6 +59,11 @@ export function GestionVehiculos() {
           setPagina(1);
         }}
         onClickFila={(v) => router.push(`/vehiculos/${encodeURIComponent(v.id)}`)}
+        accionModificar={{
+          texto: t("vehiculos.detail.modify"),
+          describirFila: (v) => v.matricula,
+          onClick: (v) => router.push(`/vehiculos/${encodeURIComponent(v.id)}/modificar`),
+        }}
         busqueda={busqueda}
         onCambiarBusqueda={(valor) => {
           setBusqueda(valor);
