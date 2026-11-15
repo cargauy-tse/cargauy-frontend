@@ -27,7 +27,7 @@ cp apps/backoffice/.env.example apps/backoffice/.env
 ./levantar.sh
 ```
 
-Instala las dependencias (`npm ci`) y levanta las dos apps en modo desarrollo, con los logs de ambas en la misma terminal (cada línea lleva el prefijo `[frontoffice]` o `[backoffice]`). Ctrl+C detiene las dos.
+Instala las dependencias (`npm install`) y levanta las dos apps en modo desarrollo, con los logs de ambas en la misma terminal (cada línea lleva el prefijo `[frontoffice]` o `[backoffice]`). Ctrl+C, o que se caiga una de las apps, detiene las dos. Con las dependencias ya instaladas alcanza con `npm run dev`.
 
 - Frontoffice: http://localhost:3000
 - Backoffice: http://localhost:3001
