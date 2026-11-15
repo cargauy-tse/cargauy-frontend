@@ -6,6 +6,7 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "concurrently --kill-others --names frontoffice,backoffice \"npm run dev -w frontoffice -- -p 3000\" \"npm run dev -w backoffice -- -p 3001\"",
     "dev:front": "npm run dev -w frontoffice",
     "dev:back": "npm run dev -w backoffice",
     "build": "npm run build --workspace=apps/frontoffice --workspace=apps/backoffice",
@@ -15,5 +16,8 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
   }
 }
