@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function DetalleInfraccionPage({ params, searchParams }: PageProps<"/infracciones/[id]">) {
   return (
-    <PaginaProtegida rol="ADMINISTRADOR" titleKey="layout.pages.infractionDetail.title">
+    <PaginaProtegida rol={["ADMINISTRADOR", "AUTORIDAD"]} titleKey="layout.pages.infractionDetail.title">
       <Suspense fallback={<p>Cargando...</p>}>
         <DetalleInfraccionConId params={params} searchParams={searchParams} />
       </Suspense>

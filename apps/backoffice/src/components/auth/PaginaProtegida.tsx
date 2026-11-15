@@ -8,8 +8,11 @@ import { rutaInicio } from "../../features/auth/types";
 import { useAppSelector } from "../../lib/hooks";
 import { t, type I18nKey } from "../../i18n";
 
+type Rol = "AUTORIDAD" | "ADMINISTRADOR";
+
 type Props = {
-  rol: "AUTORIDAD" | "ADMINISTRADOR";
+  /** El rol, o los roles, que pueden ver la página. */
+  rol: Rol | readonly Rol[];
   titleKey?: I18nKey;
   children?: ReactNode;
 };
@@ -23,7 +26,8 @@ export function PaginaProtegida({ rol, titleKey, children }: Props) {
   const router = useRouter();
   const sesion = useAppSelector(selectSesion);
   const cargando = useAppSelector(selectCargandoSesion);
-  const permitido = sesion?.rol === rol;
+  const roles: readonly string[] = typeof rol === "string" ? [rol] : rol;
+  const permitido = !!sesion && roles.includes(sesion.rol);
   const hidratado = useHidratado();
 
   useEffect(() => {

@@ -50,8 +50,17 @@ export const RUTAS_CONFIGURACION = [
 
 export const RUTA_METRICAS = { href: "/metricas", labelKey: "layout.pages.metrics.nav" } as const;
 
+/** Opciones de la autoridad: el dashboard es su inicio; el resto, de solo consulta. */
+export const RUTA_DASHBOARD = { href: "/dashboard", labelKey: "layout.nav.dashboard" } as const;
+export const RUTA_EMPRESAS = { href: "/empresas", labelKey: "layout.nav.companies" } as const;
+export const RUTAS_INFRACCIONES = [
+  { href: "/infracciones", labelKey: "layout.nav.infractions" },
+  { href: "/infracciones/recurrentes", labelKey: "layout.nav.recurringInfractions" },
+] as const;
+export const RUTA_GUIAS = { href: "/guias", labelKey: "layout.nav.guides" } as const;
+
 export function rutaInicio(rol: string | undefined): string {
   if (rol === "ADMINISTRADOR") return RUTAS_ADMIN[0].href;
-  if (rol === "AUTORIDAD") return "/dashboard";
+  if (rol === "AUTORIDAD") return RUTA_DASHBOARD.href;
   return "/login";
 }

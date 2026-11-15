@@ -6,6 +6,7 @@ import { t } from "../../i18n";
 import { formatearFechaDeInstante } from "../../features/infracciones/formato";
 import { kg, movimientos, TablaEventosCarga } from "./TablaEventosCarga";
 import classes from "./DetalleInfraccion.module.css";
+import { GuiaDeLaEvidencia } from "./GuiaDeLaEvidencia";
 
 /**
  * Evidencia de EXCESO_DE_CARGA_IMPLICITO: un resumen con la carga acumulada según los eventos y la carga máxima
@@ -13,6 +14,7 @@ import classes from "./DetalleInfraccion.module.css";
  */
 export function EvidenciaExcesoDeCargaImplicito({
   evidencia,
+  rutaGuias,
 }: {
   evidencia: Partial<Evidencia> & {
     guiaId: string;
@@ -23,6 +25,8 @@ export function EvidenciaExcesoDeCargaImplicito({
     toleranciaKg: number;
     cargaMaximaPermitida: number;
   };
+  /** Con la ruta del detalle de las guías, la guía es un enlace. */
+  rutaGuias?: string;
 }) {
   const lista = movimientos(evidencia.eventos ?? [], { sinNegativa: true });
   const exceso = evidencia.exceso ?? evidencia.cargaAcumulada - evidencia.cargaMaximaPermitida;
@@ -37,9 +41,9 @@ export function EvidenciaExcesoDeCargaImplicito({
     <>
       <Text className={classes.resumen}>
         {antes}
-        <Text span inherit fw={600}>
+        <GuiaDeLaEvidencia guiaId={evidencia.guiaId} rutaGuias={rutaGuias}>
           {t("infracciones.detalle.excesoImplicito.guia")}
-        </Text>
+        </GuiaDeLaEvidencia>
         {despues}{" "}
         {t("infracciones.detalle.excesoImplicito.regla", {
           capacidad: kg(evidencia.capacidad),

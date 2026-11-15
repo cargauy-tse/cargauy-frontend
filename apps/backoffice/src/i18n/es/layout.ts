@@ -2,6 +2,11 @@ export const layout = {
   nav: {
     audit: "Auditoría",
     settings: "Configuración",
+    dashboard: "Dashboard",
+    companies: "Empresas",
+    infractions: "Infracciones",
+    recurringInfractions: "Infracciones recurrentes",
+    guides: "Guías",
   },
   pages: {
     dashboard: { title: "Dashboard" },
@@ -15,5 +20,14 @@ export const layout = {
     infractionDetail: { title: "Detalle de la infracción" },
     profile: { title: "Perfil de usuario" },
     metrics: { title: "Métricas del sistema", nav: "Métricas" },
+    companies: { title: "Empresas" },
+    companyDetail: { title: "Detalle de la empresa" },
+    vehicleDetail: { title: "Detalle del vehículo" },
+    driverDetail: { title: "Detalle del chofer" },
+    managerDetail: { title: "Detalle del encargado" },
+    infractions: { title: "Infracciones" },
+    recurringInfractions: { title: "Infracciones recurrentes" },
+    guides: { title: "Guías" },
+    guideDetail: { title: "Detalle de la guía" },
   },
 } as const;
