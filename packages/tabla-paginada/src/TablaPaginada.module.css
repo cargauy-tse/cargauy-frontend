@@ -113,6 +113,15 @@
   background-color: var(--mantine-color-gray-0);
 }
 
+.table td.acciones {
+  padding-block: 0.4rem;
+  text-align: right;
+}
+
+.boton {
+  display: inline-flex;
+}
+
 .placeholder {
   pointer-events: none;
 }
