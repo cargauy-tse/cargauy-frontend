@@ -1,0 +1,37 @@
+export const choferes = {
+  tableLabel: "Listado de choferes",
+  columns: {
+    ci: "Cédula",
+    firstName: "Nombre",
+    lastName: "Apellido",
+  },
+  table: {
+    empty: "La empresa no tiene choferes registrados.",
+    noResults: "No hay choferes que coincidan con la búsqueda.",
+    error: "No se pudo cargar el listado de choferes. Intentá nuevamente.",
+    search: "Buscar por cédula, nombre o apellido",
+    rowsPerPage: "Filas por página",
+    showing: "Mostrando {from}–{to} de {total}",
+  },
+  detail: {
+    backToCompany: "Volver a la empresa",
+    personalData: "Datos de usuario",
+    ci: "Cédula de identidad",
+    name: "Nombre",
+    surname: "Apellido",
+    email: "Correo electrónico",
+    birthDate: "Fecha de nacimiento",
+    guides: "Guías asignadas",
+    noGuides: "El chofer no tiene guías asignadas.",
+    guideColumns: {
+      industry: "Rubro",
+      cargoType: "Tipo de carga",
+      weight: "Peso (kg)",
+      date: "Fecha",
+      status: "Estado",
+    },
+    notAvailable: "No disponible",
+    notFound: "No se encontró el chofer.",
+    error: "No se pudo cargar el chofer. Intentá nuevamente.",
+  },
+} as const;

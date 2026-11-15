@@ -6,6 +6,7 @@ import { t } from "../../i18n";
 import { formatearFechaDeInstante } from "../../features/infracciones/formato";
 import { kg, movimientos, TablaEventosCarga } from "./TablaEventosCarga";
 import classes from "./DetalleInfraccion.module.css";
+import { GuiaDeLaEvidencia } from "./GuiaDeLaEvidencia";
 
 /**
  * Evidencia de SECUENCIA_DE_EVENTOS_IMPOSIBLE: un resumen del viaje y, por cada descarga mayor a la carga que
@@ -13,8 +14,11 @@ import classes from "./DetalleInfraccion.module.css";
  */
 export function EvidenciaSecuenciaDeEventosImposible({
   evidencia,
+  rutaGuias,
 }: {
   evidencia: Partial<Evidencia> & { guiaId: string; matricula: string; inicioViaje: string };
+  /** Con la ruta del detalle de las guías, la guía es un enlace. */
+  rutaGuias?: string;
 }) {
   const inconsistencias = evidencia.inconsistencias ?? [];
   const varias = inconsistencias.length > 1;
@@ -28,9 +32,9 @@ export function EvidenciaSecuenciaDeEventosImposible({
     <>
       <Text className={classes.resumen}>
         {antes}
-        <Text span inherit fw={600}>
+        <GuiaDeLaEvidencia guiaId={evidencia.guiaId} rutaGuias={rutaGuias}>
           {t("infracciones.detalle.secuenciaImposible.guia")}
-        </Text>
+        </GuiaDeLaEvidencia>
         {despues}
         {inconsistencias.length > 0 && (
           <>

@@ -1,7 +1,53 @@
-// Textos del detalle de infracción, los mismos que en el frontoffice
+// Textos de las infracciones, los mismos que en el frontoffice
 export const infracciones = {
+  // Listado de la autoridad: todas las infracciones juntas, pendientes y resueltas
+  listado: {
+    tableLabel: "Infracciones",
+    empty: "No hay infracciones.",
+    empresa: "Empresa",
+  },
+  recurrentes: {
+    tableLabel: "Infracciones recurrentes",
+    empty: "No hay infracciones recurrentes.",
+    noResults: "No hay infracciones recurrentes que coincidan con los filtros.",
+    error: "No se pudieron cargar las infracciones recurrentes. Intentá nuevamente.",
+    columns: {
+      fecha: "Fecha de detección",
+      empresa: "Empresa",
+      tipo: "Tipo",
+      infracciones: "Infracciones detectadas",
+    },
+    verInfracciones: "Ver infracciones",
+    infraccion: "Infracción {numero}",
+    tipos: {
+      EXCESO_DE_CARGA_RECURRENTE: "Exceso de carga recurrente",
+      VEHICULO_SIN_HABILITACION_VIGENTE_RECURRENTE: "Vehículo sin habilitación vigente recurrente",
+      VIAJE_SIN_GUIA_RECURRENTE: "Viaje sin guía recurrente",
+      DESVIO_DE_RUTA_RECURRENTE: "Desvío de ruta recurrente",
+      EVENTO_NO_NOTIFICADO_RECURRENTE: "Evento no notificado recurrente",
+      SECUENCIA_DE_EVENTOS_IMPOSIBLE_RECURRENTE: "Secuencia de eventos imposible recurrente",
+    },
+  },
+  columns: {
+    tipo: "Tipo",
+    estado: "Estado",
+    creado: "Fecha de creación",
+  },
+  filter: {
+    tipo: "Tipo",
+    clearTipo: "Quitar filtro de tipo",
+    estado: "Estado",
+    clearEstado: "Quitar filtro de estado",
+  },
+  table: {
+    noResults: "No hay infracciones que coincidan con los filtros.",
+    error: "No se pudieron cargar las infracciones. Intentá nuevamente.",
+    rowsPerPage: "Filas por página",
+    showing: "Mostrando {from}-{to} de {total}",
+  },
   detalle: {
     back: "Volver a la auditoría",
+    backToList: "Volver al listado",
     notFound: "No se encontró la infracción.",
     error: "No se pudo cargar la infracción. Intentá nuevamente.",
     loading: "Cargando infracción",

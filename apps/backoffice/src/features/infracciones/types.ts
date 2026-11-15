@@ -10,6 +10,16 @@ export const TIPOS_INFRACCION = [
 ] as const;
 export type TipoInfraccion = (typeof TIPOS_INFRACCION)[number];
 
+export const TIPOS_INFRACCION_RECURRENTE = [
+  "EXCESO_DE_CARGA_RECURRENTE",
+  "VEHICULO_SIN_HABILITACION_VIGENTE_RECURRENTE",
+  "VIAJE_SIN_GUIA_RECURRENTE",
+  "DESVIO_DE_RUTA_RECURRENTE",
+  "EVENTO_NO_NOTIFICADO_RECURRENTE",
+  "SECUENCIA_DE_EVENTOS_IMPOSIBLE_RECURRENTE",
+] as const;
+export type TipoInfraccionRecurrente = (typeof TIPOS_INFRACCION_RECURRENTE)[number];
+
 /** Valores del enum EstadoInfraccion del backend. */
 export const ESTADOS_INFRACCION = ["NOTIFICADA", "EN_DESCARGO", "DESESTIMADA", "CONFIRMADA"] as const;
 export type EstadoInfraccion = (typeof ESTADOS_INFRACCION)[number];
@@ -148,11 +158,22 @@ export type EvidenciaDesconocida = Record<string, unknown>;
 /** AutorDto: el usuario que presentó el descargo o resolvió la infracción. */
 export type Autor = { id: string; nombre: string; apellido: string; ci: string };
 
-/** DetalleInfraccionDto (GET /infracciones/{id}). Para el administrador, puedePresentarDescargo es siempre false. */
+/** DetalleInfraccionDto (GET /infracciones/{id}). Para el administrador y la autoridad, puedePresentarDescargo es siempre false. */
 export type DetalleInfraccion = ResumenInfraccion & {
   evidencia: (Evidencia["evidencia"] & EvidenciaDesconocida) | null;
   /** autor null en los descargos y resoluciones viejos, anteriores a que se registrara. */
   descargo: { descripcion: string; presentado: string; autor: Autor | null } | null;
   resolucion: { decision: "CONFIRMAR" | "DESESTIMAR"; fundamento: string; resuelto: string; autor: Autor | null } | null;
   puedePresentarDescargo: boolean;
+};
+
+/** ResumenInfraccionRecurrenteDto (GET /infracciones-recurrentes). */
+export type ResumenInfraccionRecurrente = {
+  id: string;
+  tipo: TipoInfraccionRecurrente;
+  empresaId: string;
+  empresaNombre: string;
+  fecha: string;
+  /** Ids de las infracciones confirmadas que la originaron. */
+  infracciones: string[];
 };

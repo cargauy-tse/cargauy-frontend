@@ -6,6 +6,7 @@ import { t } from "../../i18n";
 import { formatearFechaDeInstante, formatearFechaHora } from "../../features/infracciones/formato";
 import { kg } from "./TablaEventosCarga";
 import classes from "./DetalleInfraccion.module.css";
+import { GuiaDeLaEvidencia } from "./GuiaDeLaEvidencia";
 
 const numeros = { fontVariantNumeric: "tabular-nums" } as const;
 
@@ -46,6 +47,7 @@ function FilaPesaje({ pesaje }: { pesaje: Pesaje }) {
  */
 export function EvidenciaEventoNoNotificado({
   evidencia,
+  rutaGuias,
 }: {
   evidencia: Partial<Evidencia> & {
     guiaId: string;
@@ -55,6 +57,8 @@ export function EvidenciaEventoNoNotificado({
     pesajeSiguiente: Pesaje;
     toleranciaKg: number;
   };
+  /** Con la ruta del detalle de las guías, la guía es un enlace. */
+  rutaGuias?: string;
 }) {
   const { pesajeAnterior, pesajeSiguiente } = evidencia;
   const diferencia = evidencia.diferencia ?? pesajeSiguiente.peso - pesajeAnterior.peso;
@@ -73,9 +77,9 @@ export function EvidenciaEventoNoNotificado({
     <>
       <Text className={classes.resumen}>
         {antes}
-        <Text span inherit fw={600}>
+        <GuiaDeLaEvidencia guiaId={evidencia.guiaId} rutaGuias={rutaGuias}>
           {t("infracciones.detalle.eventoNoNotificado.guia")}
-        </Text>
+        </GuiaDeLaEvidencia>
         {despues}{" "}
         {t(
           diferencia > 0

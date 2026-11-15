@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Alert, Button, Group, Skeleton, Stack, Text, Title } from "@mantine/core";
 import { IconArrowLeft, IconFileTypePdf } from "@tabler/icons-react";
 import { descargarActa } from "../../features/infracciones/acta";
+import { selectSesion } from "../../features/auth/authSlice";
 import { useObtenerInfraccionQuery } from "../../features/infracciones/infraccionesApi";
 import {
   type DetalleInfraccion as Infraccion,
@@ -28,6 +29,7 @@ import { EvidenciaSecuenciaDeEventosImposible } from "./EvidenciaSecuenciaDeEven
 import { EvidenciaVehiculoSinHabilitacion } from "./EvidenciaVehiculoSinHabilitacion";
 import { EvidenciaViajeSinGuia } from "./EvidenciaViajeSinGuia";
 import classes from "./DetalleInfraccion.module.css";
+import { useAppSelector } from "../../lib/hooks";
 
 const CAMPOS_KG = new Set([
   "pesoRegistrado",
@@ -211,7 +213,7 @@ function desvioDeRuta(infraccion: Infraccion) {
   return { ...evidencia, guiaId: evidencia.guiaId, matricula: evidencia.matricula, inicioViaje: evidencia.inicioViaje };
 }
 
-function Contenido({ infraccion }: { infraccion: Infraccion }) {
+function Contenido({ infraccion, rutaGuias }: { infraccion: Infraccion; rutaGuias?: string }) {
   const evidencia = Object.entries(infraccion.evidencia ?? {}).filter(([, v]) => v !== null && v !== undefined);
   const evidenciaViajeSinGuia = viajeSinGuia(infraccion);
   const evidenciaSinHabilitacion = vehiculoSinHabilitacion(infraccion);
@@ -265,15 +267,15 @@ function Contenido({ infraccion }: { infraccion: Infraccion }) {
         ) : evidenciaSinHabilitacion ? (
           <EvidenciaVehiculoSinHabilitacion evidencia={evidenciaSinHabilitacion} />
         ) : evidenciaDesvio ? (
-          <EvidenciaDesvioDeRuta evidencia={evidenciaDesvio} />
+          <EvidenciaDesvioDeRuta evidencia={evidenciaDesvio} rutaGuias={rutaGuias} />
         ) : evidenciaExcesoExplicito ? (
           <EvidenciaExcesoDeCargaExplicito evidencia={evidenciaExcesoExplicito} />
         ) : evidenciaExcesoImplicito ? (
-          <EvidenciaExcesoDeCargaImplicito evidencia={evidenciaExcesoImplicito} />
+          <EvidenciaExcesoDeCargaImplicito evidencia={evidenciaExcesoImplicito} rutaGuias={rutaGuias} />
         ) : evidenciaSecuencia ? (
-          <EvidenciaSecuenciaDeEventosImposible evidencia={evidenciaSecuencia} />
+          <EvidenciaSecuenciaDeEventosImposible evidencia={evidenciaSecuencia} rutaGuias={rutaGuias} />
         ) : evidenciaNoNotificado ? (
-          <EvidenciaEventoNoNotificado evidencia={evidenciaNoNotificado} />
+          <EvidenciaEventoNoNotificado evidencia={evidenciaNoNotificado} rutaGuias={rutaGuias} />
         ) : (
           <dl className={classes.grid}>
             {evidencia.map(([clave, valor]) => (
@@ -359,19 +361,25 @@ function Contenido({ infraccion }: { infraccion: Infraccion }) {
 }
 
 /**
- * Detalle de una infracción para el administrador: lo mismo que ven funcionarios y encargados, de solo
- * lectura (sin descargo ni resolución). Se llega desde un registro de la auditoría, al que se vuelve.
+ * Detalle de una infracción para el administrador y la autoridad: lo mismo que ven funcionarios y encargados, de
+ * solo lectura (sin descargo ni resolución). El administrador llega desde la auditoría (de un registro, si viene
+ * su id) y vuelve a ella; la autoridad, desde los listados de infracciones, y puede abrir la guía de la evidencia.
  */
 export function DetalleInfraccion({ id, auditoriaId }: { id: string; auditoriaId?: string }) {
+  const esAutoridad = useAppSelector(selectSesion)?.rol === "AUTORIDAD";
   const { data: infraccion, isLoading, error } = useObtenerInfraccionQuery(id);
-  const volver = auditoriaId ? `/auditoria/infracciones/${encodeURIComponent(auditoriaId)}` : "/auditoria/infracciones";
+  const volver = esAutoridad
+    ? "/infracciones"
+    : auditoriaId
+      ? `/auditoria/infracciones/${encodeURIComponent(auditoriaId)}`
+      : "/auditoria/infracciones";
 
   return (
     <Stack mt="md" gap="md">
       <Link href={volver} className={classes.volver}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <IconArrowLeft size={18} />
-          {t("infracciones.detalle.back")}
+          {t(esAutoridad ? "infracciones.detalle.backToList" : "infracciones.detalle.back")}
         </span>
       </Link>
       {isLoading && <Skeleton height={320} radius="md" aria-label={t("infracciones.detalle.loading")} />}
@@ -380,7 +388,7 @@ export function DetalleInfraccion({ id, auditoriaId }: { id: string; auditoriaId
           {t(esNoEncontrada(error) ? "infracciones.detalle.notFound" : "infracciones.detalle.error")}
         </Alert>
       )}
-      {infraccion && <Contenido infraccion={infraccion} />}
+      {infraccion && <Contenido infraccion={infraccion} rutaGuias={esAutoridad ? "/guias" : undefined} />}
     </Stack>
   );
 }

@@ -6,6 +6,7 @@ import type { EvidenciaDesvioDeRuta as Evidencia } from "../../features/infracci
 import { t } from "../../i18n";
 import { formatearFechaDeInstante, formatearFechaHora } from "../../features/infracciones/formato";
 import classes from "./DetalleInfraccion.module.css";
+import { GuiaDeLaEvidencia } from "./GuiaDeLaEvidencia";
 
 const formatoMetros = new Intl.NumberFormat("es-UY", { maximumFractionDigits: 1 });
 const metros = (valor: number | null | undefined) => (valor == null ? "—" : `${formatoMetros.format(valor)} m`);
@@ -25,8 +26,11 @@ function Referencia({ color, children }: { color: string; children: string }) {
  */
 export function EvidenciaDesvioDeRuta({
   evidencia,
+  rutaGuias,
 }: {
   evidencia: Partial<Evidencia> & { guiaId: string; matricula: string; inicioViaje: string };
+  /** Con la ruta del detalle de las guías, la guía es un enlace. */
+  rutaGuias?: string;
 }) {
   const theme = useMantineTheme();
   const shade = theme.primaryShade as number;
@@ -60,9 +64,9 @@ export function EvidenciaDesvioDeRuta({
     <>
       <Text className={classes.resumen}>
         {antes}
-        <Text span inherit fw={600}>
+        <GuiaDeLaEvidencia guiaId={evidencia.guiaId} rutaGuias={rutaGuias}>
           {t("infracciones.detalle.desvioRuta.guia")}
-        </Text>
+        </GuiaDeLaEvidencia>
         {despues}
         {evidencia.posicionesAuditadas != null && evidencia.posicionesFueraDeTolerancia != null && (
           <>

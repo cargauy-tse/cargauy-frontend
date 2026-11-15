@@ -1,5 +1,9 @@
 import { auditoria } from "./auditoria";
+import { choferes } from "./choferes";
 import { dashboard } from "./dashboard";
+import { empresas } from "./empresas";
+import { encargados } from "./encargados";
+import { guias } from "./guias";
 import { infracciones } from "./infracciones";
 import { layout } from "./layout";
 import { login } from "./login";
@@ -8,10 +12,15 @@ import { metricas } from "./metricas";
 import { reglas } from "./reglas";
 import { tareas } from "./tareas";
 import { usuarios } from "./usuarios";
+import { vehiculos } from "./vehiculos";
 
 export const es = {
   auditoria,
+  choferes,
   dashboard,
+  empresas,
+  encargados,
+  guias,
   infracciones,
   layout,
   login,
@@ -20,6 +29,7 @@ export const es = {
   reglas,
   tareas,
   usuarios,
+  vehiculos,
 } as const;
 
 
