@@ -1,0 +1,19 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  letter-spacing: -0.02em;
+}
+
+.isotipo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.dominio {
+  color: #63b2ff;
+}
+
+.logo[data-variante="claro"] .dominio {
+  color: #0080d6;
+}

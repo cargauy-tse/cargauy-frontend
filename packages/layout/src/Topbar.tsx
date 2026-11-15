@@ -17,6 +17,7 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { IconChevronDown, IconLogout, IconUser, IconUserCircle } from "@tabler/icons-react";
 import { labels } from "./labels";
+import { Logo } from "./Logo";
 import classes from "./Topbar.module.css";
 
 export type TopbarNavItem = {
@@ -73,7 +74,7 @@ export function Topbar({
       <Container size="xl" h="100%">
         <Group justify="space-between" h="100%" wrap="nowrap">
           <Link href={brandHref} className={classes.brand}>
-            {labels.brand}
+            <Logo tamanio={50} />
           </Link>
 
           <Group gap="xs" h="100%" wrap="nowrap">

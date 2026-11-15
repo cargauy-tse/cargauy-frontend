@@ -2,6 +2,7 @@
 
 import { Box, Container, Grid, GridCol } from "@mantine/core";
 import { labels } from "./labels";
+import { Logo } from "./Logo";
 import classes from "./Footer.module.css";
 
 const legalLinks = [labels.accessibility, labels.terms, labels.privacy];
@@ -16,7 +17,7 @@ export function Footer() {
         <Grid gap="xl">
           <GridCol span={{ base: 12, md: 3 }}>
             <a href="#" onClick={noNavegar} className={classes.logo}>
-              {labels.brand}
+              <Logo tamanio={72} />
             </a>
           </GridCol>
         </Grid>
