@@ -176,14 +176,13 @@ function MapaRecorrido({ guia }: { guia: Guia }) {
     pollingInterval: guia.estado === "EN_CURSO" ? 60_000 : 0,
   });
   const shade = theme.primaryShade as number;
-  const colorRecorrido = theme.colors.red[shade];
-  // amarillo: se distingue sobre el rojo del recorrido
-  const colorFueraDeRuta = theme.colors.yellow[shade];
+  const colorEnRuta = theme.colors.green[shade];
+  const colorFueraDeRuta = theme.colors.red[shade];
   // sin unirlas: una recta entre posiciones GPS no sigue las calles
   const posiciones: MapDot[] = (recorrido?.posiciones ?? []).map((p, i) => ({
     id: `posicion-${i}`,
     location: { latitude: p.latitud, longitude: p.longitud },
-    color: p.fueraDeRuta ? colorFueraDeRuta : colorRecorrido,
+    color: p.fueraDeRuta ? colorFueraDeRuta : colorEnRuta,
     title: [
       formatearFechaHora(p.timestamp),
       p.fueraDeRuta && t("guias.detalle.legend.offRoute"),
@@ -229,7 +228,9 @@ function MapaRecorrido({ guia }: { guia: Guia }) {
           {rutaEsperada && (
             <Referencia color={color}>{t("guias.detalle.legend.expected")}</Referencia>
           )}
-          <Referencia color={colorRecorrido}>{t("guias.detalle.legend.actual")}</Referencia>
+          {recorrido.posiciones.some((p) => !p.fueraDeRuta) && (
+            <Referencia color={colorEnRuta}>{t("guias.detalle.legend.onRoute")}</Referencia>
+          )}
           {recorrido.posiciones.some((p) => p.fueraDeRuta) && (
             <Referencia color={colorFueraDeRuta}>{t("guias.detalle.legend.offRoute")}</Referencia>
           )}

@@ -77,8 +77,8 @@ export interface GoogleMapProps {
   /** Centro y zoom iniciales; por defecto, Montevideo a nivel ciudad. */
   defaultCenter?: Location;
   defaultZoom?: number;
-  /** Encuadra la cámara para que se vean todos los marcadores. */
-  fitMarkers?: boolean;
+  /** Encuadra la cámara para que se vean todos los marcadores y puntos. */
+  fitBounds?: boolean;
   /** Abre en abanico los marcadores que comparten ubicación; si no, quedan apilados. */
   spreadOverlapping?: boolean;
   onMapClick?: (location: Location) => void;
@@ -97,7 +97,7 @@ export function GoogleMap({
   infoWindow,
   defaultCenter,
   defaultZoom = DEFAULT_ZOOM,
-  fitMarkers = false,
+  fitBounds = false,
   spreadOverlapping = true,
   onMapClick,
   onMarkerClick,
@@ -124,8 +124,8 @@ export function GoogleMap({
 
   useFlyToCamera(toLatLng(selectedMarker?.location));
   useFitBounds(
-    markers.map((marker) => marker.location),
-    fitMarkers,
+    [...markers, ...dots].map(({ location }) => location),
+    fitBounds,
   );
 
   return (

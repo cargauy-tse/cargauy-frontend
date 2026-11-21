@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Anchor, Group, Text, useMantineTheme } from "@mantine/core";
-import { GoogleMap, GoogleMapsProvider, type MapMarkerItem } from "@cargauy/google-maps";
+import { GoogleMap, GoogleMapsProvider, type MapDot } from "@cargauy/google-maps";
 import type { EvidenciaDesvioDeRuta as Evidencia } from "../../features/infracciones/types";
 import { t } from "../../i18n";
 import { formatearFechaDeInstante, formatearFechaHora } from "../guias/formulario";
@@ -34,7 +34,6 @@ export function EvidenciaDesvioDeRuta({
   const theme = useMantineTheme();
   const shade = theme.primaryShade as number;
   const colorRuta = theme.colors[theme.primaryColor][shade];
-  const colorRecorrido = theme.colors.gray[shade];
   const colorDentro = theme.colors.green[shade];
   const colorFuera = theme.colors.red[shade];
 
@@ -47,7 +46,7 @@ export function EvidenciaDesvioDeRuta({
     tolerancia: metros(evidencia.toleranciaMetros),
     desvio: metros(evidencia.mayorDesvioMetros),
   }).split("{guia}");
-  const marcadores: MapMarkerItem[] = eventos.map((e, i) => ({
+  const posiciones: MapDot[] = eventos.map((e, i) => ({
     id: `tracking-${i}`,
     location: { latitude: e.ubicacion.latitud, longitude: e.ubicacion.longitud },
     color: e.fueraDeTolerancia ? colorFuera : colorDentro,
@@ -83,41 +82,26 @@ export function EvidenciaDesvioDeRuta({
         <GoogleMapsProvider>
           <div className={classes.mapa} role="region" aria-label={t("infracciones.detalle.desvioRuta.mapaLabel")}>
             <GoogleMap
-              markers={marcadores}
+              markers={[]}
+              dots={posiciones}
               // encuadra las posiciones: las desviadas pueden quedar lejos de la ruta
               route={
                 evidencia.rutaEsperada
                   ? { encodedPath: evidencia.rutaEsperada, color: colorRuta, fitBounds: eventos.length === 0 }
                   : undefined
               }
-              paths={
-                eventos.length > 1
-                  ? [
-                      {
-                        id: "recorrido",
-                        path: eventos.map((e) => ({ latitude: e.ubicacion.latitud, longitude: e.ubicacion.longitud })),
-                        color: colorRecorrido,
-                      },
-                    ]
-                  : []
-              }
-              fitMarkers
-              // un pin por lugar alcanza: el abanico haría parecer que hay más posiciones
-              spreadOverlapping={false}
+              fitBounds
             />
           </div>
           <Group gap="lg" mt="xs">
             {evidencia.rutaEsperada && (
               <Referencia color={colorRuta}>{t("infracciones.detalle.desvioRuta.referencias.ruta")}</Referencia>
             )}
-            {eventos.length > 1 && (
-              <Referencia color={colorRecorrido}>{t("infracciones.detalle.desvioRuta.referencias.recorrido")}</Referencia>
+            {eventos.some((e) => !e.fueraDeTolerancia) && (
+              <Referencia color={colorDentro}>{t("infracciones.detalle.desvioRuta.referencias.dentro")}</Referencia>
             )}
-            {eventos.length > 0 && (
-              <>
-                <Referencia color={colorDentro}>{t("infracciones.detalle.desvioRuta.referencias.dentro")}</Referencia>
-                <Referencia color={colorFuera}>{t("infracciones.detalle.desvioRuta.referencias.fuera")}</Referencia>
-              </>
+            {eventos.some((e) => e.fueraDeTolerancia) && (
+              <Referencia color={colorFuera}>{t("infracciones.detalle.desvioRuta.referencias.fuera")}</Referencia>
             )}
           </Group>
         </GoogleMapsProvider>

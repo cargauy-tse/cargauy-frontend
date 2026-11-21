@@ -38,7 +38,7 @@ export function MapaEventosTracking({ eventos }: { eventos: EventoTracking[] }) 
   return (
     <GoogleMapsProvider>
       <div className={classes.mapa} role="region" aria-label={t("infracciones.detalle.mapaTrackingLabel")}>
-        <GoogleMap markers={marcadores} fitMarkers />
+        <GoogleMap markers={marcadores} fitBounds />
       </div>
     </GoogleMapsProvider>
   );

@@ -77,7 +77,7 @@ export const guias = {
     actualRouteDistanceSoFar: "{distancia} recorridos hasta ahora",
     legend: {
       expected: "Ruta esperada",
-      actual: "Recorrido real",
+      onRoute: "En ruta",
       offRoute: "Fuera de ruta",
     },
     rubroCliente: "Rubro del cliente",

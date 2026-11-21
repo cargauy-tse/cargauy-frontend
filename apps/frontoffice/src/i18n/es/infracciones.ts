@@ -210,7 +210,6 @@ export const infracciones = {
       fuera: "Fuera de tolerancia",
       referencias: {
         ruta: "Ruta esperada",
-        recorrido: "Recorrido realizado",
         dentro: "Posición dentro de tolerancia",
         fuera: "Posición fuera de tolerancia",
       },
